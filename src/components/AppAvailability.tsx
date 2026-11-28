@@ -16,6 +16,8 @@ function requestDurableStorage() {
 
 export function startPwa() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  if (location.search === '?pianora-upgrade')
+    history.replaceState(history.state, '', location.pathname + location.hash);
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     pending = event as InstallEvent;

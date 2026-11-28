@@ -105,7 +105,8 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     revision = 1
     page.reload(wait_until="commit")
     expect(page.locator(release)).to_have_attribute("content", "1", timeout=45000)
-    assert page.url.endswith("/#library") and not other.is_closed()
+    expect(page).to_have_url(origin + "/#library")
+    assert not other.is_closed()
     other.close()
     report["legacyUpgradeOnSingleRefresh"] = True
     manifest = page.evaluate("fetch('/manifest.webmanifest').then(r=>r.json())")

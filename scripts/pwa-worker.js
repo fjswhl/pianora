@@ -38,7 +38,7 @@ self.addEventListener('activate', event => {
     // Older workers served embedded HTML even on reload. Upgrade their already
     // controlled windows once; subsequent releases load directly on navigation.
     const legacyWindows = await cache.match('/') ? [] : await self.clients.matchAll({type:'window'});
-    await cache.put('/', new Response(BUILD.html, {headers:{'Content-Type':'text/html; charset=utf-8'}}));
+    await cache.put('/', offlineDocument());
     for (const request of await cache.keys()) {
       const url = new URL(request.url);
       if (url.pathname === '/') continue;
@@ -47,9 +47,11 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
     for (const client of legacyWindows) {
       const url = new URL(client.url);
-      if (isAppEntry(url)) {
+      if (!url.search && isAppEntry(url)) {
         // A navigation intercepted by this worker can only finish after activation.
-        void client.navigate(client.url).catch(() => {});
+        // A different document URL also forces WebKit to reload hash routes.
+        url.search = '?pianora-upgrade';
+        void client.navigate(url.href).catch(() => {});
       }
     }
   })());
@@ -99,7 +101,11 @@ async function catalog(event, request) {
 }
 
 function isAppEntry(url) {
-  return !url.search && (url.pathname === '/' || url.pathname === '/index.html');
+  return url.pathname === '/' || url.pathname === '/index.html';
+}
+
+function offlineDocument() {
+  return new Response(BUILD.html, {headers:{'Content-Type':'text/html; charset=utf-8'}});
 }
 
 async function appDocument(request) {
@@ -109,8 +115,8 @@ async function appDocument(request) {
     const response = await fetch(request, {cache:'no-cache'});
     if (response.status < 500) return response;
   } catch { /* Offline: use the last fully installed release. */ }
-  return await (await caches.open(STATIC)).match('/') ??
-    new Response(BUILD.html, {headers:{'Content-Type':'text/html; charset=utf-8'}});
+  const cached = await caches.match('/', {cacheName:STATIC}).catch(() => undefined);
+  return cached ?? offlineDocument();
 }
 
 self.addEventListener('fetch', event => {
@@ -119,7 +125,10 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== self.location.origin ||
       request.headers.has('authorization') || request.headers.has('range')) return;
   if (request.mode === 'navigate') {
-    if (isAppEntry(url)) event.respondWith(appDocument(request));
+    if (isAppEntry(url)) {
+      if (!url.search) event.respondWith(appDocument(request));
+      else if (url.search === '?pianora-upgrade') event.respondWith(offlineDocument());
+    }
     return;
   }
   const key = !url.search && staticKey(url.pathname);

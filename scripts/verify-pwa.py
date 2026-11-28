@@ -111,6 +111,10 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     report["legacyUpgradeOnSingleRefresh"] = True
     manifest = page.evaluate("fetch('/manifest.webmanifest').then(r=>r.json())")
     assert manifest["display"] == "standalone" and manifest["start_url"] == "/"
+    paper = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()")
+    assert paper and manifest["background_color"] == manifest["theme_color"] == paper
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content", paper)
+    report["windowThemeColor"] = paper
     errors = ctx.new_cdp_session(page).send("Page.getInstallabilityErrors")["installabilityErrors"]
     assert not errors, errors
     report["installabilityErrors"] = errors

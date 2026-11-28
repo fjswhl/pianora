@@ -169,7 +169,7 @@ Run `scripts/verify-studio.py` against a production build as described in the sc
 
 Run `scripts/verify-score-compilation.py` against a production build to verify browser compilation, engraving and source reuse across seed changes. Run `scripts/verify-browser-engraving.py` to compare reference and optimized Worker timings, MIDI, arpeggio events and every SVG page through real playback. The scripts write `score-compilation.json` and `browser-engraving.json` to the evidence directory.
 
-The listening view follows the selected performance through up to three engraved systems. LilyPond supplies the system bounds, bar lines and volta events. The player maps measure boundaries to the actual note onsets for the selected take. Run `scripts/verify-follow-score.py` against the local production build to exercise playback, seeking, repeats and the mobile layout and capture screenshots.
+The listening view follows the selected performance with the current and next engraved systems in playback order. LilyPond supplies the system bounds, bar lines and volta events. The player lights the current engraved note column using the selected take’s attack times. Run `scripts/verify-follow-score.py` against the local production build to exercise playback, seeking, repeats and the mobile layout and capture screenshots.
 
 ### Accounts and private scores
 

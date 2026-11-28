@@ -1,14 +1,27 @@
 import { HarmonyLabels, useHarmonyLayout, type Harmony } from './HarmonyAnalysis';
 import { t } from '../i18n';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { followTimeline, readFollowScore, type FollowScore } from '../engine/followScore';
 import { pianoPlayer } from '../engine/instances';
 import { getLiveSession, useStudioStore } from '../store/useStudioStore';
 
 type HarmonyProps = { harmony: Harmony; degrees: boolean };
 type Bar = ReturnType<typeof followTimeline>[number]['bar'];
-function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; images: string[] } & HarmonyProps) {
+type PageImage = { original: string; highlighted: string };
+
+function atTime(events: { start: number }[], time: number) {
+  let left = 0, right = events.length;
+  while (left < right) {
+    const middle = (left + right) >>> 1;
+    if (events[middle].start <= time) left = middle + 1;
+    else right = middle;
+  }
+  return left - 1;
+}
+
+function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; images: PageImage[] } & HarmonyProps) {
   const labels = useHarmonyLayout(score, harmony);
+  const isPlaying = useStudioStore(s => s.isPlaying);
   const midi = useStudioStore(s => s.scoreMidi);
   const track = useStudioStore(s => s.activeTrack);
   const take = useStudioStore(s => s.takes.find(item => item.id === s.activeTakeId));
@@ -27,7 +40,7 @@ function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; 
   const pencil = useMemo(() => {
     const marks = new Map<Bar, string>();
     if (!midi || track === 'score' || liveStatus !== null) return marks;
-    const written = followTimeline(score, midi, [], scoreDuration);
+    const written = followTimeline(score, midi, [], scoreDuration, false);
     const span = (list: typeof timeline) => (list.at(-1)?.end ?? 0) - (list[0]?.start ?? 0);
     // Compare each bar with the take's own average pace, so the pencil shows rubato, not overall tempo.
     const pace = span(written) / Math.max(1e-3, span(timeline));
@@ -40,74 +53,69 @@ function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; 
     });
     return marks;
   }, [score, midi, timeline, track, scoreDuration, liveStatus]);
-  const [index, setIndex] = useState(0);
-  const rail = useRef<SVGRectElement>(null);
+  const [position, setPosition] = useState({ index: 0, cueIndex: -1 });
   useEffect(() => {
-    let frame = 0;
-    let current = -1;
-    let lastTime = NaN;
-    let lastRail: SVGRectElement | null = null;
+    let frame = 0, lastBar = -1, lastCue = -1;
     function tick() {
       const now = pianoPlayer.getCurrentTime();
-      let lo = 0;
-      let hi = timeline.length;
-      while (lo + 1 < hi) {
-        const mid = (lo + hi) >>> 1;
-        if (timeline[mid].start <= now) lo = mid;
-        else hi = mid;
-      }
-      if (current !== lo) {
-        current = lo;
-        setIndex(lo);
-      }
-      const entry = timeline[lo];
-      if (entry && rail.current && (now !== lastTime || rail.current !== lastRail)) {
-        lastTime = now;
-        lastRail = rail.current;
-        const progress = Math.min(1, Math.max(0, (now - entry.start) / (entry.end - entry.start || 1)));
-        rail.current.setAttribute('width', String(progress * (entry.bar.right - entry.bar.left)));
+      const index = Math.max(0, atTime(timeline, now));
+      const cues = timeline[index]?.cues ?? [];
+      const candidate = atTime(cues, now);
+      const cueIndex = candidate >= 0 && now < cues[candidate].end ? candidate : -1;
+      if (index !== lastBar || cueIndex !== lastCue) {
+        lastBar = index;
+        lastCue = cueIndex;
+        setPosition({ index, cueIndex });
       }
       frame = requestAnimationFrame(tick);
     }
     tick();
     return () => cancelAnimationFrame(frame);
   }, [timeline]);
-  const active = timeline[Math.min(index, timeline.length - 1)]?.bar;
-  if (!active) return <p>{t("这份乐谱没有可跟随的小节。")}</p>;
-  const start = Math.max(0, Math.min(active.row - 1, score.rows.length - 3));
+  const entry = timeline[position.index] ?? timeline[0];
+  if (!entry) return <p>{t("这份乐谱没有可跟随的小节。")}</p>;
+  const active = entry.bar;
+  const cue = entry.cues[position.cueIndex];
+  const visibleRows = entry.nextRow < 0 ? [active.row] : [active.row, entry.nextRow];
   return <>
     <p className="follow-measure">{t("第 {0} 小节", active.number)}</p>
-    <div className="follow-systems">
-      {score.rows.slice(start, start + 3).map((row, i) => {
+    <div className="follow-systems" data-playing={isPlaying}>
+      {visibleRows.map((rowIndex, i) => {
+        const row = score.rows[rowIndex];
         const page = score.pages[row.page];
-        const here = start + i === active.row;
+        const here = i === 0;
         const height = row.bottom - row.top;
         const width = row.right - row.left + 4;
-        const harmonyBand = labels[start+i]?.length ? (degrees ? 4.8 : 3) : 0;
-        const rowMarks = [...pencil].filter(([bar]) => bar.row === start + i);
+        const harmonyBand = labels[rowIndex]?.length ? (degrees ? 4.8 : 3) : 0;
+        const rowMarks = [...pencil].filter(([bar]) => bar.row === rowIndex);
         const pencilBand = rowMarks.length ? 2.8 : 0;
         const band = harmonyBand + pencilBand;
-        return <svg className="follow-system" key={start + i} role="img"
-          aria-label={t("第 {0} 行钢琴谱", start + i + 1)} data-row={start + i + 1}
+        return <svg className="follow-system" key={rowIndex} role="img"
+          aria-label={t("第 {0} 行钢琴谱", rowIndex + 1)} data-row={rowIndex + 1} data-current={here}
           viewBox={`${row.left - 3} ${row.top - 0.7 - band} ${width} ${height + 1.4 + band}`}>
           <svg x={row.left-3} y={row.top-0.7} width={width} height={height+1.4}
             viewBox={`${row.left-3} ${row.top-0.7} ${width} ${height+1.4}`} overflow="hidden">
-            <image href={images[row.page]} x={page.box[0]} y={page.box[1]}
+            <image href={images[row.page].original} x={page.box[0]} y={page.box[1]}
             width={page.box[2]} height={page.box[3]} />
           </svg>
           {band > 0 && <rect x={row.left-3} y={row.top-band-0.7} width={width} height={band} fill="white" />}
-          {harmonyBand > 0 && <HarmonyLabels labels={labels[start+i]} y={row.top-1.1} right={row.right} current={here ? harmony.current : undefined} degrees={degrees} />}
+          {harmonyBand > 0 && <HarmonyLabels labels={labels[rowIndex]} y={row.top-1.1} right={row.right} current={here ? harmony.current : undefined} degrees={degrees} />}
           {rowMarks.length > 0 && <g className="pencil" aria-hidden="true">
             {rowMarks.map(([bar, text]) => <g key={bar.left}>
               <rect x={bar.left + 0.3} y={row.top - harmonyBand - 0.9} width={Math.max(1, bar.right - bar.left - 0.6)} height=".16" fill="var(--red)" />
               <text x={bar.left + 0.4} y={row.top - harmonyBand - 1.4}>{text}</text>
             </g>)}
           </g>}
-          {here && <g key={index} className="follow-highlight" data-bar={active.number}>
-            <rect x={active.left} y={row.top} width={active.right - active.left}
-              height={height} rx=".4" fill="#c8361f" fillOpacity=".08" />
-            <rect x={active.left} y={row.top} width=".3" height={height} fill="#c8361f" />
-            <rect className="follow-progress" ref={rail} x={active.left} y={row.top} height=".3" fill="#c8361f" />
+          {here && <g className="follow-highlight" data-bar={active.number} aria-hidden="true">
+            {cue && cue.right > cue.left && <g key={cue.moment} className="follow-note" data-onset={cue.moment}>
+              <svg x={cue.left} y={row.top} width={cue.right - cue.left} height={height}
+                viewBox={`${cue.left} ${row.top} ${cue.right - cue.left} ${height}`} overflow="hidden">
+                <image href={images[row.page].highlighted} x={page.box[0]} y={page.box[1]}
+                  width={page.box[2]} height={page.box[3]} />
+              </svg>
+            </g>}
+            {cue && cue.right > cue.left && <rect className="follow-cue" x="-.9" y={row.bottom + .05}
+              width="1.8" height=".44" rx=".22" fill="var(--red)" style={{ transform: `translateX(${cue.x + .45}px)` }} />}
           </g>}
         </svg>;
       })}
@@ -117,24 +125,34 @@ function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; 
 
 export function FollowScorePanel(props: HarmonyProps) {
   const load = useStudioStore(s => s.loadSheetPages);
-  const [loaded, setLoaded] = useState<{ score: FollowScore; images: string[]; load: typeof load }>();
+  const [loaded, setLoaded] = useState<{ score: FollowScore; images: PageImage[]; load: typeof load }>();
   const [attempt, retry] = useState(0);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!load) return;
     let mounted = true;
-    const images: string[] = [];
+    const images: PageImage[] = [];
     setFailed(false);
     load().then(sources => {
       if (!mounted) return;
       const score = readFollowScore(sources);
-      for (const source of sources)
-        images.push(URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' })));
+      const imageUrl = (parts: string[]) => URL.createObjectURL(new Blob(parts, { type: 'image/svg+xml' }));
+      // Keep imported SVGs isolated as images. Repaint only the original engraver's noteheads,
+      // preserving open noteheads, beams, fingering and both staves at every zoom.
+      const ink = '<style>path,line,rect,text,polygon,polyline,ellipse,circle,use{visibility:hidden}' +
+        '[data-onset] path,.vf-notehead,.vf-notehead path{visibility:visible;fill:#c8361f!important;color:#c8361f!important}</style>';
+      for (const source of sources) {
+        const end = source.lastIndexOf('</svg>');
+        images.push({ original: imageUrl([source]), highlighted: imageUrl([source.slice(0,end), ink, source.slice(end)]) });
+      }
       setLoaded({ score, images, load });
     }).catch(() => { if (mounted) setFailed(true); });
     return () => {
       mounted = false;
-      images.forEach(url => URL.revokeObjectURL(url));
+      for (const image of images) {
+        URL.revokeObjectURL(image.original);
+        URL.revokeObjectURL(image.highlighted);
+      }
     };
   }, [load, attempt]);
   if (!load) return null;

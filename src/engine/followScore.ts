@@ -9,7 +9,7 @@ interface Measure {
   left: number;
   right: number;
   row: number;
-  anchors?: { moment: number; x: number }[];
+  anchors?: { moment: number; x: number; rest?: boolean }[];
 }
 
 interface System {
@@ -170,15 +170,51 @@ export function performanceOrder({ measures, repeats }: FollowScore, midi: Midi)
   return stack.length || !order.length ? measures : order;
 }
 
-export function followTimeline(score: FollowScore, midi: Midi, notes: Pick<SimpleNote, 'scoreTime' | 's'>[], duration: number) {
+export function followTimeline(score: FollowScore, midi: Midi, notes: (Pick<SimpleNote, 'scoreTime' | 's'> & Partial<Pick<SimpleNote, 'd'>>)[], duration: number, withNotes = true) {
   const playbackTime = scoreToPerformanceTime(notes);
+  const ticksPerWhole = midi.header.ppq * 4;
+  const noteEnds = new Map<number, number>();
+  const performed = new Map<number, { first: number; last: number }>();
+  if (withNotes) {
+    for (const n of notes) {
+      if (n.scoreTime === undefined || n.d === undefined) continue;
+      const tick = midi.header.secondsToTicks(n.scoreTime);
+      const sameAttack = performed.get(tick);
+      performed.set(tick, { first: Math.min(n.s, sameAttack?.first ?? Infinity), last: Math.max(n.s+n.d, sameAttack?.last ?? 0) });
+    }
+    for (const track of midi.tracks) for (const note of track.notes) {
+      noteEnds.set(note.ticks, Math.max(noteEnds.get(note.ticks) ?? 0, note.ticks + note.durationTicks));
+    }
+  }
   let ticks = 0;
   let previous = 0;
+  const timeAt = (tick: number) => playbackTime(midi.header.ticksToSeconds(Math.round(tick)));
   const bars = performanceOrder(score, midi).map(bar => {
-    const start = Math.max(previous, playbackTime(midi.header.ticksToSeconds(Math.round(ticks))));
-    ticks += (bar.end - bar.moment) * midi.header.ppq * 4;
+    const start = Math.max(previous, timeAt(ticks));
+    let lastAttack = start;
+    const points = withNotes ? bar.anchors ?? [] : [];
+    const cues = points.map((point, i) => {
+      const tick = Math.round(ticks + (point.moment - bar.moment) * ticksPerWhole);
+      const attack = performed.get(tick);
+      const onset = Math.max(lastAttack, attack?.first ?? timeAt(tick));
+      lastAttack = onset;
+      const nextMoment = points[i + 1]?.moment ?? bar.end;
+      const nextTick = ticks + (nextMoment - bar.moment) * ticksPerWhole;
+      const release = point.rest ? onset : attack?.last ?? timeAt(Math.min(noteEnds.get(tick) ?? nextTick, nextTick));
+      // Isolate the printed note column; chord seconds can overhang the main stem.
+      const left = Math.max(bar.left, (points[i - 1] ? (point.x + points[i - 1].x) / 2 : bar.left), point.x - 2);
+      const right = Math.min(bar.right, (points[i + 1] ? (point.x + points[i + 1].x) / 2 : bar.right), point.x + 2.8);
+      return { start: onset, end: Math.max(onset, release), left, right, x: point.x, moment: point.moment };
+    });
+    ticks += (bar.end - bar.moment) * ticksPerWhole;
     previous = start;
-    return { bar, start };
+    return { bar, start, cues, nextRow: -1, end: duration };
   });
-  return bars.map((entry, i) => ({ ...entry, end: bars[i + 1]?.start ?? Math.max(entry.start, duration) }));
+  // Preview the next system in performance order, including jumps to repeat signs and alternate endings.
+  for (let i = bars.length - 1; i >= 0; i--) {
+    const next = bars[i + 1];
+    bars[i].end = next?.start ?? Math.max(bars[i].start, duration);
+    if (next) bars[i].nextRow = next.bar.row !== bars[i].bar.row ? next.bar.row : next.nextRow;
+  }
+  return bars;
 }

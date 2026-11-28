@@ -368,7 +368,12 @@ details.disclosure[open] > summary::after { transform: rotate(225deg); }
 .follow-score button { text-decoration: underline; }
 .follow-systems { display: grid; gap: 10px; }
 .follow-system { display: block; width: 100%; max-height: 160px; overflow: visible; }
-.follow-highlight { animation: follow-appear 140ms ease-out; }
+.follow-system { transition: opacity 180ms ease; }
+.follow-system[data-current='false'] { opacity: .56; }
+.follow-systems[data-playing='true'] .follow-cue { transition: transform 90ms ease-out; }
+.follow-note { animation: follow-appear 80ms ease-out; }
+.follow-system[data-current='true'] { animation: follow-promote 180ms ease-out; }
+@keyframes follow-promote { from { opacity: .65; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .pencil text { font: italic 600 2.1px var(--font); fill: var(--red); }
 
 @keyframes follow-appear { from { opacity: 0.4; } to { opacity: 1; } }
@@ -633,7 +638,7 @@ details.disclosure[open] > summary::after { transform: rotate(225deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  .follow-progress { display: none; }
+  .follow-note, .follow-system[data-current], .follow-systems[data-playing='true'] .follow-cue { animation: none; transition: none; }
 }
 @media (display-mode: standalone) {
   body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }

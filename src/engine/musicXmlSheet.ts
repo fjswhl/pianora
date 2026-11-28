@@ -7,7 +7,7 @@ import { LocalizedError } from '../i18n';
  *
  * Outputs standalone SVG pages normalized to staff-space units (1 unit = 1 staff space, matching
  * LilyPond's SVG coordinate system) and registers exact system + measure geometry with
- * `followScore.ts` so both `SheetMusicPanel` (五线谱) and `FollowScorePanel` (三行随奏谱) work
+ * `followScore.ts` so both `SheetMusicPanel` (五线谱) and `FollowScorePanel` (两行随奏谱) work
  * seamlessly on MusicXML imports.
  */
 import { registerFollowScore, type FollowScore } from './followScore';
@@ -116,7 +116,7 @@ export async function renderMusicXmlToSvgPages(xmlText: string): Promise<string[
       for (const system of musicPage.MusicSystems ?? []) {
         // Group GraphicalMeasures across all staves by measureListIndex so ordering is guaranteed
         // regardless of [staff][col] vs [col][staff] layout.
-        const anchors = new Map<number, Map<number,number>>();
+        const anchors = new Map<number, Map<number,{ moment: number; x: number; rest: boolean }>>();
         const byMeasure = new Map<
           number,
           {
@@ -135,11 +135,12 @@ export async function renderMusicXmlToSvgPages(xmlText: string): Promise<string[
             if (!gm || !gm.parentSourceMeasure || !gm.PositionAndShape) continue;
             const sm = gm.parentSourceMeasure;
             const idx = sm.measureListIndex;
-            const points = anchors.get(idx) ?? new Map<number,number>();
+            const points = anchors.get(idx) ?? new Map<number,{ moment: number; x: number; rest: boolean }>();
             for (const entry of gm.staffEntries) {
               const time = entry.getAbsoluteTimestamp().RealValue;
               const x = entry.PositionAndShape.AbsolutePosition.x;
-              if (Number.isFinite(x)) points.set(time, x);
+              const hasNote = entry.graphicalVoiceEntries.some(voice => voice.notes.some(note => !note.sourceNote.isRest()));
+              if (Number.isFinite(x) && (hasNote || !points.has(time))) points.set(time, { moment: time, x, rest: !hasNote });
             }
             anchors.set(idx, points);
             const ps = gm.PositionAndShape;
@@ -169,8 +170,7 @@ export async function renderMusicXmlToSvgPages(xmlText: string): Promise<string[
 
         const ordered = [...byMeasure.entries()]
           .sort(([a], [b]) => a - b)
-          .map(([idx, v]) => ({ ...v, anchors: [...(anchors.get(idx) ?? [])]
-            .sort(([a],[b]) => a-b).map(([moment,x]) => ({ moment,x })) }));
+          .map(([idx, v]) => ({ ...v, anchors: [...(anchors.get(idx)?.values() ?? [])].sort((a,b) => a.moment-b.moment) }));
         if (!ordered.length) continue;
 
         let sysTop = Infinity;

@@ -5,6 +5,7 @@ PIANORA_ARTIFACTS work as in verify-studio.py.
 import json
 import os
 import subprocess
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from control_actions import choose_option
 from playwright.sync_api import expect, sync_playwright
@@ -25,7 +26,7 @@ with sync_playwright() as p:
     assert page.url.endswith("#studio"), page.locator("#errBox").inner_text()
     systems = page.locator(".follow-system")
     mark = page.locator(".follow-highlight")
-    rail = page.locator(".follow-progress")
+    note = page.locator(".follow-note")
     seek = page.locator("#seekSlider")
 
     def seek_to(seconds):
@@ -39,7 +40,7 @@ with sync_playwright() as p:
         keys = player.locator("#pianoCanvas").bounding_box()
         assert 0 <= keys["y"] - (staff["y"] + staff["height"]) <= 20
 
-    expect(systems).to_have_count(3, timeout=120000)
+    expect(systems).to_have_count(2, timeout=120000)
     expect(mark).to_have_attribute("data-bar", "1")
     expect(page.locator("#pianoCanvas")).to_be_visible()
     expect(page.locator(".mixer-field small")).to_contain_text("就绪", timeout=120000)
@@ -50,20 +51,21 @@ with sync_playwright() as p:
     for played, printed in [(9, 1), (17, 9), (27, 9), (36, 18), (3, 3)]:
         seek_to((played - 1 + 0.2) * bar_seconds)
         expect(mark).to_have_attribute("data-bar", str(printed))
-        expect(systems).to_have_count(3)
+        expect(systems.first).to_have_attribute("data-current", "true")
         if played == 36:
             expect(systems.last).to_have_attribute("data-row", "4")
     seek_to(bar_seconds * 3 - 0.28)
     page.locator("#playBtn").click()
     expect(mark).to_have_attribute("data-bar", "4")
-    width = float(rail.get_attribute("width") or 0)
-    page.wait_for_function("w => Number(document.querySelector('.follow-progress').getAttribute('width')) > w + 0.2", arg=width)
+    expect(note).to_be_visible()
+    onset = note.get_attribute("data-onset")
+    page.wait_for_function("m => {const n=document.querySelector('.follow-note'); return n && n.dataset.onset !== m}", arg=onset)
     page.locator("#playBtn").click()
     expect(page.locator("#playBtn")).to_have_text("播放")
     page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
-    paused = rail.get_attribute("width")
+    paused = note.get_attribute("data-onset")
     page.wait_for_timeout(300)
-    assert rail.get_attribute("width") == paused
+    assert note.get_attribute("data-onset") == paused
     page.locator("#stopBtn").click()
     expect(mark).to_have_attribute("data-bar", "1")
     for track in ["AI 演绎", "琶音还原版"]:
@@ -71,17 +73,32 @@ with sync_playwright() as p:
         page.locator("#takesBar .take-card").nth(1).click()
         seek.press("End")
         expect(mark).to_have_attribute("data-bar", "18")
-        expect(systems).to_have_count(3)
+        expect(systems).to_have_count(1)
     page.get_by_role("button", name="原谱演奏", exact=True).click()
     seek_to(bar_seconds * 18.4)
     expect(mark).to_have_attribute("data-bar", "11")
     check_score_above_piano()
     page.locator(".roll-card").screenshot(path=artifacts / "follow-score.png")
+    follow = page.locator(".follow-score")
+    follow.screenshot(path=artifacts / "current-and-next.png")
+    if os.getenv("PIANORA_CAPTURE_ANIMATION"):
+        with TemporaryDirectory() as frames:
+            seek_to(bar_seconds * 12 - 1.5)
+            page.locator("#playBtn").click()
+            for frame in range(36):
+                follow.screenshot(path=Path(frames) / f"{frame:03}.png")
+                page.wait_for_timeout(60)
+            page.locator("#playBtn").click()
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "9",
+                "-i", str(Path(frames) / "%03d.png"), "-vf",
+                "split[a][b];[a]palettegen[p];[b][p]paletteuse", str(artifacts / "note-follow.gif")], check=True)
+            seek_to(bar_seconds * 18.4)
     page.set_viewport_size({"width": 390, "height": 844})
-    expect(systems).to_have_count(3)
+    expect(systems).to_have_count(2)
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     page.emulate_media(reduced_motion="reduce")
-    expect(rail).to_be_hidden()
+    expect(note).to_be_visible()
+    expect(note).to_have_css("animation-name", "none")
     check_score_above_piano()
     page.locator(".roll-card").screenshot(path=artifacts / "follow-score-mobile.png")
     page.get_by_role("button", name="查看谱面").click()
@@ -122,7 +139,7 @@ theme = \absolute {
     page.locator("#renderBtn").click()
     page.wait_for_function("location.hash === '#studio' || document.querySelector('#errBox')", timeout=180000)
     assert page.url.endswith("#studio"), page.locator("#errBox").inner_text()
-    expect(systems).to_have_count(3, timeout=120000)
+    expect(systems).to_have_count(2, timeout=120000)
     for track in ["AI 演绎", "琶音还原版"]:
         page.get_by_role("button", name=track, exact=True).click()
         with page.expect_download() as download:
@@ -140,6 +157,35 @@ theme = \absolute {
                 expect(mark.locator("..")).to_have_attribute("data-row", str(rows[notes[i - 1][0]]))
             seek_to(onset + 0.16)
             expect(mark.locator("..")).to_have_attribute("data-row", str(rows[pitch]))
-            expect(systems).to_have_count(3)
+            expect(systems.first).to_have_attribute("data-row", str(rows[pitch]))
+            if i + 1 < len(notes):
+                expect(systems).to_have_count(2)
+                expect(systems.last).to_have_attribute("data-row", str(rows[notes[i + 1][0]]))
+            else:
+                expect(systems).to_have_count(1)
+    # A MusicXML chord, rest and half note exercise OSMD's independent geometry and clock.
+    page.get_by_role("link", name="乐谱编辑").click()
+    page.locator("#fileInput").set_input_files({
+        "name": "cue-rest.musicxml", "mimeType": "application/xml", "buffer": b"""
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Piano</part-name>
+</score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions>
+<time><beats>4</beats><beat-type>4</beat-type></time></attributes><direction><sound tempo="60"/></direction>
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+<note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>
+<note><rest/><duration>1</duration><type>quarter</type></note>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><type>half</type></note>
+</measure></part></score-partwise>"""})
+    expect(page.locator("#importedScoreCard")).to_contain_text("cue-rest")
+    choose_option(page.locator("#performanceModel"), "virtuosonet")
+    page.locator("#renderBtn").click()
+    page.wait_for_url("**/#studio", timeout=180000)
+    page.get_by_role("button", name="原谱演奏", exact=True).click()
+    expect(systems).to_have_count(1, timeout=120000)
+    seek_to(0.2)
+    expect(note).to_have_attribute("data-onset", "0")
+    seek_to(1.2)
+    expect(note).to_have_count(0)
+    seek_to(2.2)
+    expect(note).to_have_attribute("data-onset", "0.5")
     browser.close()
 print("Follow-score E2E passed. Screenshots in", artifacts)

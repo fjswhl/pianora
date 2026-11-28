@@ -40,6 +40,8 @@ with sync_playwright() as playwright:
         page.locator("#playBtn").click()
         expect(page.locator("#playBtn")).to_have_text("暂停")
         page.wait_for_function("Number(document.querySelector('.follow-highlight')?.dataset.bar) > 1", timeout=30000)
+        expect(page.locator(".follow-note")).to_be_visible()
+        assert 1 <= page.locator(".follow-system").count() <= 2
         page.locator("#stopBtn").click()
         page.close()
     browser.close()

@@ -151,7 +151,7 @@ export class StudioGrandPianoPlayer {
   // Unified Master Acoustic AudioContext & Chain
   // dryBus ──┬──► sympNode (AudioWorklet) ──► sympWetGain ──┐
   //          └──────────────────────────────────────────────┴──► sumBus ──┬──► directGain ──────────────┐
-  //                                                                       └──► hallHp ──► convolver ──► hallWetGain ──┴──► limiter ──► destination
+  //                                                                       └──► hallHp ──► convolver ──► hallWetGain ──┴──► monitor gain + limiter ──► destination
   private ctx: AudioContext | null = null;
   private dryBus: GainNode | null = null;
   private sympNode: AudioWorkletNode | null = null;
@@ -255,23 +255,30 @@ export class StudioGrandPianoPlayer {
       const hallWetGain = ctx.createGain();
       hallWetGain.gain.value = this.reverbWet;
 
-      // Gentle master safety limiter (prevents clipping on dense fff chords + hall tail)
+      // Monitor gain acts on the mixed sound, after velocity-layer selection.
+      const monitor = ctx.createGain();
+      monitor.gain.value = 10 ** (6 / 20);
       const limiter = ctx.createDynamicsCompressor();
-      limiter.threshold.value = -4.0;
-      limiter.knee.value = 10.0;
-      limiter.ratio.value = 3.5;
-      limiter.attack.value = 0.004;
-      limiter.release.value = 0.14;
+      limiter.threshold.value = -8;
+      limiter.knee.value = 3;
+      limiter.ratio.value = 18;
+      limiter.attack.value = 0.001;
+      limiter.release.value = 0.12;
+      // Web Audio's compressor has built-in makeup gain. Reserve output headroom.
+      const output = ctx.createGain();
+      output.gain.value = 10 ** (-2 / 20);
 
       sumBus.connect(directGain);
-      directGain.connect(limiter);
+      directGain.connect(monitor);
 
       sumBus.connect(hallHp);
       hallHp.connect(convolver);
       convolver.connect(hallWetGain);
-      hallWetGain.connect(limiter);
+      hallWetGain.connect(monitor);
 
-      limiter.connect(ctx.destination);
+      monitor.connect(limiter);
+      limiter.connect(output);
+      output.connect(ctx.destination);
 
       this.dryBus = dryBus;
       this.sympWetGain = sympWetGain;
@@ -774,7 +781,7 @@ export class StudioGrandPianoPlayer {
   }
 
   // =========================================================================
-  // Offline Studio WAV Rendering (Identical Acoustic Chain: Dry + Sympathetic + Hall IR)
+  // Offline Studio WAV Rendering (Dry + Sympathetic + Hall IR, separate export headroom)
   // =========================================================================
   async renderOfflineWav(
     notes: SimpleNote[],
@@ -794,7 +801,7 @@ export class StudioGrandPianoPlayer {
     const totalSamples = Math.ceil((duration + 3.8) * sr);
     const offCtx = new OfflineAudioContext(2, totalSamples, sr);
 
-    // Build identical Master Acoustic Chain inside OfflineAudioContext
+    // Recreate the acoustic mix. Speaker monitor gain is local to live playback.
     const offDry = offCtx.createGain();
     offDry.gain.value = 1.0;
 

@@ -82,7 +82,7 @@ interface Page<T> {
   next: string | number | null;
   total?: number;
 }
-function usePages<T>(path: string | null, onItem?: (item: T) => void) {
+function usePages<T>(path: string | null, onItem?: (item: T) => void, allPages = false) {
   const [page, setPage] = useState<Page<T>>({ items: [], next: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -103,22 +103,26 @@ function usePages<T>(path: string | null, onItem?: (item: T) => void) {
       if (cursor === null) setPage({ items: [], next: null });
       try {
         const url = new URL(path, window.location.origin);
-        if (cursor !== null) url.searchParams.set('after', String(cursor));
-        const result = await read<Page<T>>(url.toString(), controller.signal);
-        if (controller.signal.aborted) return;
-        if (onItem) result.items.forEach(onItem);
-        setPage((old) => ({
-          ...result,
-          items:
-            cursor === null ? result.items : [...old.items, ...result.items],
-        }));
+        let next = cursor;
+        do {
+          const append = next !== null;
+          if (next !== null) url.searchParams.set('after', String(next));
+          const result = await read<Page<T>>(url.toString(), controller.signal);
+          if (controller.signal.aborted) return;
+          if (onItem) result.items.forEach(onItem);
+          setPage(old => ({
+            ...result,
+            items: append ? [...old.items, ...result.items] : result.items,
+          }));
+          next = result.next;
+        } while (allPages && next !== null);
       } catch {
         if (!controller.signal.aborted) setError(true);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
     },
-    [path, onItem],
+    [path, onItem, allPages],
   );
   useEffect(() => {
     void load(null);
@@ -142,6 +146,7 @@ export const useCollections = (composer: string) =>
     composer
       ? '/api/catalog/collections?composer=' + encodeURIComponent(composer)
       : null,
+    undefined, true,
   );
 export const useComposers = () =>
-  usePages<{ composer: string; pieces: number }>('/api/catalog/composers');
+  usePages<{ composer: string; pieces: number }>('/api/catalog/composers', undefined, true);

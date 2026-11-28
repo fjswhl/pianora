@@ -1,4 +1,7 @@
 {
+  "已停止，本次尚未演奏到调整后的音符。": "Stopped before any newly conducted notes played.",
+  "就绪 · 拖动滑块即可从当前播放位置指挥。": "Ready · Move a slider to conduct from the playhead.",
+  "已保存指挥版本，未指挥的部分沿用原演奏。": "Conducted take saved. The rest keeps the original performance.",
   "点选起止小节，也可跨行拖选": "Tap the first and last bars, or drag across staves",
   "点击音符定位，拖选小节可重新生成": "Tap a note to seek, or drag across bars to regenerate",
   "已选第 {0}–{1} 小节（共 {2} 小节）": "Bars {0}–{1} selected ({2} total)",

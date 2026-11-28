@@ -1,5 +1,5 @@
+import { LiveConductorControls } from './LiveConductorControls';
 import { Checkbox } from './ui/checkbox';
-import { Slider } from './ui/slider';
 import { t, display } from '../i18n';
 import { useEffect, useState } from 'react';
 import {
@@ -40,10 +40,6 @@ export function WorkbenchPanel() {
   const hasScore = useStudioStore((s) => Boolean(s.scoreMidi));
   const busy = useStudioStore((s) => s.busy);
   const cues = useStudioStore((s) => s.cues);
-  const liveActive = useStudioStore((s) => s.liveActive);
-  const liveTempo = useStudioStore((s) => s.liveTempo);
-  const liveVel = useStudioStore((s) => s.liveVel);
-  const liveStatus = useStudioStore((s) => s.liveStatus);
   const refMasterMidi = useStudioStore((s) => s.refMasterMidi);
   const m7Status = useStudioStore((s) => s.m7Status);
 
@@ -54,9 +50,6 @@ export function WorkbenchPanel() {
   const setCues = useStudioStore((s) => s.setCues);
   const resetDefaultCues = useStudioStore((s) => s.resetDefaultCues);
   const runMode5Conductor = useStudioStore((s) => s.runMode5Conductor);
-  const startLiveConductor = useStudioStore((s) => s.startLiveConductor);
-  const updateLiveControls = useStudioStore((s) => s.updateLiveControls);
-  const stopLiveConductor = useStudioStore((s) => s.stopLiveConductor);
   const loadRefMasterFile = useStudioStore((s) => s.loadRefMasterFile);
   const loadBuiltinMasterDemo = useStudioStore((s) => s.loadBuiltinMasterDemo);
   const runMode7MasterRelay = useStudioStore((s) => s.runMode7MasterRelay);
@@ -90,9 +83,8 @@ export function WorkbenchPanel() {
     setM7PrefixBars(Math.min(Math.max(1, maxB - 1), totalBars >= 16 ? 8 : half));
   }, [totalBars]);
 
-  const disabled = !hasScore || busy;
-  const tempoLabel = liveTempo < 0.9 ? t("慢板") : liveTempo > 1.1 ? t("急板") : t("原速");
-  const velLabel = liveVel < -10 ? t("柔和 pp") : liveVel > 10 ? t("激昂 ff") : t("自然");
+  const live = useStudioStore(s => s.liveActive);
+  const disabled = !hasScore || busy || live;
 
   return (
     <Card asChild className="workbench"><section>
@@ -492,68 +484,7 @@ export function WorkbenchPanel() {
           </div>
         )}
 
-        {activeMode === 'm6' && (
-          <div className="grid gap-3">
-            <p>
-              {t("边听边拖滑块！0.25s 实时滑动时间窗引擎：拖动速度或强弱滑块瞬间丢弃未播缓存，约 60–150 ms 内 AI 钢琴家实时响应你的手势。")}
-            </p>
-            <div className="live-grid">
-              <div>
-                <label className="field-row mb-1.5">
-                  <span>{t("实时速度倍率")}</span>
-                  <span className="tn font-semibold text-pencil">
-                    {liveTempo.toFixed(2)}x ({tempoLabel})
-                  </span>
-                </label>
-                <Slider
-                  id="liveTempoSlider"
-                  min={0.65}
-                  max={1.45}
-                  step={0.05}
-                  value={liveTempo}
-                  onChange={(e) => void updateLiveControls(parseFloat(e.target.value), liveVel)}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <label className="field-row mb-1.5">
-                  <span>{t("实时强弱情绪")}</span>
-                  <span className="tn font-semibold text-pencil">
-                    {liveVel >= 0 ? `+${liveVel}` : liveVel} ({velLabel})
-                  </span>
-                </label>
-                <Slider
-                  id="liveVelSlider"
-                  min={-40}
-                  max={40}
-                  step={2}
-                  value={liveVel}
-                  onChange={(e) => void updateLiveControls(liveTempo, parseFloat(e.target.value))}
-                  className="w-full"
-                />
-              </div>
-            </div>
-            <div className="form-row">
-              <Button size="sm"
-                id="m6StartBtn"
-                disabled={disabled || liveActive}
-                onClick={() => void startLiveConductor()}
-              >
-                {t("启动实时指挥演奏")}
-              </Button>
-              <Button variant="outline" size="sm"
-                id="m6StopBtn"
-                disabled={!liveActive}
-                onClick={() => stopLiveConductor(true)}
-              >
-                {t("停止并保存为版本")}
-              </Button>
-              <span id="liveStatus" className={liveActive ? "status-text live" : "status-text"}>
-                {display(liveStatus)}
-              </span>
-            </div>
-          </div>
-        )}
+        {activeMode === 'm6' && <LiveConductorControls />}
 
         {activeMode === 'm7' && (
           <div className="grid gap-3">

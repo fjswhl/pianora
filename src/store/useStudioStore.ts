@@ -231,7 +231,7 @@ export interface StudioState {
   runMode5Conductor: (seed: number) => Promise<void>;
   startLiveConductor: () => Promise<void>;
   updateLiveControls: (tempo: number, vel: number) => Promise<void>;
-  stopLiveConductor: (saveTake?: boolean) => void;
+  stopLiveConductor: (saveTake?: boolean, throughSec?: number) => void;
   loadRefMasterFile: (file: File) => Promise<void>;
   loadBuiltinMasterDemo: (style: 'debussy_poetic' | 'horowitz_dramatic') => void;
   runMode7MasterRelay: (prefixBars: number, seed: number) => Promise<void>;
@@ -433,7 +433,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
     liveActive: false,
     liveTempo: 1.0,
     liveVel: 0,
-    liveStatus: message("就绪：点击「启动实时指挥演奏」后随时拖动速度与情绪滑块"),
+    liveStatus: message("就绪 · 拖动滑块即可从当前播放位置指挥。"),
 
     refMasterMidi: null,
     refMasterLabel: '',
@@ -811,10 +811,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
 
     togglePlay: () => {
       const st = get();
-      if (st.liveActive) {
-        st.stopLiveConductor(false);
-        return;
-      }
+      if (st.liveActive) return;
       if (!pianoPlayer.ready) return;
       if (pianoPlayer.isPlaying) {
         pianoPlayer.pause();
@@ -834,7 +831,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
 
     stopPlayback: () => {
       if (get().liveActive) {
-        get().stopLiveConductor(false);
+        get().stopLiveConductor(true);
         return;
       }
       pianoPlayer.stop(true);
@@ -1079,102 +1076,102 @@ export const useStudioStore = create<StudioState>((set, get) => {
 
     startLiveConductor: async () => {
       const st = get();
-      if (!st.scoreMidi || st.liveActive || st.busy) return;
-      if (!pianoPlayer.ready) {
-        set({ errorMsg: message("钢琴音色正在加载中，请稍等 1 秒再启动实时指挥。") });
-        return;
-      }
-      pianoPlayer.stop(true);
-      if (!pianoFlowEngine.meta) {
-        set({ busy: true, progressMsg: message("正在加载 PianoFlow…") });
-        try { await pianoFlowEngine.load(); }
-        catch (error) { set({ errorMsg: errorText(error) }); return; }
-        finally { set({ busy: false }); }
-      }
-      liveSessionRef = pianoFlowEngine.createLiveSession(st.scoreMidi, {
-        seed: Math.floor(Math.random() * 9000) + 100,
-        cfmSteps: 5,
-        tempoScale: st.liveTempo,
-        velOffset: st.liveVel,
-      });
-      set({ liveActive: true, isPlaying: true, liveStatus: message("正在预热首段 0.8s 实时滑动缓冲...") });
-
-      while (get().liveActive && liveSessionRef && !liveSessionRef.finished && liveSessionRef.getBufferHeadTime() < 0.9) {
-        await liveSessionRef.generateNextChunk(10);
-      }
-      if (!get().liveActive || !liveSessionRef) return;
-
-      await pianoPlayer.startLiveStream(playOrnaments(liveSessionRef.committedNotes, get().ornaments, liveSessionRef.seed), () => {
-        if (get().liveActive) get().stopLiveConductor(true);
-      });
-      if (liveSessionRef.finished) {
-        const finalDur = liveSessionRef.committedNotes.reduce((mx, n) => Math.max(mx, n.s + n.d), 0);
-        pianoPlayer.finishLiveStream(finalDur);
-      }
-      set({ liveStatus: message("实时指挥中！随时拖动滑块 · 单块推理 {0} ms", liveSessionRef.lastChunkMs) });
-
-      liveLoopTimer = window.setInterval(async () => {
-        if (!get().liveActive || !liveSessionRef) return;
-        const curT = pianoPlayer.getCurrentTime();
-        const headT = liveSessionRef.getBufferHeadTime();
-        const idx = Math.min(liveSessionRef.scoreData.noteCount - 1, Math.max(0, liveSessionRef.generatedNoteCount - 1));
-        const curBar = liveSessionRef.scoreData.noteBars[idx] || 1;
-        if (!liveSessionRef.finished && headT < curT + 1.1) {
-          const added = await liveSessionRef.generateNextChunk(10);
-          if (added.length && get().liveActive && liveSessionRef) {
-            pianoPlayer.hotReplaceNotes(playOrnaments(liveSessionRef.committedNotes, get().ornaments, liveSessionRef.seed), liveSessionRef.finished ? headT + 1.0 : 9999);
-            if (liveSessionRef.finished) {
-              const finalDur = liveSessionRef.committedNotes.reduce((mx, n) => Math.max(mx, n.s + n.d), 0);
-              pianoPlayer.finishLiveStream(finalDur);
-            }
-            set({
-              liveStatus: message("实时指挥中 · 缓冲至第 {0}/{1} 小节 · 响应 {2} ms", curBar, liveSessionRef.scoreData.totalBars, liveSessionRef.lastChunkMs),
-            });
-          }
+      const baseTake = st.takes.find(take => take.id === st.activeTakeId);
+      if (!st.scoreMidi || !baseTake?.perfState || st.liveActive || st.busy || !pianoPlayer.ready) return;
+      const pos = pianoPlayer.getCurrentTime();
+      const fromSec = st.activeTrack === 'score' ? scoreToPerformanceTime(baseTake.rawNotes)(pos) : pos;
+      pianoPlayer.pause();
+      set({ liveActive: true, isPlaying: false, errorMsg: '', liveStatus: message("正在预热首段 0.8s 实时滑动缓冲...") });
+      let session: LiveConductorSession | null = null;
+      const fail = (error: unknown) => {
+        if (session !== liveSessionRef || !get().liveActive) return;
+        get().stopLiveConductor(false);
+        set({ errorMsg: errorText(error) });
+      };
+      try {
+        if (!pianoFlowEngine.meta) {
+          set({ busy: true, progressMsg: message("正在加载 PianoFlow…") });
+          try { await pianoFlowEngine.load(); } finally { set({ busy: false }); }
         }
-      }, 90);
+        if (!get().liveActive || get().scoreMidi !== st.scoreMidi) return;
+        const sess = pianoFlowEngine.createLiveSession(st.scoreMidi, {
+          seed: crypto.getRandomValues(new Uint32Array(1))[0], cfmSteps: 5,
+          tempoScale: get().liveTempo, velOffset: get().liveVel,
+          base: baseTake.perfState, fromSec,
+        });
+        session = liveSessionRef = sess;
+        const isCurrent = () => liveSessionRef === sess;
+        const notes = () => playOrnaments(sess.committedNotes, st.ornaments, baseTake.ornamentSeed ?? baseTake.seed);
+        while (!sess.finished && sess.getBufferHeadTime() < fromSec + 0.9) {
+          await sess.generateNextChunk(10);
+          if (!isCurrent()) return;
+        }
+        await pianoPlayer.startLiveStream(notes(), fromSec, () => {
+          if (isCurrent()) get().stopLiveConductor(true, Infinity);
+        }, isCurrent);
+        if (!isCurrent()) return;
+        const finish = () => {
+          if (sess.finished) pianoPlayer.finishLiveStream(notes().reduce((end,n) => Math.max(end,n.s+n.d),0));
+        };
+        finish();
+        set({ isPlaying: true, liveStatus: message("实时指挥中！随时拖动滑块 · 单块推理 {0} ms", sess.lastChunkMs) });
+
+        // Serialize buffer invalidation and inference. Rapid slider changes collapse to
+        // the latest values without truncating a chunk while ONNX is writing it.
+        let generating = false;
+        liveLoopTimer = window.setInterval(async () => {
+          if (generating || !isCurrent()) return;
+          const { liveTempo, liveVel } = get();
+          const now = pianoPlayer.getCurrentTime();
+          const changed = liveTempo !== sess.tempoScale || liveVel !== sess.velOffset;
+          if (changed) {
+            sess.tempoScale = liveTempo;
+            sess.velOffset = liveVel;
+            sess.dropFutureAfter(now + 0.25);
+          }
+          if (sess.finished || (!changed && sess.getBufferHeadTime() >= now + 1.1)) return;
+          generating = true;
+          try {
+            await sess.generateNextChunk(10);
+            if (!isCurrent()) return;
+            pianoPlayer.hotReplaceNotes(notes(), 9999);
+            finish();
+            set({ liveStatus: message("实时指挥中 · 缓冲至第 {0}/{1} 小节 · 响应 {2} ms",
+              sess.scoreData.noteBars[sess.generatedNoteCount-1], sess.scoreData.totalBars, sess.lastChunkMs) });
+          } catch (error) { fail(error); }
+          finally { generating = false; }
+        }, 75);
+      } catch (error) { fail(error); }
     },
 
     updateLiveControls: async (tempo, vel) => {
       set({ liveTempo: tempo, liveVel: vel });
-      if (!get().liveActive || !liveSessionRef) return;
-      liveSessionRef.tempoScale = tempo;
-      liveSessionRef.velOffset = vel;
-      const curT = pianoPlayer.getCurrentTime();
-      liveSessionRef.dropFutureAfter(curT + 0.25);
-      set({ liveStatus: message("已丢弃 0.25s 后缓存，实时重算新表情 ({0}x / {1}{2})...", tempo.toFixed(2), vel >= 0 ? '+' : '', vel) });
-      const added = await liveSessionRef.generateNextChunk(10);
-      if (added.length && get().liveActive && liveSessionRef) {
-        pianoPlayer.hotReplaceNotes(
-          playOrnaments(liveSessionRef.committedNotes, get().ornaments, liveSessionRef.seed),
-          liveSessionRef.finished ? liveSessionRef.getBufferHeadTime() + 1.0 : 9999,
-        );
-        set({
-          liveStatus: message("已响应手势 ({0} ms) · 当前 {1}x / {2}{3}", liveSessionRef.lastChunkMs, tempo.toFixed(2), vel >= 0 ? '+' : '', vel),
-        });
-      }
+      if (!get().liveActive) await get().startLiveConductor();
     },
 
-    stopLiveConductor: (saveTake = true) => {
+    stopLiveConductor: (saveTake = true, throughSec = pianoPlayer.getCurrentTime()) => {
       if (liveLoopTimer !== null) {
         window.clearInterval(liveLoopTimer);
         liveLoopTimer = null;
       }
       const sess = liveSessionRef;
       liveSessionRef = null;
+      const st = get();
+      const baseTake = st.takes.find(take => take.id === st.activeTakeId);
+      const recording = saveTake && st.isPlaying && sess?.recordingThrough(throughSec);
       pianoPlayer.stop(true);
-      set({ liveActive: false, isPlaying: false });
-
-      if (saveTake && sess && get().scoreMidi && sess.generatedNoteCount >= sess.scoreData.noteCount) {
-        const tk = buildTake(`m6_${Date.now()}`, message("实时指挥实录"), sess.seed, sess.toPerfState());
+      set({ liveActive: false, isPlaying: false, liveStatus: message("就绪 · 拖动滑块即可从当前播放位置指挥。") });
+      if (recording && sess) {
+        const tk = buildTake(`m6_${Date.now()}`, message("实时指挥实录"), sess.seed, recording, baseTake?.ornamentSeed ?? baseTake?.seed);
         set((s) => ({
-          takes: [...s.takes, tk],
-          liveStatus: message("实时指挥实录已保存到版本池！(共 {0} 音)", sess.generatedNoteCount),
+          takes: [...s.takes, tk], activeTrack: s.activeTrack === 'score' ? 'final_restored' : s.activeTrack,
+          liveStatus: message("已保存指挥版本，未指挥的部分沿用原演奏。"),
         }));
-        get().selectTake(tk.id);
+        get().selectTake(tk.id, sess.fromSec);
         void remember([tk]);
-      } else if (sess) {
-        set({ liveStatus: message("已停止实时指挥（已实时演奏 {0}/{1} 音）", sess.generatedNoteCount, sess.scoreData.noteCount) });
+      } else {
+        if (saveTake && sess) set({ liveStatus: message("已停止，本次尚未演奏到调整后的音符。") });
+        get().selectTrack(st.activeTrack, sess?.fromSec ?? 0);
       }
     },
 

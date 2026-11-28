@@ -5,6 +5,7 @@ import { GenerationRecord, TakeRail, TrackSwitch } from './PipelineHeader';
 import { useHarmony, HarmonyReadout } from './HarmonyAnalysis';
 import { PlayerBar, SoundPanel } from './TransportBar';
 import { PianoRollCanvas } from './PianoRollCanvas';
+import { LiveConductorControls } from './LiveConductorControls';
 import { WorkbenchPanel } from './WorkbenchPanel';
 import { FollowScorePanel } from './FollowScorePanel';
 import { SheetMusicPanel } from './SheetMusicPanel';
@@ -87,6 +88,7 @@ export function StudioPanel({publishableKey}: {publishableKey:string | null}) {
                 <TrackSwitch />
                 {harmonyTools}
               </div>
+              {hasFlowTake && <LiveConductorControls playback />}
               {midiNotation && requestedScore !== score
                 ? <Button size="sm" variant="secondary" className="mb-3" onClick={() => setRequestedScore(score)}>{t("显示 MIDI 随奏谱")}</Button>
                 : <FollowScorePanel harmony={harmony} degrees={degrees} />}
@@ -97,7 +99,7 @@ export function StudioPanel({publishableKey}: {publishableKey:string | null}) {
           <div hidden={view !== 'shape'}>
             <WorkbenchPanel />
           </div>
-          {view === 'sheet' && <SheetMusicPanel harmony={harmony} degrees={degrees} tools={harmonyTools} />}
+          {view === 'sheet' && <SheetMusicPanel harmony={harmony} degrees={degrees} tools={<>{harmonyTools}{hasFlowTake && <LiveConductorControls playback />}</>} />}
         </div>
         <SoundPanel pianoStatus={display(pianoStatus)} />
       </div>

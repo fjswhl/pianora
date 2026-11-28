@@ -630,10 +630,10 @@ export class StudioGrandPianoPlayer {
     this.nextIdx = lo;
   }
 
-  async startLiveStream(initialNotes: SimpleNote[], onEnd?: () => void) {
+  async startLiveStream(initialNotes: SimpleNote[], fromSec: number, onEnd: () => void, isCurrent: () => boolean) {
     this.notes = initialNotes;
     this.duration = 9999; // Open-ended until live session marks finished
-    await this.play(0, onEnd);
+    await this.play(fromSec, onEnd, isCurrent);
   }
 
   finishLiveStream(finalDuration: number) {
@@ -688,11 +688,12 @@ export class StudioGrandPianoPlayer {
     this.stop(false);
   }
 
-  async play(fromSec?: number, onEnd?: () => void) {
+  async play(fromSec?: number, onEnd?: () => void, isCurrent?: () => boolean) {
     if (!this.notes.length || !this.ready) return;
     const ctx = await this.ensureMasterChain();
     if (ctx.state === 'suspended') await ctx.resume();
 
+    if (isCurrent && !isCurrent()) return;
     this.onEnd = onEnd;
     this.stop(false);
     this.offsetSec = fromSec !== undefined ? Math.max(0, Math.min(fromSec, this.duration)) : this.offsetSec;

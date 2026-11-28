@@ -36,9 +36,10 @@ export function GenerationRecord() {
 export const takeLetter = (index: number) => String.fromCharCode(65 + (index % 26));
 
 function TakeCard({ take, index, checked, select }: { take: TakeRecord; index: number; checked: boolean; select: () => void }) {
+  const live = useStudioStore(s => s.liveActive);
   const character = useMemo(() => takeCharacter(take.restoredNotes), [take.restoredNotes]);
   return (
-    <button aria-pressed={checked} className="take-card" onClick={select}
+    <button disabled={live} aria-pressed={checked} className="take-card" onClick={select}
       title={`${display(take.label)} · ${display(take.subtitle)}`}>
       <span className="take-letter" aria-hidden="true">{takeLetter(index)}</span>
       <b>{t("版本 {0}", takeLetter(index))}</b>
@@ -76,6 +77,7 @@ export function TakeRail({ onMore }: { onMore: () => void }) {
 export function TrackSwitch() {
   const take = useStudioStore((s) => s.takes.find(item => item.id === s.activeTakeId));
   const track = useStudioStore((s) => s.activeTrack);
+  const live = useStudioStore(s => s.liveActive);
   const selectTrack = useStudioStore((s) => s.selectTrack);
   if (take?.finalMidi) return null;
   const tracks: { key: TrackKey; name: string }[] = [
@@ -86,7 +88,7 @@ export function TrackSwitch() {
   return (
     <div className="seg seg-sm track-switch" role="group" aria-label={t("试听音轨")}>
       {tracks.map((item) => (
-        <button key={item.key} aria-pressed={track === item.key} onClick={() => selectTrack(item.key)}>
+        <button key={item.key} disabled={live} aria-pressed={track === item.key} onClick={() => selectTrack(item.key)}>
           {item.name}
         </button>
       ))}

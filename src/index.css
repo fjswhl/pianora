@@ -530,7 +530,14 @@ details.disclosure[open] > summary::after { transform: rotate(225deg); }
 .cue-list { display: grid; gap: 8px; }
 .cue-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; border-radius: var(--r-md); background: var(--card); }
 .cue-row span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
-.live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 14px; border-radius: var(--r-md); background: var(--card); }
+.live-controls { width: 100%; display: grid; gap: 6px; font-size: 13px; }
+.playback-conductor { padding: 10px 14px; margin-bottom: 10px; border-radius: var(--r-md); background: var(--bg); }
+.conductor-heading, .conductor-heading strong { display: flex; align-items: center; gap: 8px; }
+.conductor-heading { justify-content: space-between; min-height: 32px; }
+.live-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 20px; }
+.live-grid output { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.live-controls small { font-size: 12px; }
+@media (pointer: coarse) { .live-controls input[type='range'], .conductor-heading button { min-height: 44px; } }
 .status-text { color: var(--ink-2); font-weight: 500; }
 .status-text.live { color: var(--red); }
 

@@ -37,16 +37,16 @@ export function PlayerBar({ title }: { title: string }) {
   useEffect(() => {
     let raf = 0;
     const syncClock = () => {
-      const tr = useStudioStore.getState().getActiveTrackData();
+      const state = useStudioStore.getState();
       const cur = pianoPlayer.getCurrentTime();
-      const dur = tr.duration || 0;
-      if (seekRef.current && !useStudioStore.getState().liveActive) {
+      const dur = state.liveActive ? 0 : state.getActiveTrackData().duration;
+      if (seekRef.current && !state.liveActive) {
         seekRef.current.max = String(dur || 100);
         seekRef.current.value = String(Math.min(cur, dur));
         seekRef.current.style.setProperty('--played', dur ? Math.min(100, cur / dur * 100) + '%' : '0%');
       }
       if (timeRef.current) {
-        const clock = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+        const clock = state.liveActive ? fmtTime(cur) : `${fmtTime(cur)} / ${fmtTime(dur)}`;
         if (timeRef.current.textContent !== clock) timeRef.current.textContent = clock;
       }
       raf = requestAnimationFrame(syncClock);
@@ -55,7 +55,7 @@ export function PlayerBar({ title }: { title: string }) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const trackName = track === 'score' && !finalTake ? t("原谱演奏")
+  const trackName = liveActive ? t("实时指挥") : track === 'score' && !finalTake ? t("原谱演奏")
     : track === 'pianoflow_raw' ? t("AI 演绎") : t("版本 {0}", takeLetter(Math.max(0, takeIndex)));
   return (
     <div className="player" data-playing={isPlaying} role="region" aria-label={t("播放")}>
@@ -67,17 +67,17 @@ export function PlayerBar({ title }: { title: string }) {
         <div className="player-caption"><b title={title}>{title}</b><span>{trackName}</span></div>
       </div>
       <div className="player-controls">
-        <button id="playBtn" disabled={!hasScore || !pianoReady} onClick={togglePlay} aria-keyshortcuts="Space" title={`${isPlaying ? t("暂停") : t("播放")} (Space)`}>
+        <button id="playBtn" disabled={!hasScore || !pianoReady || liveActive} onClick={togglePlay} aria-keyshortcuts="Space" title={`${isPlaying ? t("暂停") : t("播放")} (Space)`}>
           {isPlaying ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" style={{ marginLeft: 2 }} />}
           <span className="sr-only">{isPlaying ? t("暂停") : t("播放")}</span>
         </button>
         <Tooltip>
           <TooltipTrigger asChild>
-            <button id="stopBtn" disabled={!hasScore} onClick={stopPlayback} aria-label={t("停止")}>
+            <button id="stopBtn" disabled={!hasScore || (liveActive && !isPlaying)} onClick={stopPlayback} aria-label={liveActive ? t("停止并保存为版本") : t("停止")}>
               <Square />
             </button>
           </TooltipTrigger>
-          <TooltipContent>{t("停止")}</TooltipContent>
+          <TooltipContent>{liveActive ? t("停止并保存为版本") : t("停止")}</TooltipContent>
         </Tooltip>
       </div>
       <div className="player-timeline">

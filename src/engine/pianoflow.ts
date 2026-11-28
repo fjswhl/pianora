@@ -1125,14 +1125,26 @@ export class BrowserPianoFlow {
    */
   createLiveSession(
     scoreMidi: Midi,
-    opts: { seed?: number; cfmSteps?: number; tempoScale?: number; velOffset?: number } = {},
+    opts: LiveConductorOptions,
   ): LiveConductorSession {
     if (!this.meta) throw new LocalizedError("PianoFlow 模型尚未加载");
-    return new LiveConductorSession(this, scoreMidi, this.meta, opts);
+    return new LiveConductorSession(this, scoreMidi, opts);
   }
 }
 
+interface LiveConductorOptions {
+  seed: number;
+  cfmSteps: number;
+  tempoScale: number;
+  velOffset: number;
+  base: PerfState;
+  fromSec: number;
+}
+
 export class LiveConductorSession {
+  private readonly base: PerfState;
+  readonly fromSec: number;
+  readonly firstLiveNote: number;
   readonly seed: number;
   private pf: BrowserPianoFlow;
   public scoreData: TokenizedScore;
@@ -1154,37 +1166,30 @@ export class LiveConductorSession {
   constructor(
     pf: BrowserPianoFlow,
     scoreMidi: Midi,
-    meta: TokenizerMeta,
-    opts: { seed?: number; cfmSteps?: number; tempoScale?: number; velOffset?: number },
+    opts: LiveConductorOptions,
   ) {
     this.pf = pf;
     this.tempoChanges = scoreMidi.header.tempos.map(t => scoreMidi.header.ticksToSeconds(t.ticks));
-    this.scoreData = tokenizeScoreMidi(scoreMidi, meta);
-    this.tempoScale = opts.tempoScale ?? 1.0;
-    this.velOffset = opts.velOffset ?? 0;
-    this.cfmSteps = opts.cfmSteps ?? 5;
-    this.seed = opts.seed ?? 77;
+    this.base = opts.base;
+    this.scoreData = opts.base.scoreData;
+    this.tempoScale = opts.tempoScale;
+    this.velOffset = opts.velOffset;
+    this.cfmSteps = opts.cfmSteps;
+    this.seed = opts.seed;
     this.rng = createGaussianRng(this.seed);
-
-    const N = this.scoreData.noteCount;
-    this.allTokens = new Int32Array((N + 1) * 8);
-    this.allValues = new Float32Array((N + 1) * 8);
-    for (let c = 0; c < 8; c++) {
-      this.allTokens[c] = BOS_ID;
-      this.allValues[c] = BOS_VAL;
-    }
-    for (let i = 0; i < N; i++) {
-      const rOff = (i + 1) * 8;
-      const sOff = i * 4;
-      for (let c = 0; c < 4; c++) {
-        this.allTokens[rOff + c] = this.scoreData.scoreTokens[sOff + c];
-        this.allValues[rOff + c] = this.scoreData.scoreValues[sOff + c];
-      }
-      for (let c = 4; c < 8; c++) {
-        this.allTokens[rOff + c] = MASK_ID;
-        this.allValues[rOff + c] = MASK_VAL;
+    this.fromSec = opts.fromSec;
+    this.allTokens = new Int32Array(this.base.allTokens);
+    this.allValues = new Float32Array(this.base.allValues);
+    // Keep the played prefix as model context. Future chunks mask their own target rows.
+    if (this.fromSec > 0) {
+      for (const note of decodePerfState(this.base).perfSustainNotes) {
+        if (note.s >= this.fromSec) break;
+        this.noteStartTimes.push(note.s);
+        this.committedNotes.push(note);
       }
     }
+    this.firstLiveNote = this.generatedNoteCount = this.committedNotes.length;
+    this.finished = this.generatedNoteCount === this.scoreData.noteCount;
   }
 
   getBufferHeadTime(): number {
@@ -1292,12 +1297,16 @@ export class LiveConductorSession {
     }
   }
 
-  toPerfState(): PerfState {
-    return {
-      allTokens: new Int32Array(this.allTokens),
-      allValues: new Float32Array(this.allValues),
-      scoreData: this.scoreData,
-    };
+  recordingThrough(time: number): PerfState | undefined {
+    let count = this.committedNotes.length;
+    while (count > this.firstLiveNote && this.committedNotes[count - 1].s > time) count--;
+    if (count <= this.firstLiveNote) return;
+    const state = clonePerfState(this.base);
+    const first = (1 + this.firstLiveNote) * 8;
+    const end = (1 + count) * 8;
+    state.allTokens.set(this.allTokens.subarray(first, end), first);
+    state.allValues.set(this.allValues.subarray(first, end), first);
+    return state;
   }
 }
 

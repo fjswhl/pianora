@@ -67,7 +67,7 @@ export default function Workspace({
         page !== 'studio' ||
         e.code !== 'Space' ||
         (e.target as HTMLElement).closest(
-          'button,input,select,textarea,a,summary,[contenteditable]',
+          'button,input,textarea,a,summary,[role=listbox],[role=option],[contenteditable]',
         )
       )
         return;

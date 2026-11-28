@@ -9,6 +9,7 @@ from pathlib import Path
 from statistics import median
 
 import mido
+from control_actions import choose_option
 from playwright.sync_api import sync_playwright
 
 parser = argparse.ArgumentParser()
@@ -145,7 +146,7 @@ with sync_playwright() as playwright:
         page.goto(args.url + "/#editor")
         source = None
         if case == "full":
-            page.locator("#presetSelect").select_option("red_dust_inn")
+            choose_option(page.locator("#presetSelect"), "red_dust_inn")
         else:
             source = Path("artifacts/browser-models/inputs/classical.mid").resolve()
             if case == "tempo":
@@ -153,7 +154,7 @@ with sync_playwright() as playwright:
                 tempo_fixture(source)
             page.locator("#fileInput").set_input_files(source)
         page.locator("#importedScoreCard").wait_for()
-        page.locator("#performanceModel").select_option("pianist")
+        choose_option(page.locator("#performanceModel"), "pianist")
         if args.seed != 42:
             page.locator("details.advanced summary").click()
             page.locator("#seed").fill(str(args.seed))

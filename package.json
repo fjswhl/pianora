@@ -10,7 +10,7 @@
     "setup:packs": "node scripts/prepare-asset-packs.mjs",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
+    "typecheck": "node scripts/check-controls.mjs && tsc --noEmit && tsc -p tsconfig.worker.json",
     "setup:runtime": "node scripts/setup-runtime.mjs",
     "setup:soundfonts": "node scripts/download-soundfonts.mjs",
     "deploy": "npm run build && node scripts/deploy-accounts.mjs"

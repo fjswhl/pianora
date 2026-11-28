@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from control_actions import choose_option
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -15,7 +16,7 @@ with sync_playwright() as playwright:
         page = browser.new_page()
         page.goto(base + "/#editor")
         if preset:
-            page.locator("#presetSelect").select_option(preset)
+            choose_option(page.locator("#presetSelect"), preset)
         else:
             page.locator("#fileInput").set_input_files(root / "catalog/seed/files/mandopop" / (song + ".mid"))
         expect(page.locator("#importedScoreCard")).to_contain_text(song)

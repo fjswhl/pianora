@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from control_actions import choose_option, menu_option
 from playwright.sync_api import sync_playwright, expect
 
 args = argparse.ArgumentParser()
@@ -16,19 +17,23 @@ with sync_playwright() as pw:
     page = browser.new_page()
     page.goto(args.url + '/#editor')
     select = page.locator('#presetSelect')
-    expect(select.locator('option[value="short_etude"]')).to_be_attached(timeout=20000)
+    select.click()
+    expect(menu_option(select, 'short_etude')).to_be_visible(timeout=20000)
+    select.press('Escape')
     engravings = {}
     if args.dev_origin:
         compiler = browser.new_page()
         compiler.goto(args.dev_origin)
     verified = {}
     for score in scores:
-        while select.locator(f'option[value="{score["id"]}"]').count() == 0:
-            more = page.get_by_role('button', name='更多曲谱')
-            before = select.locator('option').count()
-            more.click(timeout=15000)
-            page.wait_for_function('n => document.querySelector("#presetSelect").options.length > n', arg=before)
-        select.select_option(score['id'])
+        select.click()
+        while not menu_option(select, score['id']).count():
+            before = page.get_by_role('option').count()
+            select.press('Escape')
+            page.get_by_role('button', name='更多曲谱').click(timeout=15000)
+            select.click()
+            expect(page.get_by_role('option').nth(before)).to_be_attached()
+        menu_option(select, score['id']).click()
         expect(page.locator('#renderBtn')).to_be_enabled(timeout=30000)
         actual = page.locator('#lyEditor').input_value()
         digest = hashlib.sha256(actual.encode()).hexdigest()
@@ -53,7 +58,7 @@ with sync_playwright() as pw:
             assert result['notes'] > 30 and result['pages'] > 0, score['id']
             engravings[score['id']] = result
     sample = 'chopin_op28_4'
-    select.select_option(sample)
+    choose_option(select, sample)
     page.locator('#renderBtn').click()
     page.wait_for_url('**/#studio', timeout=240000)
     page.get_by_role('button', name='查看谱面').click()

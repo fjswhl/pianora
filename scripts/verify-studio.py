@@ -7,6 +7,7 @@ import os
 import re
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
+from control_actions import choose_option
 from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1]
@@ -51,7 +52,7 @@ with sync_playwright() as playwright:
     with page.expect_file_chooser() as chooser:
         page.get_by_role("button", name="导入乐谱").click()
     chooser.value.set_files(root / "catalog/seed/files/rosee_dargent.ly")
-    expect(page.locator("#presetSelect")).to_have_value("custom")
+    expect(page.locator("#presetSelect")).to_have_attribute("data-value", "custom")
     page.get_by_role("link", name="曲谱馆").click()
     page.get_by_role("button", name="打开乐谱").click()
     page.set_viewport_size({"width": 1440, "height": 900})
@@ -111,18 +112,18 @@ with sync_playwright() as playwright:
     preset = editor.locator("#presetSelect")
     source_url = "**" + score_url("rosee_dargent.ly")
     editor.route(source_url, lambda route: route.fulfill(status=503, body="Unavailable"), times=1)
-    preset.select_option("rosee_dargent")
+    choose_option(preset, "rosee_dargent")
     expect(editor.get_by_role("alert")).to_contain_text("曲谱加载失败")
     expect(editor.locator("#renderBtn")).to_be_disabled()
     held = []
     editor.route(source_url, lambda route: held.append(route), times=1)
     with editor.expect_request(source_url):
-        preset.select_option("rosee_dargent")
-    preset.select_option("short_etude")
+        choose_option(preset, "rosee_dargent")
+    choose_option(preset, "short_etude")
     held[0].continue_()
     editor.wait_for_load_state("networkidle")
     expect(editor.locator("#lyEditor")).to_have_value(re.compile("Lune Miniature"))
-    preset.select_option("rosee_dargent")
+    choose_option(preset, "rosee_dargent")
     expect(editor.locator("#lyEditor")).to_have_value(re.compile("Rosée d'Argent"))
     for score_id, filename in [
         ("mozart_fantasia_k397", "mozart_fantasia_k397_Dm.ly"),
@@ -130,7 +131,7 @@ with sync_playwright() as playwright:
         ("mozart_sonata_k545_1", "mozart_sonata_k545_1.ly"),
         ("mozart_sonata_k545_2", "mozart_sonata_k545_2.ly"),
     ]:
-        preset.select_option(score_id)
+        choose_option(preset, score_id)
         expect(editor.locator("#lyEditor")).to_have_value((root / "catalog/seed/files/mozart" / filename).read_text())
     editor.close()
     report = {"homepageAssets": resources, "generationToPlayMs": round(elapsed),

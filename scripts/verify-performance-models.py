@@ -9,6 +9,7 @@ import re
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
+from control_actions import choose_option
 from playwright.sync_api import sync_playwright, expect
 
 parser = argparse.ArgumentParser()
@@ -36,7 +37,7 @@ with sync_playwright() as p:
                 source = source / (genre + (".mid" if model=="pianist" else ".musicxml"))
             page.locator("#fileInput").set_input_files(source)
             expect(page.locator("#renderBtn")).to_be_enabled()
-            page.locator("#performanceModel").select_option(model)
+            choose_option(page.locator("#performanceModel"), model)
             begin = time.monotonic()
             page.locator("#renderBtn").click()
             page.wait_for_function("location.hash === '#studio' || !!document.querySelector('#errBox')",timeout=1800000)

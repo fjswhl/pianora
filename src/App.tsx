@@ -2,7 +2,7 @@ import { display, t, useLocale, setLocale, type Locale } from './i18n';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { Button } from './components/ui/button';
-import { NativeSelect, NativeSelectOption } from './components/ui/native-select';
+import { Select, SelectOption } from './components/ui/select';
 import { AppAvailability } from './components/AppAvailability';
 import { Library } from './components/Library';
 import { useScoreStore } from './store/useScoreStore';
@@ -99,11 +99,11 @@ export function App() {
         </nav>
         <div className="topbar-tools">
           <AppAvailability online={online} />
-          <NativeSelect size="sm" className="locale-select rounded-full" aria-label={t('界面语言')} value={language}
-            onChange={event => setLocale(event.target.value as Locale)}>
-            <NativeSelectOption value="zh-CN" lang="zh-CN">中文</NativeSelectOption>
-            <NativeSelectOption value="en" lang="en">English</NativeSelectOption>
-          </NativeSelect>
+          <Select size="sm" className="locale-select rounded-full" aria-label={t('界面语言')} value={language}
+            onValueChange={value => setLocale(value as Locale)}>
+            <SelectOption value="zh-CN" lang="zh-CN">中文</SelectOption>
+            <SelectOption value="en" lang="en">English</SelectOption>
+          </Select>
         </div>
       </header>
         <main className="content">

@@ -1,3 +1,4 @@
+import { Slider } from './ui/slider';
 import { t, display } from '../i18n';
 import { useEffect, useRef } from 'react';
 import {
@@ -14,7 +15,7 @@ import { pianoPlayer } from '../engine/instances';
 import { useStudioStore, fmtTime } from '../store/useStudioStore';
 import { takeLetter } from './PipelineHeader';
 import { Card } from './ui/card';
-import { NativeSelect, NativeSelectOption } from './ui/native-select';
+import { Select, SelectOption } from './ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
 /** The persistent dark player: the one place playback lives in the studio. */
@@ -73,11 +74,10 @@ export function PlayerBar({ title }: { title: string }) {
           </TooltipTrigger>
           <TooltipContent>{t("停止")}</TooltipContent>
         </Tooltip>
-        <input
+        <Slider
           ref={seekRef}
           aria-label={t("播放位置")}
           id="seekSlider"
-          type="range"
           min={0}
           max={100}
           step={0.1}
@@ -122,20 +122,20 @@ export function SoundPanel({ pianoStatus }: { pianoStatus: string }) {
       <h2 className="panel-title" style={{ marginBottom: 0 }}>{t("声音设置")}</h2>
       <div className="mixer-field">
         <label htmlFor="timbreSelect">{t("钢琴音色")}</label>
-        <NativeSelect
+        <Select
           id="timbreSelect"
           wrapperClassName="w-full"
           title={display(timbreDesc)}
           value={activeTimbreId}
-          onChange={(e) => void switchTimbre(e.target.value)}
+          onValueChange={value => void switchTimbre(value)}
         >
           {PIANO_PRESETS.map((p) => (
-            <NativeSelectOption key={p.id} value={p.id}>{p.shortName}</NativeSelectOption>
+            <SelectOption key={p.id} value={p.id}>{p.shortName}</SelectOption>
           ))}
           {customTimbres.map((c) => (
-            <NativeSelectOption key={c.id} value={c.id}>{c.name}</NativeSelectOption>
+            <SelectOption key={c.id} value={c.id}>{c.name}</SelectOption>
           ))}
-        </NativeSelect>
+        </Select>
         <small>{pianoStatus}</small>
         <label className="sf-import">
           <FolderOpen size={14} />
@@ -145,20 +145,20 @@ export function SoundPanel({ pianoStatus }: { pianoStatus: string }) {
       </div>
       <div className="mixer-field">
         <label htmlFor="hallSelect">{t("演奏空间")}</label>
-        <NativeSelect id="hallSelect" wrapperClassName="w-full" value={activeHallId} onChange={(e) => void switchHallIr(e.target.value)}>
+        <Select id="hallSelect" wrapperClassName="w-full" value={activeHallId} onValueChange={value => void switchHallIr(value)}>
           {HALL_IR_PRESETS.map((h) => (
-            <NativeSelectOption key={h.id} value={h.id}>{h.shortName}</NativeSelectOption>
+            <SelectOption key={h.id} value={h.id}>{h.shortName}</SelectOption>
           ))}
-        </NativeSelect>
+        </Select>
       </div>
       <label className="level-control">
         {t("厅堂混响")} <output>{Math.round(reverbWet * 100)}%</output>
-        <input id="reverbSlider" type="range" min={0} max={0.65} step={0.05} value={reverbWet}
+        <Slider id="reverbSlider" min={0} max={0.65} step={0.05} value={reverbWet}
           onChange={(e) => setReverbWet(Number(e.target.value))} />
       </label>
       <label className="level-control">
         {t("琴弦共鸣")} <output>{Math.round(resonanceAmount * 100)}%</output>
-        <input id="resSlider" type="range" min={0} max={1} step={0.05} value={resonanceAmount}
+        <Slider id="resSlider" min={0} max={1} step={0.05} value={resonanceAmount}
           onChange={(e) => setResonanceAmount(Number(e.target.value))} />
       </label>
       <footer>

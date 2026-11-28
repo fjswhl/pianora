@@ -1,3 +1,4 @@
+import { Slider } from './ui/slider';
 import { t, display } from '../i18n';
 import { useEffect, useState } from 'react';
 import { lilypondEngine } from '../engine/instances';
@@ -14,7 +15,7 @@ import { Button, buttonVariants } from './ui/button';
 import { Card } from './ui/card';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import { NativeSelect } from './ui/native-select';
+import { Select, SelectOption } from './ui/select';
 import { Progress } from './ui/progress';
 import { Textarea } from './ui/textarea';
 
@@ -84,27 +85,27 @@ export function ScoreSidebar({ onGenerated, publishableKey }: { onGenerated: () 
     >
       <Card asChild><section aria-label={t("乐谱源码 (.ly / .mid / MusicXML)")}>
         <div className="source-head">
-          <NativeSelect
+          <Select
             aria-label={t("选择曲谱")}
             id="presetSelect"
             wrapperClassName="min-w-[220px] flex-1"
             value={selectedPresetId}
-            onChange={(e) => selectPreset(e.target.value)}
+            onValueChange={value => selectPreset(value)}
           >
-            <option value="custom" hidden>
+            <SelectOption value="custom" hidden>
               {t("自定义 LilyPond 乐谱")}
-            </option>
-            <option value="imported" hidden>
+            </SelectOption>
+            <SelectOption value="imported" hidden>
               {importedScore ? t("已导入：{0} ({1})", importedScore.title, importedScore.kind.toUpperCase()) : t("已导入本地乐谱")}
-            </option>
+            </SelectOption>
             {current?.id === selectedPresetId && !presets.items.some(p => p.id === selectedPresetId) &&
-              <option value={current.id}>{label(current, 'name')}</option>}
+              <SelectOption value={current.id}>{label(current, 'name')}</SelectOption>}
             {presets.items.map((p) => (
-              <option key={p.id} value={p.id}>
+              <SelectOption key={p.id} value={p.id}>
                 {label(p, 'name')} — {label(p, 'subtitle')}
-              </option>
+              </SelectOption>
             ))}
-          </NativeSelect>
+          </Select>
           {(presets.next !== null || presets.error) && <Button size="sm" variant="secondary" disabled={presets.loading} onClick={presets.more}>
             {presets.error ? t("重试") : t("更多曲谱")}
           </Button>}
@@ -184,29 +185,29 @@ export function ScoreSidebar({ onGenerated, publishableKey }: { onGenerated: () 
         <h2 className="panel-title" style={{ marginBottom: 0 }}>{t("生成演奏")}</h2>
         <div className="field">
           <Label htmlFor="performanceModel">{t("演奏模型")}</Label>
-          <NativeSelect id="performanceModel" wrapperClassName="w-full" disabled={busy} value={model}
-            onChange={e => useStudioStore.getState().setModel(e.target.value as keyof typeof modelNames)}>
-            {Object.entries(modelNames).map(([id,name]) => <option key={id} value={id}>{name}</option>)}
-          </NativeSelect>
+          <Select id="performanceModel" wrapperClassName="w-full" disabled={busy} value={model}
+            onValueChange={value => useStudioStore.getState().setModel(value as keyof typeof modelNames)}>
+            {Object.entries(modelNames).map(([id,name]) => <SelectOption key={id} value={id}>{name}</SelectOption>)}
+          </Select>
           {model !== 'pianoflow' && <small className="muted">{t("首次下载约 {0} MiB", { pianist: 97, dexter: 204, virtuosonet: 45 }[model])}</small>}
         </div>
         <details className="disclosure advanced">
           <summary>{t("演奏生成参数")}</summary>
           <div className="param-grid">
             {model === 'dexter' && <label className="field wide">{t("扩散采样步数")}
-              <NativeSelect wrapperClassName="w-full" value={dexSteps} onChange={e => useStudioStore.getState().setDexSteps(Number(e.target.value))}>
-                <option value={32}>32 · DDIM</option><option value={999}>999 · DDPM</option>
-              </NativeSelect>
+              <Select wrapperClassName="w-full" value={dexSteps} onValueChange={value => useStudioStore.getState().setDexSteps(Number(value))}>
+                <SelectOption value={32}>32 · DDIM</SelectOption><SelectOption value={999}>999 · DDPM</SelectOption>
+              </Select>
             </label>}
             {model === 'pianoflow' && <>
               <div className="field wide">
                 <label htmlFor="cfmSteps" className="field-row"><span>{t("Flow Matching 步数")}</span><output>{cfmSteps}</output></label>
-                <input type="range" min={4} max={20} step={1} id="cfmSteps" value={cfmSteps}
+                <Slider min={4} max={20} step={1} id="cfmSteps" value={cfmSteps}
                   onChange={(e) => setCfmSteps(Number(e.target.value))} />
               </div>
               <div className="field wide">
                 <label htmlFor="stepFactor" className="field-row"><span>{t("演绎自由度")}</span><output>{stepFactor.toFixed(2)}</output></label>
-                <input type="range" min={0.5} max={1.0} step={0.05} id="stepFactor" value={stepFactor}
+                <Slider min={0.5} max={1.0} step={0.05} id="stepFactor" value={stepFactor}
                   onChange={(e) => setStepFactor(Number(e.target.value))} />
               </div>
             </>}
@@ -216,17 +217,17 @@ export function ScoreSidebar({ onGenerated, publishableKey }: { onGenerated: () 
             </div>
             <div className="field">
               <Label htmlFor="batchCount">{t("生成版本数")}</Label>
-              <NativeSelect id="batchCount" wrapperClassName="w-full" value={batchCount} onChange={(e) => setBatchCount(Number(e.target.value))}>
-                <option value={1}>{t("1 版")}</option>
-                <option value={2}>{t("2 版")}</option>
-                <option value={4}>{t("4 版")}</option>
-                <option value={6}>{t("6 版")}</option>
-                <option value={8}>{t("8 版")}</option>
-              </NativeSelect>
+              <Select id="batchCount" wrapperClassName="w-full" value={batchCount} onValueChange={value => setBatchCount(Number(value))}>
+                <SelectOption value={1}>{t("1 版")}</SelectOption>
+                <SelectOption value={2}>{t("2 版")}</SelectOption>
+                <SelectOption value={4}>{t("4 版")}</SelectOption>
+                <SelectOption value={6}>{t("6 版")}</SelectOption>
+                <SelectOption value={8}>{t("8 版")}</SelectOption>
+              </Select>
             </div>
             <div className="field wide">
               <label htmlFor="arpMs" className="field-row"><span>{t("琶音滚奏时长")}</span><output>{arpMs} ms</output></label>
-              <input type="range" min={100} max={400} step={10} id="arpMs" value={arpMs}
+              <Slider min={100} max={400} step={10} id="arpMs" value={arpMs}
                 onChange={(e) => setArpMs(Number(e.target.value))} />
             </div>
           </div>

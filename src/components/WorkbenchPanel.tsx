@@ -1,3 +1,5 @@
+import { Checkbox } from './ui/checkbox';
+import { Slider } from './ui/slider';
 import { t, display } from '../i18n';
 import { useEffect, useState } from 'react';
 import {
@@ -17,7 +19,7 @@ import { Badge } from './ui/badge';
 import { Button, buttonVariants } from './ui/button';
 import { Card } from './ui/card';
 import { Input } from './ui/input';
-import { NativeSelect } from './ui/native-select';
+import { Select, SelectOption } from './ui/select';
 
 type ModeId = 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'm6' | 'm7';
 
@@ -127,16 +129,16 @@ export function WorkbenchPanel() {
             <div className="form-row">
               <label>
                 {t("版本数量")}
-                <NativeSelect size="sm" className="bg-card"
+                <Select size="sm" className="bg-card"
                   id="m1Count"
                   value={m1Count}
-                  onChange={(e) => setM1Count(Number(e.target.value))}
+                  onValueChange={value => setM1Count(Number(value))}
                 >
                   {[2, 4, 6, 8].map((n) => (
-                    <option key={n} value={n}>
-                      {n === 1 ? t("1 版") : t("{0} 版", n)} </option>
+                    <SelectOption key={n} value={n}>
+                      {n === 1 ? t("1 版") : t("{0} 版", n)} </SelectOption>
                   ))}
-                </NativeSelect>
+                </Select>
               </label>
               <label>
                 {t("起始 Seed")}
@@ -181,16 +183,16 @@ export function WorkbenchPanel() {
               </label>
               <label>
                 {t("续弹版数")}
-                <NativeSelect size="sm" className="bg-card"
+                <Select size="sm" className="bg-card"
                   id="m2Count"
                   value={m2Count}
-                  onChange={(e) => setM2Count(Number(e.target.value))}
+                  onValueChange={value => setM2Count(Number(value))}
                 >
                   {[1, 2, 4].map((n) => (
-                    <option key={n} value={n}>
-                      {n === 1 ? t("1 版") : t("{0} 版", n)} </option>
+                    <SelectOption key={n} value={n}>
+                      {n === 1 ? t("1 版") : t("{0} 版", n)} </SelectOption>
                   ))}
-                </NativeSelect>
+                </Select>
               </label>
               <label>
                 {t("新 Seed")}
@@ -292,12 +294,11 @@ export function WorkbenchPanel() {
                     key={name}
                     className="inline-flex h-8 items-center gap-2 rounded-full bg-card px-3"
                   >
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={dims[i]}
-                      onChange={(e) => {
+                      onChange={(checked) => {
                         const next = [...dims] as [boolean, boolean, boolean, boolean];
-                        next[i] = e.target.checked;
+                        next[i] = checked;
                         setDims(next);
                       }}
 
@@ -504,9 +505,8 @@ export function WorkbenchPanel() {
                     {liveTempo.toFixed(2)}x ({tempoLabel})
                   </span>
                 </label>
-                <input
+                <Slider
                   id="liveTempoSlider"
-                  type="range"
                   min={0.65}
                   max={1.45}
                   step={0.05}
@@ -522,9 +522,8 @@ export function WorkbenchPanel() {
                     {liveVel >= 0 ? `+${liveVel}` : liveVel} ({velLabel})
                   </span>
                 </label>
-                <input
+                <Slider
                   id="liveVelSlider"
-                  type="range"
                   min={-40}
                   max={40}
                   step={2}

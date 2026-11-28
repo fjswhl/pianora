@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
+from control_actions import choose_option
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -15,10 +16,10 @@ with sync_playwright() as p:
     browser = p.chromium.launch(channel=os.getenv("PIANORA_BROWSER", "chrome"))
     page = browser.new_page(viewport={"width": 1440, "height": 1000})
     page.goto(os.getenv("PIANORA_URL", "http://127.0.0.1:4173") + "/#editor")
-    page.locator("#presetSelect").select_option("mozart_sonata_k331_tema")
+    choose_option(page.locator("#presetSelect"), "mozart_sonata_k331_tema")
     page.locator("summary").first.click()
     page.locator("#cfmSteps").fill("4")
-    page.locator("#batchCount").select_option("2")
+    choose_option(page.locator("#batchCount"), "2")
     page.locator("#renderBtn").click()
     page.wait_for_function("location.hash === '#studio' || document.querySelector('#errBox')", timeout=240000)
     assert page.url.endswith("#studio"), page.locator("#errBox").inner_text()

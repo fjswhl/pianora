@@ -3,6 +3,7 @@ import argparse, hashlib, json, os, re
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urlencode
+from control_actions import choose_option, menu_option
 from playwright.sync_api import sync_playwright, expect
 
 parser = argparse.ArgumentParser()
@@ -47,17 +48,20 @@ with sync_playwright() as pw:
         page.locator('#catalogComposer').or_(page.get_by_role('tab', name=name)).first.wait_for()
         if page.locator('#catalogComposer').count():
             chooser = page.locator('#catalogComposer')
-            if not chooser.evaluate('(el, key) => [...el.options].some(o => o.value === key)', key):
+            chooser.click()
+            missing = not menu_option(chooser, key).count()
+            chooser.press('Escape')
+            if missing:
                 page.get_by_role('button', name='更多作曲家').click()
-            chooser.select_option(key)
+            choose_option(chooser, key)
         else:
             page.get_by_role('tab', name=name).click()
     select_composer('Beethoven','贝多芬')
     menu = page.get_by_label('作品集', exact=True)
-    menu.select_option('悲怆奏鸣曲 · Op. 13')
+    choose_option(menu, '悲怆奏鸣曲 · Op. 13')
     expect(page.locator('.score-card')).to_have_count(3)
     page.locator('.score-card').first.click()
-    expect(page.locator('#presetSelect')).to_have_value('beethoven_pathetique_1')
+    expect(page.locator('#presetSelect')).to_have_attribute("data-value", 'beethoven_pathetique_1')
     opened = []
     if args.minimum >= 1000:
         samples = [
@@ -87,11 +91,11 @@ with sync_playwright() as pw:
         for composer, translated, collection, sample in samples:
             page.goto(base)
             select_composer(composer, translated)
-            menu.select_option(collection)
+            choose_option(menu, collection)
             expected = next(s for s in scores if s['id'] == sample)
             card = page.locator('.score-card').filter(has=page.locator('.catalogue-no', has_text=re.compile(rf"^PN / {expected['number']:03}$")))
             card.first.click()
-            expect(page.locator('#presetSelect')).to_have_value(sample)
+            expect(page.locator('#presetSelect')).to_have_attribute("data-value", sample)
             if expected['file'].endswith('.ly'):
                 expect(page.locator('#lyEditor')).to_have_value(re.compile(r'\\version'), timeout=30000)
             else:

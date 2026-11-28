@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from control_actions import choose_option
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -58,7 +59,7 @@ with sync_playwright() as p:
         assets = []
         page.on("request", lambda r: assets.append(r.url))
         page.goto(url + "/#editor")
-        page.locator("#presetSelect").select_option(piece)
+        choose_option(page.locator("#presetSelect"), piece)
         source = (root / "catalog/seed/files" / (piece + ".ly")).read_text()
         expect(page.locator("#lyEditor")).to_have_value(source)
         assert page.evaluate("scoreJobs.length") == 0

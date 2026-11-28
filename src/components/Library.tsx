@@ -4,7 +4,7 @@ import { ChevronRight, Play } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
-import { NativeSelect, NativeSelectOption } from './ui/native-select';
+import { Select, SelectOption } from './ui/select';
 import {
   useScores,
   useComposers,
@@ -51,19 +51,19 @@ export function Library({ openScore }: { openScore: (id: string) => void }) {
         {filters.length > 24 ? (
           <label className="catalog-select">
             {t('作曲家')}
-            <NativeSelect
+            <Select
               wrapperClassName="w-full"
               aria-label={t('作曲家')}
               id="catalogComposer"
               value={composer}
-              onChange={(e) => chooseComposer(e.target.value)}
+              onValueChange={value => chooseComposer(value)}
             >
               {filters.map((f) => (
-                <NativeSelectOption key={f.id} value={f.id}>
+                <SelectOption key={f.id} value={f.id}>
                   {f.label} ({countFor(f.id)})
-                </NativeSelectOption>
+                </SelectOption>
               ))}
-            </NativeSelect>
+            </Select>
           </label>
         ) : (
           <div role="tablist" aria-label={t('按作曲家筛选')} aria-orientation="vertical" style={{ display: 'contents' }}>
@@ -116,19 +116,19 @@ export function Library({ openScore }: { openScore: (id: string) => void }) {
           {composer && (collections.items.length > 0 || collections.loading) && (
             <label className="catalog-select" style={{ marginTop: 12 }}>
               {t('作品集')}
-              <NativeSelect
+              <Select
                 wrapperClassName="w-full max-w-sm"
                 aria-label={t('作品集')}
                 value={collection}
-                onChange={(e) => setCollection(e.target.value)}
+                onValueChange={value => setCollection(value)}
               >
-                <NativeSelectOption value="">{t('全部作品集')}</NativeSelectOption>
+                <SelectOption value="">{t('全部作品集')}</SelectOption>
                 {collections.items.map((c) => (
-                  <NativeSelectOption key={c.collection} value={c.collection}>
+                  <SelectOption key={c.collection} value={c.collection}>
                     {c.collection} ({c.pieces})
-                  </NativeSelectOption>
+                  </SelectOption>
                 ))}
-              </NativeSelect>
+              </Select>
             </label>
           )}
           <div className="score-grid" aria-busy={scores.loading}>

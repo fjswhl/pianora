@@ -11,6 +11,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
+from control_actions import choose_option
 from playwright.sync_api import expect, sync_playwright
 
 parser = argparse.ArgumentParser()
@@ -142,7 +143,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
       .map(async k=>(await (await caches.open(k)).keys()).map(r=>new URL(r.url).pathname)))).flat()"""
     assert not set(private).intersection(page.evaluate(all_keys))
     if args.playback:
-        page.locator("#performanceModel").select_option("virtuosonet")
+        choose_option(page.locator("#performanceModel"), "virtuosonet")
         page.locator("#renderBtn").click()
         page.wait_for_url("**/#studio",timeout=200000)
         expect(page.locator(".follow-system").first).to_be_visible(timeout=90000)
@@ -172,7 +173,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         page.locator("#stopBtn").click()
         page.screenshot(path=args.output/"offline-studio.png")
         page.goto(origin + "/#editor")
-        page.locator("#performanceModel").select_option("virtuosonet")
+        choose_option(page.locator("#performanceModel"), "virtuosonet")
         page.locator("#renderBtn").click()
         page.wait_for_url("**/#studio",timeout=200000)
         assert digest(page) == report["midi"]

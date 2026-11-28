@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from control_actions import choose_option
 from playwright.sync_api import expect, sync_playwright
 
 parser = argparse.ArgumentParser()
@@ -33,7 +34,7 @@ def check_engraved_history(browser):
     context = browser.new_context(locale='zh-CN')
     page = context.new_page()
     page.goto(args.url + '/#editor')
-    page.locator('#performanceModel').select_option('pianist')
+    choose_option(page.locator('#performanceModel'), 'pianist')
     page.locator('#renderBtn').click()
     page.wait_for_url('**/#studio', timeout=180000)
     expect(page.locator('.follow-system').first).to_be_visible(timeout=90000)
@@ -63,12 +64,12 @@ with sync_playwright() as pw:
         page.locator('nav a[href="#editor"]').click()
         if seed == 101:
             page.locator('#fileInput').set_input_files(scale_file())
-            page.locator('#performanceModel').select_option('pianist')
+            choose_option(page.locator('#performanceModel'), 'pianist')
         advanced = page.locator('details.advanced')
         if not advanced.evaluate('(element) => element.open'):
             advanced.locator('summary').click()
         page.locator('#seed').fill(str(seed))
-        page.locator('#batchCount').select_option('2' if seed == 102 else '1')
+        choose_option(page.locator('#batchCount'), '2' if seed == 102 else '1')
         page.locator('#renderBtn').click()
         page.wait_for_url('**/#studio', timeout=180000)
         print(f'Generated seed {seed}', flush=True)

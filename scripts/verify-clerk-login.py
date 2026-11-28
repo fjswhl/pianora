@@ -6,6 +6,7 @@ import uuid
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from urllib.request import Request, urlopen
+from control_actions import choose_option
 from playwright.sync_api import expect, sync_playwright
 
 base = "http://127.0.0.1:8791"
@@ -31,7 +32,7 @@ def verify_performance(page, browser):
     import hashlib
     page.locator("#fileInput").set_input_files({"name":"夜曲片段.mid", "mimeType":"audio/midi", "buffer":Path("artifacts/browser-models/inputs/classical.mid").read_bytes()})
     page.locator("#importedScoreCard").wait_for()
-    page.locator("#performanceModel").select_option("pianist")
+    choose_option(page.locator("#performanceModel"), "pianist")
     page.locator("#renderBtn").click()
     page.wait_for_url("**/#studio", timeout=300000)
     def download(button):

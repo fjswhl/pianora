@@ -1,3 +1,4 @@
+import { Checkbox } from './ui/checkbox';
 import { t, display } from '../i18n';
 import { useState } from 'react';
 import { GenerationRecord, TakeRail, TrackSwitch } from './PipelineHeader';
@@ -49,8 +50,8 @@ export function StudioPanel({publishableKey}: {publishableKey:string | null}) {
   };
 
   const harmonyTools = <div className="harmony-tools">
-    <label><input type="checkbox" checked={showHarmony} onChange={e => setShowHarmony(e.target.checked)} /> {t('和声分析')}</label>
-    {showHarmony && <label><input type="checkbox" checked={degrees} onChange={e => setDegrees(e.target.checked)} /> {t('显示级数')}</label>}
+    <label><Checkbox checked={showHarmony} onChange={setShowHarmony} /> {t('和声分析')}</label>
+    {showHarmony && <label><Checkbox checked={degrees} onChange={setDegrees} /> {t('显示级数')}</label>}
     {showHarmony && <HarmonyReadout harmony={harmony} degrees={degrees} />}
   </div>;
 

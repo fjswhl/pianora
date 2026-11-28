@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from urllib.parse import urljoin
 
+from control_actions import choose_option
 from playwright.sync_api import expect, sync_playwright
 
 base = os.getenv("PIANORA_URL", "http://127.0.0.1:4173")
@@ -31,7 +32,7 @@ with sync_playwright() as playwright:
     playback = []
     page.goto(urljoin(base, "/#editor"))
     for preset, song in [("red_dust_inn", "红尘客栈"), ("back_to_back", "背对背拥抱")]:
-        page.locator("#presetSelect").select_option(preset)
+        choose_option(page.locator("#presetSelect"), preset)
         expect(page.locator("#importedScoreCard h3")).to_have_text(song)
         page.locator("#renderBtn").click()
         page.wait_for_url("**/#studio", timeout=240000)

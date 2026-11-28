@@ -35,7 +35,7 @@ with sync_playwright() as p:
         if dpr == 3:
             target.screenshot(path=output / "mobile-k331.png")
         target.click()
-        expect(page.locator("#presetSelect")).to_have_value("mozart_sonata_k331_tema")
+        expect(page.locator("#presetSelect")).to_have_attribute("data-value", "mozart_sonata_k331_tema")
         page.close()
     browser.close()
 (output / "card-layout.json").write_text(json.dumps(report, indent=2) + "\n")

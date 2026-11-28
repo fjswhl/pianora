@@ -2,6 +2,7 @@
 import argparse, hashlib, json, os
 from pathlib import Path
 from urllib.parse import quote
+from control_actions import choose_option
 from playwright.sync_api import sync_playwright, expect
 
 parser = argparse.ArgumentParser()
@@ -52,7 +53,7 @@ with sync_playwright() as pw:
     bach_tab = page.get_by_role('tab', name='巴赫')
     composer_select.or_(bach_tab).first.wait_for()
     if composer_select.count():
-        composer_select.select_option('Bach')
+        choose_option(composer_select, 'Bach')
     else:
         bach_tab.click()
     expect(page.locator('.score-card')).to_have_count(len(filtered))
@@ -61,7 +62,7 @@ with sync_playwright() as pw:
     page.unroute('**/api/catalog/scores', small_page)
     page.reload()
     for key in ('red_dust_inn', 'sunny_day'):
-        page.locator('#presetSelect').select_option(key)
+        choose_option(page.locator('#presetSelect'), key)
         expect(page.locator('#importedScoreCard')).to_contain_text(next(s['name'] for s in manifest['scores'] if s['id'] == key))
         expect(page.locator('#renderBtn')).to_be_enabled()
     args.output.parent.mkdir(parents=True, exist_ok=True)

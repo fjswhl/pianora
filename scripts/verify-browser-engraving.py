@@ -7,6 +7,7 @@ production app, source, WASM engine and rendering pipeline.
 import json
 import os
 from pathlib import Path
+from control_actions import choose_option
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -55,7 +56,7 @@ def run(browser, piece, reference):
     try:
         page.add_init_script(observer.replace("REFERENCE", json.dumps(reference)))
         page.goto(url + "/#editor")
-        page.locator("#presetSelect").select_option(piece)
+        choose_option(page.locator("#presetSelect"), piece)
         expect(page.locator("#lyEditor")).to_have_value((root / "catalog/seed/files" / scores[piece]).read_text())
         page.locator("summary").first.click()
         page.locator("#cfmSteps").fill("4")

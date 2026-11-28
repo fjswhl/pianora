@@ -1,4 +1,4 @@
-import { memo, useMemo, type KeyboardEvent } from 'react';
+import { memo, useId, useMemo, type KeyboardEvent } from 'react';
 import { followTimeline, type FollowScore } from '../engine/followScore';
 import { pianoPlayer } from '../engine/instances';
 import { getLiveSession, useStudioStore } from '../store/useStudioStore';
@@ -78,6 +78,7 @@ export const ScoreNoteTargets = memo(function ScoreNoteTargets({
   index?: number;
 }) {
   useLocale();
+  const keyboardMark = useId();
   const bars = playback.rows.get(rowIndex);
   if (!bars) return null;
   const { top, bottom } = score.rows[rowIndex];
@@ -85,6 +86,12 @@ export const ScoreNoteTargets = memo(function ScoreNoteTargets({
   let first = true;
   return (
     <g role="group" aria-label={t('第 {0} 行钢琴谱', rowIndex + 1)}>
+      <defs>
+        <linearGradient id={keyboardMark} x2="0%" y2="100%">
+          <stop offset="98%" stopOpacity="0" />
+          <stop offset="98%" className="score-keyboard-ink" />
+        </linearGradient>
+      </defs>
       {Array.from(bars, ([bar, occurrences]) => {
         const { cues } = timeline[occurrences[0]];
         let noteNumber = 0;
@@ -114,6 +121,7 @@ export const ScoreNoteTargets = memo(function ScoreNoteTargets({
             <rect
               key={cue.moment}
               className="score-note-hit"
+              fill={`url(#${keyboardMark})`}
               data-seek-bar={bar.number}
               x={left}
               y={top}

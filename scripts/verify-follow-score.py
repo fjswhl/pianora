@@ -208,6 +208,9 @@ theme = \absolute {
     hits.first.focus()
     page.keyboard.press("ArrowRight")
     expect(hits.last).to_be_focused()
+    expect(hits.last).to_have_css("outline-style", "none")
+    expect(hits.last).to_have_css("fill-opacity", "1")
+    assert hits.last.evaluate("el => el.matches(':focus-visible') && getComputedStyle(el).fill.includes('url(')")
     page.keyboard.press("Space")
     expect(seek).to_have_value("2")
     expect(page.locator("#playBtn")).to_have_text("播放")
@@ -220,7 +223,17 @@ theme = \absolute {
     hits.last.click()
     expect(seek).to_have_value("2")
     expect(note).to_have_attribute("data-onset", "0.5")
-    follow.screenshot(path=artifacts / "clicked-note-mobile.png")
+    # A pointer-focused note should look exactly like the same paused note without focus.
+    for activate in (hits.last.tap, hits.last.click):
+        activate()
+        expect(hits.last).to_be_focused()
+        expect(hits.last).to_have_css("outline-style", "none")
+        expect(hits.last).to_have_css("fill-opacity", "0")
+        focused = follow.screenshot(path=artifacts / "clicked-note-mobile.png")
+        hits.last.evaluate("el => el.blur()")
+        page.mouse.move(0, 0)
+        assert follow.screenshot() == focused, "Pointer focus or hover painted over the score"
+
     (artifacts/"note-seek.json").write_text(json.dumps({
         "source":page.url, "repeatPasses":3, "comparedAgainst":"exported performance MIDI",
         "fullScoreZoom":"115%","pausedAtSeconds":float(seek.input_value()), "printedOnset":note.get_attribute("data-onset"),

@@ -666,6 +666,8 @@ details.disclosure[open] > summary::after { transform: rotate(225deg); }
 .study-credit { flex-basis: 100%; font-size: 11px; color: var(--ink-3); }
 .study-credit a { text-decoration: underline; text-underline-offset: 2px; }
 
-.score-note-hit { fill: transparent; pointer-events: all; cursor: pointer; }
-@media (hover: hover) { .score-note-hit:hover { fill: var(--red-soft); } }
-.score-note-hit:focus-visible { fill: var(--red-soft); outline: 1.5px solid var(--red); }
+/* Focus outlines on SVG hit areas scale with the engraving. Keep the notation clear. */
+.score-note-hit { fill-opacity: 0; outline: none; pointer-events: all; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.score-note-hit:focus-visible { fill-opacity: 1; }
+.score-keyboard-ink { stop-color: var(--red); }
+@media (forced-colors: active) { .score-keyboard-ink { stop-color: Highlight; } }

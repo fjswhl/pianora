@@ -1,3 +1,5 @@
+import { dimensions, matchesFacet, type Selections } from '../catalog/discovery';
+import { discover } from './discovery';
 import formats from '../catalog/formats.json';
 import { storageKey } from '../catalog/objects.mjs';
 
@@ -139,6 +141,23 @@ async function readCatalog(url: URL, env: CatalogEnv) {
       (!composer || !collection || collection.length > 240)
     )
       return invalid();
+    const selected: Selections = {};
+    for (const dimension of dimensions) {
+      const value = url.searchParams.get(dimension);
+      if (value === null) continue;
+      if (!matchesFacet(dimension, value)) return invalid();
+      selected[dimension] = value;
+    }
+    const view = url.searchParams.get('view');
+    if (view !== null && view !== 'compare' && view !== 'practice') return invalid();
+    if (view || Object.keys(selected).length) {
+      const numbers = await discover(env.CATALOG, composer, collection, selected, view);
+      const page = numbers.filter(n => n > after).sort((a,b) => a-b).slice(0,limit + 1);
+      const items = page.length ? (await env.CATALOG.prepare(
+        selectScore + ' WHERE s.number IN (SELECT value FROM json_each(?)) ORDER BY s.number',
+      ).bind(JSON.stringify(page.slice(0,limit))).all<ScoreRow>()).results.map(score) : [];
+      return json({items, next: page.length > limit ? page[limit-1] : null, total:numbers.length});
+    }
     const query = collection
       ? env.CATALOG.prepare(
           selectScore +
@@ -177,7 +196,7 @@ export async function catalogApi(
   const url = new URL(request.url);
   const allowed =
     url.pathname === '/api/catalog/scores'
-      ? ['composer', 'collection', 'after', 'limit']
+      ? ['composer', 'collection', 'after', 'limit', 'view', ...dimensions]
       : url.pathname === '/api/catalog/collections'
         ? ['composer', 'after']
         : url.pathname === '/api/catalog/composers'

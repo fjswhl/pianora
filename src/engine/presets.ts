@@ -1,3 +1,4 @@
+import type { Selections } from '../../catalog/discovery';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getLocale, t } from '../i18n';
 
@@ -125,10 +126,12 @@ function usePages<T>(path: string | null, onItem?: (item: T) => void) {
   }, [load]);
   return { ...page, error, loading, more: () => load(page.next) };
 }
-export const useScores = (composer = '', collection = '') => {
+export const useScores = (composer = '', collection = '', selections: Selections = {}, view = '') => {
   const query = new URLSearchParams();
   if (composer) query.set('composer', composer);
   if (composer && collection) query.set('collection', collection);
+  for (const [dimension, value] of Object.entries(selections)) if (value) query.set(dimension, value);
+  if (view) query.set('view', view);
   return usePages<ScorePreset>(
     '/api/catalog/scores' + (query.size ? '?' + query : ''),
     remember,

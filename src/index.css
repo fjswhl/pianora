@@ -644,3 +644,32 @@ details.disclosure[open] > summary::after { transform: rotate(225deg); }
   body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 }
 }
+
+.discovery { padding: 16px 20px; min-width: 0; }
+.discovery-nav, .discovery-choices, .discovery-active, .study-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.discovery-nav { border-bottom: 1px solid var(--line); padding-bottom: 10px; gap: 2px; }
+.discovery-nav button { border-radius: 8px; color: var(--ink-2); }
+.discovery-nav button[aria-pressed=true] { color: var(--ink); background: var(--paper-2, #efede8); }
+.discovery-choices, .discovery-intro { margin: 16px 0; }
+.discovery-choices button:has(small) { align-items: flex-start; flex-direction: column; height: auto; gap: 1px; padding: 8px 16px; border-radius: 12px; }
+.discovery-choices small { font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
+.discovery-intro h3 { font-size: 18px; font-weight: 700; }
+.discovery-intro p, .study-clip p, .discovery-empty { font-size: 14px; color: var(--ink-2); }
+.discovery-refine summary { width: fit-content; display: flex; align-items: center; gap: 7px; min-height: 36px; font-size: 13px; font-weight: 650; cursor: pointer; }
+.discovery-refine summary::-webkit-details-marker { display: none; }
+.discovery-refine summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.discovery-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:12px; padding: 8px 0; }
+.discovery-active { margin-top: 8px; }
+.study-clip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 16px; margin: 4px 0 8px; background: var(--paper-2,#f6f4ef); border-radius: 10px; }
+.study-clip b { font-size: 14px; }
+.study-clip p { margin: 3px 0 0; max-width: 52ch; }
+.discovery-empty { padding: 24px 0; }
+@media(max-width:640px) {
+  .discovery { padding: 12px; }
+  .discovery-nav { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .discovery-nav button { justify-content:flex-start; padding-inline:12px; }
+  .discovery-choices button, .study-actions button { min-height: 40px; }
+}
+.discovery-caption { color: var(--ink-3); font-size: 12px; margin: -4px 0 4px; }
+.study-credit { flex-basis: 100%; font-size: 11px; color: var(--ink-3); }
+.study-credit a { text-decoration: underline; text-underline-offset: 2px; }

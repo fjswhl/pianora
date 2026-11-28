@@ -1,3 +1,6 @@
+import { Discovery, type Mode } from './discovery/Discovery';
+import { StudyClips, useStudyAudio } from './discovery/StudyClips';
+import { facets, type Dimension, type Selections } from '../../catalog/discovery';
 import { t } from '../i18n';
 import { Fragment, useState } from 'react';
 import { ChevronRight, Play } from 'lucide-react';
@@ -21,9 +24,30 @@ const primaryComposers = [
 export function Library({ openScore }: { openScore: (id: string) => void }) {
   const [composer, setComposer] = useState('');
   const [collection, setCollection] = useState('');
+  const [mode,setMode] = useState<Mode>('period');
+  const [selected,setSelected] = useState<Selections>({});
+  const audio = useStudyAudio();
+  const view = mode === 'compare' ? 'compare' : mode === 'goal' ? 'practice' : '';
+  const filtered = Object.keys(selected).length > 0 || !!composer;
+  function select(d: Dimension, value: string) {
+    audio.stop();
+    setSelected(previous => {
+      const next = {...previous};
+      if (value) next[d] = value;
+      else delete next[d];
+      return next;
+    });
+  }
+  function reset() {
+    audio.stop();
+    setSelected({});
+    setComposer('');
+    setCollection('');
+  }
   const collections = useCollections(composer);
-  const scores = useScores(composer, collection);
+  const scores = useScores(composer, collection, selected, view);
   function chooseComposer(value: string) {
+    audio.stop();
     setCollection('');
     setComposer(value);
   }
@@ -40,10 +64,15 @@ export function Library({ openScore }: { openScore: (id: string) => void }) {
     ...orderedComposers.map((id) => ({ id, label: composerName(id) })),
   ];
   const countFor = (id: string) => (id ? counts.get(id) : composers.total);
-  const count = collection
+  const count = view || Object.keys(selected).length ? scores.total : collection
     ? collections.items.find((c) => c.collection === collection)?.pieces
     : countFor(composer);
-  const heading = collection || (composer ? composerName(composer) : t('精选曲谱'));
+  const labels = (Object.entries(selected) as [Dimension,string][]).map(([dimension,value]) => {
+    const label = Object.entries(facets[dimension]).find(([id]) => id === value)?.[1];
+    return label && t(label);
+  });
+  const heading = [collection || (composer && composerName(composer)), ...labels].filter(Boolean).join(' · ')
+    || (view === 'compare' ? t('演绎对照') : view === 'practice' ? t('按练习目标') : t('精选曲谱'));
 
   return (
     <div className="library">
@@ -90,7 +119,10 @@ export function Library({ openScore }: { openScore: (id: string) => void }) {
       </aside>
 
       <div className="library-main">
-        {composer === '' && (
+        <Discovery mode={mode} selected={selected} filtered={filtered} select={select} clear={reset}
+          changeMode={next => { audio.stop(); setMode(next); }}/>
+        {audio.player}
+        {!filtered && !view && (
           <button className="starter rounded-xl bg-card" onClick={() => openScore('short_etude')}>
             <span className="play-dot" aria-hidden="true"><Play /></span>
             <span>
@@ -120,7 +152,7 @@ export function Library({ openScore }: { openScore: (id: string) => void }) {
                 wrapperClassName="w-full max-w-sm"
                 aria-label={t('作品集')}
                 value={collection}
-                onValueChange={value => setCollection(value)}
+                onValueChange={value => { audio.stop(); setCollection(value); }}
               >
                 <SelectOption value="">{t('全部作品集')}</SelectOption>
                 {collections.items.map((c) => (
@@ -136,7 +168,7 @@ export function Library({ openScore }: { openScore: (id: string) => void }) {
               const name = label(p, 'displayName') || label(p, 'name');
               const credit = label(p, 'credit') || composerName(p.composer);
               return (
-                <button className="score-card" key={p.id} onClick={() => openScore(p.id)}>
+                <Fragment key={p.id}><button className="score-card" onClick={() => openScore(p.id)}>
                   <span className="catalogue-no">{String(p.number).padStart(3, '0')}</span>
                   <span>
                     <h3>{p.title || label(p, 'name')}</h3>
@@ -146,9 +178,12 @@ export function Library({ openScore }: { openScore: (id: string) => void }) {
                   <span className="bars">{(p.bars ?? 0) > 0 ? `${p.bars} ${t('小节')}` : ''}</span>
                   <span className="go" aria-hidden="true"><ChevronRight /></span>
                 </button>
+                  {(view || selected.goal) && <StudyClips score={p.id} goal={selected.goal} compare={view === 'compare'} audio={audio}/>}
+                </Fragment>
               );
             })}
           </div>
+          {!scores.loading && !scores.error && !scores.items.length && <p className="discovery-empty" role="status">{t('没有符合这些条件的曲谱。')}</p>}
           {scores.loading && <p role="status" className="muted" style={{ padding: '12px 0' }}>{t('正在读取曲谱目录…')}</p>}
           <div className="shelf-more">
             {(collections.next || collections.error) && (
@@ -165,7 +200,7 @@ export function Library({ openScore }: { openScore: (id: string) => void }) {
         </section>
         </Card>
 
-        {(composer === '' || composer === '林俊杰') && (
+        {!view && !Object.keys(selected).length && (composer === '' || composer === '林俊杰') && (
           <p className="library-note">
             <a
               href="/presets/mandopop/林俊杰 - 江南（前奏）.pdf"

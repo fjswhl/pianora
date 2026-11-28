@@ -37,6 +37,7 @@ import { rememberGeneration, getGeneration, getGenerationPages, storeGenerationP
 
 import type { SavedNotation } from '../engine/savedNotation';
 import { readFollowScore } from '../engine/followScore';
+import { scoreToPerformanceTime } from '../engine/performanceClock';
 import { finalTakeMidi } from '../engine/takeMidi';
 
 export type TrackKey = 'score' | 'pianoflow_raw' | 'final_restored';
@@ -50,6 +51,7 @@ export interface TakeRecord {
   model: keyof typeof takeModelNames;
   scoreClock?: SavedNotation['clock'];
   finalMidi?: Uint8Array<ArrayBuffer>;
+  ornamentSeed?: number; // Keep the parent take’s ornament character during local edits.
   principalNotes?: SimpleNote[]; // Before chord rolls and ornament realization, for live adjustments
   perfState?: PerfState;
   midi?: { raw: SimpleNote[]; restored: SimpleNote[]; pedals: Pedal[] };
@@ -208,8 +210,8 @@ export interface StudioState {
   setResonanceAmount: (v: number) => void;
 
   runFullPipeline: () => Promise<void>;
-  selectTake: (id: string) => void;
-  selectTrack: (track: TrackKey) => void;
+  selectTake: (id: string, fromSec?: number) => void;
+  selectTrack: (track: TrackKey, fromSec?: number) => void;
   getActiveTrackData: () => { notes: SimpleNote[]; duration: number };
 
   togglePlay: () => void;
@@ -222,7 +224,7 @@ export interface StudioState {
   // 7 Advanced PianoFlow Modes
   runMode1Batch: (count: number, startSeed: number) => Promise<void>;
   runMode2Continuation: (lockBars: number, count: number, startSeed: number) => Promise<void>;
-  runMode3Inpainting: (startBar: number, endBar: number, seed: number) => Promise<void>;
+  runMode3Inpainting: (startBar: number, endBar: number, seed: number, scoreRange?: { start: number; end: number }) => Promise<void>;
   runMode4Dimensions: (dims: [boolean, boolean, boolean, boolean], startBar: number, endBar: number, seed: number) => Promise<void>;
   setCues: (cues: ConductorCue[]) => void;
   resetDefaultCues: () => void;
@@ -237,17 +239,18 @@ export interface StudioState {
 
 
 export const useStudioStore = create<StudioState>((set, get) => {
-  const buildTake = (id: string, label: DisplayText, seed: number, perfState: PerfState): TakeRecord => {
+  const buildTake = (id: string, label: DisplayText, seed: number, perfState: PerfState, ornamentSeed = seed): TakeRecord => {
     const st = get();
     const decoded = decodePerfState(perfState);
     const principals = decoded.perfSustainNotes;
-    const rawNotes = playOrnaments(principals,st.ornaments,seed);
-    const fixed = restorePerformance(st.scoreMidi!,principals,st.rawAnnotations,st.arpMs,st.ornaments,seed);
+    const rawNotes = playOrnaments(principals,st.ornaments,ornamentSeed);
+    const fixed = restorePerformance(st.scoreMidi!,principals,st.rawAnnotations,st.arpMs,st.ornaments,ornamentSeed);
     return {
       id,
       label,
       subtitle: message("{0} · {1}", fmtTime(fixed.duration), summarizeNotes(fixed.notes)),
       seed,
+      ornamentSeed,
       model: 'pianoflow',
       perfState,
       principalNotes: st.ornaments.length ? principals : undefined,
@@ -448,7 +451,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
       if (!st.scoreMidi || !tk || tk.finalMidi) return;
       const t0 = performance.now();
       const fixed = restorePerformance(st.scoreMidi, tk.principalNotes ?? tk.midi?.raw ?? tk.rawNotes,
-        st.rawAnnotations, v, st.ornaments, tk.seed);
+        st.rawAnnotations, v, st.ornaments, tk.ornamentSeed ?? tk.seed);
       const restored = tk.midi ? withSustain(fixed.notes, tk.midi.pedals) : fixed.notes;
       const length = restored.reduce((end,n) => Math.max(end,n.s+n.d),fixed.duration);
       const updatedTakes = st.takes.map((item) =>
@@ -570,17 +573,17 @@ export const useStudioStore = create<StudioState>((set, get) => {
       return { notes: tk.restoredNotes, duration: tk.restoredDuration };
     },
 
-    selectTake: (id) => {
+    selectTake: (id, fromSec) => {
       const st = get();
       if (!st.takes.some((t) => t.id === id)) return;
       set({ activeTakeId: id });
-      get().selectTrack(st.activeTrack);
+      get().selectTrack(st.activeTrack, fromSec);
     },
 
-    selectTrack: (track) => {
+    selectTrack: (track, fromSec) => {
       const st = get();
       const wasPlaying = pianoPlayer.isPlaying && !st.liveActive;
-      const curT = pianoPlayer.getCurrentTime();
+      const curT = fromSec ?? pianoPlayer.getCurrentTime();
       if (wasPlaying) pianoPlayer.pause();
       set({ activeTrack: track });
       if (!st.liveActive) {
@@ -963,22 +966,25 @@ export const useStudioStore = create<StudioState>((set, get) => {
       });
     },
 
-    runMode3Inpainting: async (sBarRaw, eBarRaw, seed) => {
+    runMode3Inpainting: async (sBarRaw, eBarRaw, seed, scoreRange) => {
       await runGuardedMode(message("玩法 ③ 双向局部重弹 (第 {0}–{1} 小节)", sBarRaw, eBarRaw), async () => {
         const st = get();
         const baseTake = st.takes.find((t) => t.id === st.activeTakeId) ?? st.takes[0];
         if (!baseTake?.perfState) return;
-        const sBar = Math.max(1, Math.min(st.totalBars, sBarRaw));
-        const eBar = Math.max(sBar, Math.min(st.totalBars, eBarRaw));
+        const sBar = scoreRange ? sBarRaw : Math.max(1, Math.min(st.totalBars, sBarRaw));
+        const eBar = scoreRange ? eBarRaw : Math.max(sBar, Math.min(st.totalBars, eBarRaw));
         const t0 = performance.now();
         const scoreData = baseTake.perfState.scoreData;
         const N = scoreData.noteCount;
         const mask = new Uint8Array(N * 4);
         let cnt = 0;
         for (let i = 0; i < N; i++) {
-          const inside = scoreData.noteBars[i] >= sBar && scoreData.noteBars[i] <= eBar ? 1 : 0;
+          // A printed range follows this traversal, including pickups and alternate endings.
+          const inside = scoreRange
+            ? scoreData.scoreSimpleNotes[i].s >= scoreRange.start && scoreData.scoreSimpleNotes[i].s < scoreRange.end
+            : scoreData.noteBars[i] >= sBar && scoreData.noteBars[i] <= eBar;
           if (inside) cnt++;
-          for (let j = 0; j < 4; j++) mask[i * 4 + j] = inside;
+          for (let j = 0; j < 4; j++) mask[i * 4 + j] = Number(inside);
         }
         if (cnt === 0) throw new LocalizedError("第 {0}–{1} 小节内未找到音符", sBar, eBar);
 
@@ -990,13 +996,17 @@ export const useStudioStore = create<StudioState>((set, get) => {
           maskMatrix: mask,
           onProgress: (d, tot) => set({ progressMsg: message("双向缝合第 {0}–{1} 小节 ({2}/{3})", sBar, eBar, d, tot), progressPct: (d / Math.max(1, tot)) * 100 }),
         });
-        const tk = buildTake(`m3_${Date.now()}`, message("重绘 {0}–{1} 小节", sBar, eBar), seed, res.perfState);
+        const tk = buildTake(`m3_${Date.now()}`, message("重绘 {0}–{1} 小节", sBar, eBar), seed, res.perfState, baseTake.ornamentSeed ?? baseTake.seed);
         set((s) => ({
           takes: [...s.takes, tk],
           progressMsg: message("玩法 ③ 完成！已双向缝合第 {0}–{1} 小节 ({2} 音，{3}s)", sBar, eBar, cnt, ((performance.now() - t0) / 1000).toFixed(2)),
           progressPct: 100,
         }));
-        get().selectTake(tk.id);
+        const track = get().activeTrack;
+        const fromSec = scoreRange && track !== 'score'
+          ? scoreToPerformanceTime(track === 'pianoflow_raw' ? tk.rawNotes : tk.restoredNotes)(scoreRange.start)
+          : undefined;
+        get().selectTake(tk.id, fromSec);
       });
     },
 

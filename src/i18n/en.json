@@ -1,4 +1,10 @@
 {
+  "点选起止小节，也可跨行拖选": "Tap the first and last bars, or drag across staves",
+  "点击音符定位，拖选小节可重新生成": "Tap a note to seek, or drag across bars to regenerate",
+  "已选第 {0}–{1} 小节（共 {2} 小节）": "Bars {0}–{1} selected ({2} total)",
+  "选择小节": "Select bars",
+  "重新生成选区": "Regenerate selection",
+  "取消选择": "Clear selection",
   "点击音符可定位播放": "Select a note to move the playhead",
   "跳到第 {0} 小节的第 {1} 个音符": "Seek to note {1} in bar {0}",
   "联网后即可打开个人曲库。": "Reconnect to open your personal library.",

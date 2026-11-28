@@ -192,7 +192,8 @@ export function followTimeline(score: FollowScore, midi: Midi, notes: (Pick<Simp
   let pass = 0;
   const bars = performanceOrder(score, midi).map((bar, i, order) => {
     if (i > 0 && bar.moment <= order[i-1].moment) pass++;
-    const start = Math.max(previous, timeAt(ticks));
+    const scoreStart = midi.header.ticksToSeconds(Math.round(ticks));
+    const start = Math.max(previous, playbackTime(scoreStart));
     let lastAttack = start;
     const points = withNotes ? bar.anchors ?? [] : [];
     const cues = points.map((point, i) => {
@@ -210,7 +211,8 @@ export function followTimeline(score: FollowScore, midi: Midi, notes: (Pick<Simp
     });
     ticks += (bar.end - bar.moment) * ticksPerWhole;
     previous = start;
-    return { bar, start, cues, pass, nextRowIndex: -1, end: duration };
+    const scoreEnd = midi.header.ticksToSeconds(Math.round(ticks));
+    return { bar, scoreStart, scoreEnd, start, cues, pass, nextRowIndex: -1, end: duration };
   });
   // Preview the next system in performance order, including jumps to repeat signs and alternate endings.
   for (let i = bars.length - 1; i >= 0; i--) {

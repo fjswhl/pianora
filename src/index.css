@@ -371,7 +371,15 @@ details.disclosure[open] > summary::after { transform: rotate(225deg); }
 
 .follow-score { margin-bottom: 8px; color: var(--ink-3); font-size: 12.5px; }
 .follow-measure { display: flex; justify-content: flex-end; align-items: baseline; gap: 8px; text-align: end; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
-.follow-score button { text-decoration: underline; }
+.range-tools { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; }
+.range-summary { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.follow-systems[data-editable=true] { user-select: none; -webkit-user-select: none; touch-action: pan-y pinch-zoom; }
+.follow-systems[data-picking=true] { touch-action: none; }
+.score-range-hit { fill: transparent; cursor: crosshair; -webkit-tap-highlight-color: transparent; }
+.score-range-hit[data-selected=true] { fill: var(--red); fill-opacity: .14; stroke: var(--red); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.score-range-hit:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.follow-systems .follow-system:has(.score-range-hit[data-selected=true]) { opacity: 1; }
+@media (pointer: coarse) { .range-tools button { min-height: 44px; } }
 .follow-measure small { margin-inline-end: auto; font-size: 12px; color: var(--ink-3); }
 .follow-systems { display: grid; gap: 10px; }
 .follow-system { display: block; width: 100%; max-height: 160px; overflow: visible; }

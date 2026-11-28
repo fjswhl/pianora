@@ -1,4 +1,6 @@
 {
+  "点击音符可定位播放": "Select a note to move the playhead",
+  "跳到第 {0} 小节的第 {1} 个音符": "Seek to note {1} in bar {0}",
   "联网后即可打开个人曲库。": "Reconnect to open your personal library.",
   "离线所需资源尚未下载完整，请联网继续。": "Some resources are missing on this device. Reconnect to finish downloading them.",
   "本机尚未缓存这份乐谱，请联网打开一次。": "Open this score online once to make it available on this device.",

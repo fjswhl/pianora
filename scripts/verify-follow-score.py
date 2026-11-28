@@ -15,7 +15,7 @@ artifacts = Path(os.getenv("PIANORA_ARTIFACTS", root / "artifacts"))
 artifacts.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     browser = p.chromium.launch(channel=os.getenv("PIANORA_BROWSER", "chrome"))
-    page = browser.new_page(viewport={"width": 1440, "height": 1000})
+    page = browser.new_page(viewport={"width": 1440, "height": 1000}, has_touch=True)
     page.goto(os.getenv("PIANORA_URL", "http://127.0.0.1:4173") + "/#editor")
     choose_option(page.locator("#presetSelect"), "mozart_sonata_k331_tema")
     page.locator("summary").first.click()
@@ -163,6 +163,21 @@ theme = \absolute {
                 expect(systems.last).to_have_attribute("data-row", str(rows[notes[i + 1][0]]))
             else:
                 expect(systems).to_have_count(1)
+        # From the ending on the second pass, tap the preview to enter the next repeat.
+        seek_to(notes[5][1] + 0.2)
+        expect(systems.last).to_have_attribute("data-row", "1")
+        systems.last.locator(".score-note-hit").first.tap()
+        page.wait_for_function("t => Math.abs(+document.querySelector('#seekSlider').value-t)<0.12", arg=notes[6][1])
+        expect(mark).to_have_attribute("data-bar", "1")
+        expect(page.locator("#playBtn")).to_have_text("播放")
+        systems.first.locator(".score-note-hit").first.click()
+        page.wait_for_function("t => Math.abs(+document.querySelector('#seekSlider').value-t)<0.12", arg=notes[6][1])
+        page.get_by_role("button", name="查看谱面").click()
+        page.get_by_role("button", name="放大").click()
+        page.locator(".svg-sheet-page .score-note-hit[data-seek-bar='4']").first.click()
+        page.wait_for_function("t => Math.abs(+document.querySelector('#seekSlider').value-t)<0.12", arg=notes[8][1])
+        page.get_by_role("button", name="试听与导出").click()
+        expect(systems.first).to_have_attribute("data-row", "4")
     # A MusicXML chord, rest and half note exercise OSMD's independent geometry and clock.
     page.get_by_role("link", name="乐谱编辑").click()
     page.locator("#fileInput").set_input_files({
@@ -187,5 +202,29 @@ theme = \absolute {
     expect(note).to_have_count(0)
     seek_to(2.2)
     expect(note).to_have_attribute("data-onset", "0.5")
+    # Stay paused on keyboard seek; touch a chord during playback without interrupting playback.
+    hits = systems.first.locator(".score-note-hit")
+    expect(hits).to_have_count(2)
+    hits.first.focus()
+    page.keyboard.press("ArrowRight")
+    expect(hits.last).to_be_focused()
+    page.keyboard.press("Space")
+    expect(seek).to_have_value("2")
+    expect(page.locator("#playBtn")).to_have_text("播放")
+    page.locator("#playBtn").click()
+    hits.first.tap()
+    page.wait_for_function("Number(document.querySelector('#seekSlider').value) < 0.6")
+    expect(page.locator("#playBtn")).to_have_text("暂停")
+    page.wait_for_function("Number(document.querySelector('#seekSlider').value) >= 0.6")
+    page.locator("#playBtn").click()
+    hits.last.click()
+    expect(seek).to_have_value("2")
+    expect(note).to_have_attribute("data-onset", "0.5")
+    follow.screenshot(path=artifacts / "clicked-note-mobile.png")
+    (artifacts/"note-seek.json").write_text(json.dumps({
+        "source":page.url, "repeatPasses":3, "comparedAgainst":"exported performance MIDI",
+        "fullScoreZoom":"115%","pausedAtSeconds":float(seek.input_value()), "printedOnset":note.get_attribute("data-onset"),
+        "chordTouchDuringPlayback": True, "keyboard": True,
+    }, indent=2))
     browser.close()
 print("Follow-score E2E passed. Screenshots in", artifacts)

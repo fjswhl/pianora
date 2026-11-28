@@ -370,8 +370,9 @@ details.disclosure[open] > summary::after { transform: rotate(225deg); }
 .pencil-legend i { width: 14px; height: 2px; background: var(--red); border-radius: 1px; }
 
 .follow-score { margin-bottom: 8px; color: var(--ink-3); font-size: 12.5px; }
-.follow-measure { text-align: end; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.follow-measure { display: flex; justify-content: flex-end; align-items: baseline; gap: 8px; text-align: end; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
 .follow-score button { text-decoration: underline; }
+.follow-measure small { margin-inline-end: auto; font-size: 12px; color: var(--ink-3); }
 .follow-systems { display: grid; gap: 10px; }
 .follow-system { display: block; width: 100%; max-height: 160px; overflow: visible; }
 .follow-system { transition: opacity 180ms ease; }
@@ -593,7 +594,7 @@ details.disclosure[open] > summary::after { transform: rotate(225deg); }
 
 /* Harmony labels inside engraved SVG */
 .harmony-page { position: relative; }
-.svg-sheet-page .harmony-overlay { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+.svg-sheet-page .sheet-note-targets, .svg-sheet-page .harmony-overlay { position: absolute; inset: 0; height: 100%; pointer-events: none; }
 .harmony-labels text { font: 600 1.85px var(--font); fill: var(--ink-2); stroke: white; stroke-width: 0.48px; paint-order: stroke; }
 .harmony-labels .harmony-degree { font-size: 1.45px; }
 .harmony-labels .current text { fill: var(--red); font-weight: 800; }
@@ -664,3 +665,7 @@ details.disclosure[open] > summary::after { transform: rotate(225deg); }
 }
 .study-credit { flex-basis: 100%; font-size: 11px; color: var(--ink-3); }
 .study-credit a { text-decoration: underline; text-underline-offset: 2px; }
+
+.score-note-hit { fill: transparent; pointer-events: all; cursor: pointer; }
+@media (hover: hover) { .score-note-hit:hover { fill: var(--red-soft); } }
+.score-note-hit:focus-visible { fill: var(--red-soft); outline: 1.5px solid var(--red); }

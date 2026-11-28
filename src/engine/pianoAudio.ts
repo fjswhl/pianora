@@ -696,7 +696,7 @@ export class StudioGrandPianoPlayer {
     this.onEnd = onEnd;
     this.stop(false);
     this.offsetSec = fromSec !== undefined ? Math.max(0, Math.min(fromSec, this.duration)) : this.offsetSec;
-    if (this.offsetSec >= this.duration - 0.1) this.offsetSec = 0;
+    if (this.offsetSec >= this.duration) this.offsetSec = 0;
 
     let lo = 0;
     let hi = this.notes.length;

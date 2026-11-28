@@ -1,3 +1,4 @@
+import { ScoreNoteTargets, useScoreTimeline } from './ScoreNoteSeek';
 import { HarmonyLabels, useHarmonyLayout, type Harmony } from './HarmonyAnalysis';
 import { readFollowScore } from '../engine/followScore';
 import { t, errorText, display, type DisplayText } from '../i18n';
@@ -28,6 +29,7 @@ export function SheetMusicPanel({ harmony, degrees, tools }: { harmony: Harmony;
   const [svgPages, setPages] = useState<string[]>([]);
   const score = useMemo(() => svgPages.length ? readFollowScore(svgPages) : undefined, [svgPages]);
   const labels = useHarmonyLayout(score, harmony);
+  const playback = useScoreTimeline(score);
   const [loading, setLoading] = useState(true);
   const [sheetError, setSheetError] = useState<DisplayText>('');
   const [attempt, setAttempt] = useState(0);
@@ -93,6 +95,9 @@ export function SheetMusicPanel({ harmony, degrees, tools }: { harmony: Harmony;
               <div key={i} className="svg-sheet-page" style={{ width: `${zoom}%` }}>
                 <div className="harmony-page">
                   {score && <Engraving svg={svgHtml} box={score.pages[i].box} />}
+                  {score && playback.rows.size > 0 && <svg className="sheet-note-targets" viewBox={score.pages[i].box.join(' ')}>
+                    {score.rows.map((row,j) => row.page === i && <ScoreNoteTargets key={j} score={score} rowIndex={j} playback={playback}/>)}
+                  </svg>}
                   {labels.length > 0 && score && <svg className="harmony-overlay" aria-hidden="true" viewBox={score.pages[i].box.join(' ')}>
                     {score.rows.map((row,j) => row.page === i && <HarmonyLabels key={j} labels={labels[j]}
                       y={Math.max(2,row.top-0.4)} right={row.right} current={harmony.current} degrees={degrees} />)}

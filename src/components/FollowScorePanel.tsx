@@ -1,41 +1,24 @@
+import { atTime, useScoreTimeline, ScoreNoteTargets } from './ScoreNoteSeek';
 import { HarmonyLabels, useHarmonyLayout, type Harmony } from './HarmonyAnalysis';
 import { t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { followTimeline, readFollowScore, type FollowScore } from '../engine/followScore';
 import { pianoPlayer } from '../engine/instances';
-import { getLiveSession, useStudioStore } from '../store/useStudioStore';
+import { useStudioStore } from '../store/useStudioStore';
 
 type HarmonyProps = { harmony: Harmony; degrees: boolean };
 type Bar = ReturnType<typeof followTimeline>[number]['bar'];
 type PageImage = { original: string; highlighted: string };
-
-function atTime(events: { start: number }[], time: number) {
-  let left = 0, right = events.length;
-  while (left < right) {
-    const middle = (left + right) >>> 1;
-    if (events[middle].start <= time) left = middle + 1;
-    else right = middle;
-  }
-  return left - 1;
-}
 
 function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; images: PageImage[] } & HarmonyProps) {
   const labels = useHarmonyLayout(score, harmony);
   const isPlaying = useStudioStore(s => s.isPlaying);
   const midi = useStudioStore(s => s.scoreMidi);
   const track = useStudioStore(s => s.activeTrack);
-  const take = useStudioStore(s => s.takes.find(item => item.id === s.activeTakeId));
   const scoreDuration = useStudioStore(s => s.scoreDuration);
   const liveStatus = useStudioStore(s => s.liveActive ? s.liveStatus : null);
-  const timeline = useMemo(() => {
-    if (!midi) return [];
-    const live = liveStatus !== null && getLiveSession();
-    if (live) return followTimeline(score, midi, live.committedNotes, live.getBufferHeadTime());
-    if (!take || track === 'score') return followTimeline(score, midi, [], scoreDuration);
-    return track === 'pianoflow_raw'
-      ? followTimeline(score, midi, take.rawNotes, take.rawDuration)
-      : followTimeline(score, midi, take.scoreClock ?? take.restoredNotes, take.restoredDuration);
-  }, [score, midi, take, track, scoreDuration, liveStatus]);
+  const playback = useScoreTimeline(score);
+  const { timeline } = playback;
   // Red pencil: bars where the AI pianist noticeably slows down or presses on against the score.
   const pencil = useMemo(() => {
     const marks = new Map<Bar, string>();
@@ -76,11 +59,13 @@ function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; 
   if (!entry) return <p>{t("这份乐谱没有可跟随的小节。")}</p>;
   const active = entry.bar;
   const cue = entry.cues[position.cueIndex];
-  const visibleRows = entry.nextRow < 0 ? [active.row] : [active.row, entry.nextRow];
+  const index = timeline[position.index] ? position.index : 0;
+  const visible = entry.nextRowIndex < 0 ? [index] : [index, entry.nextRowIndex];
   return <>
-    <p className="follow-measure">{t("第 {0} 小节", active.number)}</p>
+    <p className="follow-measure">{playback.rows.has(active.row) && <small>{t('点击音符可定位播放')}</small>}{t("第 {0} 小节", active.number)}</p>
     <div className="follow-systems" data-playing={isPlaying}>
-      {visibleRows.map((rowIndex, i) => {
+      {visible.map((barIndex, i) => {
+        const rowIndex = timeline[barIndex].bar.row;
         const row = score.rows[rowIndex];
         const page = score.pages[row.page];
         const here = i === 0;
@@ -90,7 +75,7 @@ function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; 
         const rowMarks = [...pencil].filter(([bar]) => bar.row === rowIndex);
         const pencilBand = rowMarks.length ? 2.8 : 0;
         const band = harmonyBand + pencilBand;
-        return <svg className="follow-system" key={rowIndex} role="img"
+        return <svg className="follow-system" key={rowIndex} role="group"
           aria-label={t("第 {0} 行钢琴谱", rowIndex + 1)} data-row={rowIndex + 1} data-current={here}
           viewBox={`${row.left - 3} ${row.top - 0.7 - band} ${width} ${height + 1.4 + band}`}>
           <svg x={row.left-3} y={row.top-0.7} width={width} height={height+1.4}
@@ -117,6 +102,7 @@ function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; 
             {cue && cue.right > cue.left && <rect className="follow-cue" x="-.9" y={row.bottom + .05}
               width="1.8" height=".44" rx=".22" fill="var(--red)" style={{ transform: `translateX(${cue.x + .45}px)` }} />}
           </g>}
+          <ScoreNoteTargets score={score} rowIndex={rowIndex} playback={playback} index={barIndex}/>
         </svg>;
       })}
     </div>

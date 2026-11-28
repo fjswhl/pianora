@@ -18,7 +18,7 @@ import { Card } from './ui/card';
 import { Select, SelectOption } from './ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
-/** The persistent dark player: the one place playback lives in the studio. */
+/** Persistent transport, synchronised with the piano audio clock. */
 export function PlayerBar({ title }: { title: string }) {
   const hasScore = useStudioStore((s) => Boolean(s.scoreMidi));
   const pianoReady = useStudioStore(s => s.pianoReady);
@@ -43,9 +43,11 @@ export function PlayerBar({ title }: { title: string }) {
       if (seekRef.current && !useStudioStore.getState().liveActive) {
         seekRef.current.max = String(dur || 100);
         seekRef.current.value = String(Math.min(cur, dur));
+        seekRef.current.style.setProperty('--played', dur ? Math.min(100, cur / dur * 100) + '%' : '0%');
       }
       if (timeRef.current) {
-        timeRef.current.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+        const clock = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+        if (timeRef.current.textContent !== clock) timeRef.current.textContent = clock;
       }
       raf = requestAnimationFrame(syncClock);
     };
@@ -56,13 +58,16 @@ export function PlayerBar({ title }: { title: string }) {
   const trackName = track === 'score' && !finalTake ? t("原谱演奏")
     : track === 'pianoflow_raw' ? t("AI 演绎") : t("版本 {0}", takeLetter(Math.max(0, takeIndex)));
   return (
-    <div className="player" role="region" aria-label={t("播放")}>
+    <div className="player" data-playing={isPlaying} role="region" aria-label={t("播放")}>
       <div className="player-now">
-        <b>{title}</b>
-        <span>{trackName}</span>
+        <div className="platter" aria-hidden="true">
+          <div className="vinyl-disc"><i className="record-label" /></div>
+          <i className="tonearm" />
+        </div>
+        <div className="player-caption"><b title={title}>{title}</b><span>{trackName}</span></div>
       </div>
-      <div className="player-main">
-        <button id="playBtn" disabled={!hasScore || !pianoReady} onClick={togglePlay} title={isPlaying ? t("暂停") : t("播放")}>
+      <div className="player-controls">
+        <button id="playBtn" disabled={!hasScore || !pianoReady} onClick={togglePlay} aria-keyshortcuts="Space" title={`${isPlaying ? t("暂停") : t("播放")} (Space)`}>
           {isPlaying ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" style={{ marginLeft: 2 }} />}
           <span className="sr-only">{isPlaying ? t("暂停") : t("播放")}</span>
         </button>
@@ -74,6 +79,8 @@ export function PlayerBar({ title }: { title: string }) {
           </TooltipTrigger>
           <TooltipContent>{t("停止")}</TooltipContent>
         </Tooltip>
+      </div>
+      <div className="player-timeline">
         <Slider
           ref={seekRef}
           aria-label={t("播放位置")}
@@ -86,9 +93,6 @@ export function PlayerBar({ title }: { title: string }) {
           onChange={(e) => seekTo(Number(e.target.value))}
         />
         <span ref={timeRef} id="timeTxt">00:00 / 00:00</span>
-      </div>
-      <div className="player-side">
-        <span><kbd>Space</kbd> {t("播放 / 暂停")}</span>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import type { Midi } from '@tonejs/midi';
-import type { InputNote, ModelScore, Performance, Progress, RenderRequest, ScoreMark, Update } from './types';
+import type { Backend, InputNote, ModelScore, Performance, Progress, RenderRequest, ScoreMark, Update } from './types';
 
 export function modelScore(midi: Midi, composer = '', marks?: Map<string, ScoreMark>): ModelScore {
   const ppq = midi.header.ppq;
@@ -52,9 +52,12 @@ export function modelScore(midi: Midi, composer = '', marks?: Map<string, ScoreM
   };
 }
 
-// Terminating the worker releases the WASM heap (including model weights) on success, cancellation or error.
-export function renderLocal(
+class BackendError extends Error {}
+
+// A fresh worker releases backend memory on completion, retry or cancellation.
+function runWorker(
   request: RenderRequest,
+  backend: Backend,
   progress: Progress,
   signal: AbortSignal,
 ): Promise<Performance> {
@@ -72,7 +75,7 @@ export function renderLocal(
     signal.addEventListener('abort', abort, { once: true });
     worker.onerror = (e) => {
       close();
-      reject(new Error(e.message));
+      reject(new BackendError(e.message));
     };
     worker.onmessage = ({ data }: MessageEvent<Update>) => {
       if (data.status === 'progress') {
@@ -80,9 +83,29 @@ export function renderLocal(
         return;
       }
       close();
-      if (data.status === 'error') reject(new Error(data.message));
-      else resolve(data.output);
+      if (data.status === 'result') resolve(data.output);
+      else reject(data.status === 'backend-error' ? new BackendError(data.message) : new Error(data.message));
     };
-    worker.postMessage(request);
+    worker.postMessage({ ...request, backend });
   });
+}
+
+export async function renderLocal(
+  request: RenderRequest,
+  progress: Progress,
+  signal: AbortSignal,
+  preferGPU = true,
+): Promise<Performance & { backend: Backend }> {
+  if (preferGPU && request.model === 'dexter' && 'gpu' in navigator && navigator.gpu) {
+    try {
+      const output = await runWorker(request, 'WebGPU', progress, signal);
+      return { ...output, backend: 'WebGPU' };
+    } catch (error) {
+      signal.throwIfAborted();
+      if (!(error instanceof BackendError)) throw error;
+      console.warn('DExter WebGPU unavailable; retrying the same take on WASM:', error);
+    }
+  }
+  const output = await runWorker(request, 'WASM', progress, signal);
+  return { ...output, backend: 'WASM' };
 }

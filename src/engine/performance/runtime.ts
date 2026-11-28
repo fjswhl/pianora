@@ -1,15 +1,20 @@
-import * as ort from 'onnxruntime-web/wasm';
+import type * as Ort from 'onnxruntime-web/wasm';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
-import { unpackAsset } from '../assetPacks';
+import { ortWasmPath, packedAsset, unpackAsset } from '../assetPacks';
 import graphs from './graphs.json';
-import type { LocalModel, Progress } from './types';
+import type { Backend, LocalModel, Progress } from './types';
+
+// Each worker owns one backend. Construct tensors with the same ORT build as its sessions.
+let ort: typeof Ort;
+
+export class ModelPackError extends Error {}
 
 export const float = (data: Float32Array | number[], dims: number[]) =>
   new ort.Tensor('float32', data instanceof Float32Array ? data : Float32Array.from(data), dims);
 export const ints = (data: number[], dims: number[]) =>
   new ort.Tensor('int64', BigInt64Array.from(data, BigInt), dims);
-export const values = (t: ort.Tensor) => t.data as Float32Array;
-export type Tensor = ort.Tensor;
+export const values = (t: Ort.Tensor) => t.data as Float32Array;
+export type Tensor = Ort.Tensor;
 export type Feeds = Record<string, Tensor>;
 
 export function generator(seed: number) {
@@ -26,21 +31,34 @@ export function generator(seed: number) {
   };
 }
 
-export async function loadGraphs(model: LocalModel, progress: Progress) {
+export async function loadGraphs(model: LocalModel, backend: Backend, progress: Progress) {
+  ort = backend === 'WebGPU' ? await import('onnxruntime-web') : await import('onnxruntime-web/wasm');
   ort.env.wasm.numThreads = 1;
-  ort.env.wasm.wasmPaths = { wasm: new URL(wasmUrl, location.origin).href };
-  const sessions = new Map<string, ort.InferenceSession>();
+  const binaryPath = backend === 'WebGPU' ? ortWasmPath : wasmUrl;
+  ort.env.wasm.wasmPaths = { wasm: new URL(binaryPath, location.origin).href };
+  const runtimePack = backend === 'WebGPU' && packedAsset(ortWasmPath);
+  if (runtimePack) ort.env.wasm.wasmBinary = await unpackAsset(runtimePack);
+  const sessions = new Map<string, Ort.InferenceSession>();
   const selected = Object.entries(graphs).filter(([name]) => name.startsWith(model + '-'));
   const total = selected.reduce((s, [, g]) => s + g.size, 0);
   let loaded = 0;
   for (const [name, pack] of selected) {
     const bytes = await unpackAsset({ path: '/performance-packs/' + name, pack }, (done) =>
       progress(loaded + done, total, true),
-    );
-    const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] });
+    ).catch(error => {
+      throw new ModelPackError(error instanceof Error ? error.message : String(error));
+    });
+    const session = await ort.InferenceSession.create(bytes, { executionProviders: [backend.toLowerCase()] });
     sessions.set(name.slice(model.length + 1), session);
     loaded += pack.size;
   }
+  ort.env.wasm.wasmBinary = undefined;
   return (name: string, feeds: Feeds) => sessions.get(name)!.run(feeds);
 }
 export type Run = Awaited<ReturnType<typeof loadGraphs>>;
+
+export async function watchGpuDevice(onLoss: () => void) {
+  const device = await ort.env.webgpu.device as { lost: Promise<unknown> } | undefined;
+  if (!device) throw new Error('WebGPU device unavailable');
+  void device.lost.then(onLoss);
+}

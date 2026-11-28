@@ -688,6 +688,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
           imported?.performanceMarks,
         );
         const generated = [];
+        const backends = new Set<string>();
         for (let b = 0; b < batchCount; b++) {
           const sd = seed + b;
           if (input && modelId !== 'pianoflow') {
@@ -704,7 +705,8 @@ export const useStudioStore = create<StudioState>((set, get) => {
                 progressPct: 20 + 75 * (b + takeFraction) / batchCount,
                 stages: { ...s.stages, st3: { status: 'active', stat: status } },
               }));
-            }, controller.signal);
+            }, controller.signal, !backends.has('WASM'));
+            backends.add(performance.backend);
             generated.push({ seed: sd, performance });
             continue;
           }
@@ -745,7 +747,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
           scoreNotes,
           scoreDuration: firstOut?.scoreDuration ?? duration(scoreNotes),
           ortReady: true,
-          ortStatus: modelId === 'pianoflow' ? get().ortStatus : modelNames[modelId] + ' · WASM',
+          ortStatus: modelId === 'pianoflow' ? get().ortStatus : modelNames[modelId] + ' · ' + [...backends].join(' / '),
           rawAnnotations: compiled.rawAnnotations,
           midiNotation: imported?.kind === 'midi',
           loadSheetPages: compiled.loadPages,
@@ -776,7 +778,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
           activeTrack: 'final_restored',
           stages: {
             ...s.stages,
-            st3: { status: 'done', stat: message("{0}s · {1} 版", dt3, batchCount) },
+            st3: { status: 'done', stat: () => [t("{0}s · {1} 版", dt3, batchCount), ...backends].join(" · ") },
             st4: { status: 'done', stat: message("{0} ms · {1} 处琶音", dt4, takes[0].arpeggios.length) },
           },
           progressMsg: message("演奏已生成({0} {1}s + {2}s AI × {3}版 + {4}ms 还原)", compiled.method, compiled.compileSec, dt3, batchCount, dt4),

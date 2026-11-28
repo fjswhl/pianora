@@ -54,8 +54,10 @@ export interface RenderRequest {
   seed: number;
   dexSteps: number;
 }
+export type Backend = 'WASM' | 'WebGPU';
+export type WorkerRequest = RenderRequest & { backend: Backend };
 export type Update =
   | { status: 'progress'; done: number; total: number; loading?: boolean }
   | { status: 'result'; output: Performance }
-  | { status: 'error'; message: string };
+  | { status: 'error' | 'backend-error'; message: string };
 export type Progress = (done: number, total: number, loading?: boolean) => void;

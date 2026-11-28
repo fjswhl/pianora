@@ -1133,6 +1133,7 @@ export class BrowserPianoFlow {
 }
 
 export class LiveConductorSession {
+  readonly seed: number;
   private pf: BrowserPianoFlow;
   public scoreData: TokenizedScore;
   public allTokens: Int32Array;
@@ -1162,7 +1163,8 @@ export class LiveConductorSession {
     this.tempoScale = opts.tempoScale ?? 1.0;
     this.velOffset = opts.velOffset ?? 0;
     this.cfmSteps = opts.cfmSteps ?? 5;
-    this.rng = createGaussianRng(opts.seed ?? 77);
+    this.seed = opts.seed ?? 77;
+    this.rng = createGaussianRng(this.seed);
 
     const N = this.scoreData.noteCount;
     this.allTokens = new Int32Array((N + 1) * 8);

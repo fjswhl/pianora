@@ -4,12 +4,13 @@ import { display, message, type DisplayText } from '../i18n';
 import type { createReusableCompiler } from '@sightread/lilypond-wasm';
 import { Midi } from '@tonejs/midi';
 import { injectSchemeHook, type RawArpeggioAnnotation } from './arpeggio';
-import { realizeLilyOrnaments } from './ornaments';
+import { readLilyOrnaments, type ScoreOrnament } from './ornaments';
 import midiOnly from './midiOnly.ily?raw';
 import glyphCache from './svgGlyphCache.ily?raw';
 import { readScoreFiles } from './scoreFiles';
 
 interface ScoreData {
+  ornaments: ScoreOrnament[];
   scoreMidi: Midi;
   writtenChords: WrittenChord[];
   loadPages: () => Promise<string[]>;
@@ -110,7 +111,8 @@ export class BrowserLilyPondEngine {
       onProgress?.(message("正在提取演奏 MIDI 和琶音标记…"), 22);
       const { midi, rawAnnotations, chordText, ornamentText } = await this.run(source, 'midi');
       const scoreMidi = new Midi(midi);
-      realizeLilyOrnaments(scoreMidi, ornamentText);
+      const composer = source.match(/\bcomposer\s*=\s*"([^"]+)"/)?.[1] ?? '';
+      const ornaments = readLilyOrnaments(scoreMidi, ornamentText, composer);
       const loadPages = this.sheetLoader(source);
       let writtenChords = readLilyChords(chordText, scoreMidi.header.ppq);
       // ChordNames follows printed order; playback MIDI may unfold voltas.
@@ -134,7 +136,7 @@ export class BrowserLilyPondEngine {
           }
         }
       }
-      const data = { scoreMidi, writtenChords, loadPages, rawAnnotations };
+      const data = { scoreMidi, ornaments, writtenChords, loadPages, rawAnnotations };
       this.last = { source, data };
       return result(data, message("浏览器编译"));
     } finally {

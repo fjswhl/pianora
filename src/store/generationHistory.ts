@@ -17,6 +17,7 @@ export interface HistoryEntry {
 
 type Session = Pick<StudioState, 'writtenChords' | 'scoreNotes' | 'scoreDuration' |
   'rawAnnotations' | 'midiNotation' | 'totalBars' | 'arpMs' | 'cues' | 'cfmSteps' | 'stepFactor' | 'dexSteps'> & {
+  ornaments?: StudioState['ornaments'];
   mixer: Pick<StudioState, 'activeTimbreId' | 'activeHallId' | 'reverbWet' | 'resonanceAmount'> & { customFile?: File };
   performanceTitle: string;
   performanceSource: File;
@@ -83,7 +84,7 @@ export async function rememberGeneration(state: StudioState, takes: TakeRecord[]
       reverbWet: state.reverbWet, resonanceAmount: state.resonanceAmount,
       customFile: state.customTimbres.find(item => item.id === state.activeTimbreId)?.file },
     performanceTitle: title, performanceSource: state.performanceSource, score: state.scoreMidi.toJSON(),
-    writtenChords: state.writtenChords, scoreNotes: state.scoreNotes, scoreDuration: state.scoreDuration,
+    ornaments: state.ornaments, writtenChords: state.writtenChords, scoreNotes: state.scoreNotes, scoreDuration: state.scoreDuration,
     rawAnnotations: state.rawAnnotations, midiNotation: state.midiNotation, totalBars: state.totalBars,
     arpMs: state.arpMs, cues: state.cues, cfmSteps: state.cfmSteps, stepFactor: state.stepFactor, dexSteps: state.dexSteps,
     takes: takes.map(item => ({ ...item, label: display(item.label), subtitle: display(item.subtitle) })),

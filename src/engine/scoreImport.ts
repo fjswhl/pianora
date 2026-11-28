@@ -12,7 +12,7 @@ import { keyNames, readWrittenChord, type WrittenChord } from './harmony';
 import { Midi } from '@tonejs/midi';
 import type { RawArpeggioAnnotation } from './arpeggio';
 
-import { realizeOrnaments, readXmlOrnament, type Ornament } from './ornaments';
+import { collectOrnaments, readXmlOrnament, type Ornament, type ScoreOrnament } from './ornaments';
 import type { Note } from '@tonejs/midi/dist/Note';
 import type { ScoreMark } from './performance/types';
 
@@ -26,6 +26,7 @@ export interface ImportedScoreData {
   midi: Midi;
   rawAnnotations: RawArpeggioAnnotation[];
   musicXmlText?: string;
+  ornaments?: ScoreOrnament[];
   performanceMarks?: Map<string, ScoreMark>;
   midiFile?: File;
   writtenChords?: WrittenChord[];
@@ -267,6 +268,7 @@ async function readMusicXmlText(file: File): Promise<string> {
  */
 export async function parseMusicXmlFile(file: File): Promise<ImportedScoreData> {
   const xmlText = await readMusicXmlText(file);
+  const voices = new Map<Note,string>();
   const ornamentMarks = new Map<Note, Ornament>();
   const performanceMarks = new Map<string, ScoreMark>();
   const writtenChords = new Map<number, WrittenChord>();
@@ -319,7 +321,7 @@ export async function parseMusicXmlFile(file: File): Promise<ImportedScoreData> 
 
     // Active ties keyed by `${voice}_${staff}_${midiPitch}` -> { ticks, durationTicks, velocity }
     const openTies = new Map<string, { midi: number; ticks: number; durationTicks: number; velocity: number }>();
-    const pendingNotes: Array<{ midi: number; ticks: number; durationTicks: number; velocity: number; ornament?: Ornament }> = [];
+    const pendingNotes: Array<{ midi: number; ticks: number; durationTicks: number; velocity: number; voiceId: string; ornament?: Ornament }> = [];
 
     const measures = Array.from(part.children).filter((el) => el.tagName === 'measure');
     for (const measure of measures) {
@@ -437,7 +439,7 @@ export async function parseMusicXmlFile(file: File): Promise<ImportedScoreData> 
                 for (const line of lines) if (line.getAttribute('type') === 'start')
                   trillLines.add(lineKey + (line.getAttribute('number') || '1'));
                 const ornament = readXmlOrnament(child, step, octave, midiPitch, staffKeys.get(staff) ?? fifths,
-                  lines.length > 0 || (!isChord && !isGrace && Array.from(trillLines).some(key => key.startsWith(lineKey))),
+                  !isGrace && (lines.length > 0 || (!isChord && Array.from(trillLines).some(key => key.startsWith(lineKey)))),
                   (s, o) => accidentals.get(accidentalKey(s, o)));
                 for (const line of lines) if (line.getAttribute('type') === 'stop')
                   trillLines.delete(lineKey + (line.getAttribute('number') || '1'));
@@ -462,7 +464,7 @@ export async function parseMusicXmlFile(file: File): Promise<ImportedScoreData> 
                   if (!hasTieStart) openTies.delete(tieKey);
                 } else {
                   const noteObj = {
-                    ornament,
+                    ornament, voiceId: staff + "/" + voice,
                     midi: midiPitch,
                     ticks: onsetTick,
                     durationTicks: durTicks,
@@ -497,8 +499,9 @@ export async function parseMusicXmlFile(file: File): Promise<ImportedScoreData> 
     }
 
     pendingNotes.sort((a, b) => a.ticks - b.ticks || a.midi - b.midi);
-    for (const { ornament, ...n } of pendingNotes) {
+    for (const { ornament, voiceId, ...n } of pendingNotes) {
       track.addNote(n);
+      voices.set(track.notes[track.notes.length - 1], voiceId);
       if (ornament) ornamentMarks.set(track.notes[track.notes.length - 1], ornament);
       totalNotes++;
     }
@@ -519,7 +522,7 @@ export async function parseMusicXmlFile(file: File): Promise<ImportedScoreData> 
     midi.header.timeSignatures.push({ ticks: 0, timeSignature: [4, 4] });
   }
   midi.header.update();
-  realizeOrnaments(midi, ornamentMarks, performanceMarks);
+  const ornaments = collectOrnaments(midi, ornamentMarks, composer ?? '', note => voices.get(note) ?? '');
 
   const stats = summarizeMidi(midi);
   return {
@@ -529,6 +532,7 @@ export async function parseMusicXmlFile(file: File): Promise<ImportedScoreData> 
     get composer() { return composer || t("MusicXML 导入"); },
     midi,
     rawAnnotations,
+    ornaments,
     musicXmlText: xmlText,
     performanceMarks,
     writtenChords: [...writtenChords.values()],

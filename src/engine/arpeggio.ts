@@ -1,6 +1,7 @@
 import type { Midi } from '@tonejs/midi';
 
 export interface SimpleNote {
+  scoreIndex?: number; // Written attack identity when a rolled chord reorders voices
   scoreTime?: number; // Original onset before expressive timing or arpeggio restoration
   p: number; // MIDI pitch 0..127
   s: number; // start time (seconds)

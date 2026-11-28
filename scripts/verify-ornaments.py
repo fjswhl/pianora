@@ -8,6 +8,7 @@ from control_actions import choose_option
 from playwright.sync_api import sync_playwright
 
 parser = argparse.ArgumentParser()
+parser.add_argument("--model", choices=["pianoflow","virtuosonet","pianist","dexter"], help="override the fixture model")
 parser.add_argument("--url", default="http://127.0.0.1:4173")
 parser.add_argument("--output", type=Path, required=True)
 parser.add_argument("--quick", action="store_true", help="only run the two short fixtures")
@@ -37,11 +38,16 @@ scores["trill.musicxml"] = (
 )
 
 
+explicit = "explicit-trill.musicxml"
+scores[explicit] = scores["trill.musicxml"].replace("<trill-mark/>",
+    '<trill-mark start-note="upper" beats="5" accelerate="yes" second-beat="30" last-beat="90"/>')
+invention = Path("catalog/seed/files/bach/bach_invention_01_BWV772.ly")
 mozart = Path("catalog/seed/files/mozart/mozart_sonata_k545_1.ly")
 goldberg = Path("catalog/seed/files/bach/bach_goldberg_aria_BWV988.ly")
 if args.goldberg_only:
     scores = {goldberg.name: goldberg.read_text()}
 elif not args.quick:
+    scores[invention.name] = invention.read_text()
     scores[mozart.name] = mozart.read_text()
     scores[goldberg.name] = goldberg.read_text()
 
@@ -55,20 +61,37 @@ def timed_pitches(path):
             yield tick / (4 * midi.ticks_per_beat), msg.note
 
 
+def note_events(path):
+    t = 0
+    for event in mido.MidiFile(path):
+        t += event.time
+        if event.type == "note_on" and event.velocity:
+            yield [round(t, 5), event.note, event.velocity]
+
+
 def mozart_trills(path, original):
-    # Anchor to the original score. Expressive versions can move these bars by seconds.
-    result = {}
+    # Locate each sustained trill by its alternating melody and written two-note ending.
+    passages = {}
     for bar, pitch in [(24, 81), (69, 74)]:
-        pair = (pitch, pitch + 2)
-        score = [(t, n) for t, n in timed_pitches(original) if n in pair]
-        played = [n for _, n in timed_pitches(path) if n in pair]
-        assert len(score) == len(played), path
-        indices = [i for i, (time, _) in enumerate(score) if bar + 0.1 < time < bar + 0.8]
-        result[bar + 1] = [played[i] for i in indices]
-        assert result[bar + 1] == [score[i][1] for i in indices], path
-        ending = [n for t, n in timed_pitches(original) if bar + 0.90 < t < bar + 0.94 and n >= pitch - 2]
-        assert ending == [pitch - 2, pitch], (bar, ending)
-    return result
+        melody = [e for e in note_events(path) if e[1] >= pitch-2]
+        choices = []
+        for i in range(1, len(melody)-1):
+            if [n[1] for n in melody[i:i+2]] != [pitch-2, pitch]:
+                continue
+            j = i-1
+            while j >= 0 and melody[j][1] in (pitch, pitch+2):
+                if j+1 < i and melody[j][1] == melody[j+1][1]:
+                    break
+                j -= 1
+            if i-j >= 6:
+                choices.append(melody[j+1:i+2])
+        assert choices, (path, bar)
+        passages[bar+1] = max(choices, key=len)
+        if path == original:
+            ending = [n for t, n in timed_pitches(original) if bar+0.90 < t < bar+0.94 and n >= pitch-2]
+            assert ending == [pitch-2, pitch], (bar, ending)
+    return passages
+
 
 def pitches(path):
     return [msg.note for msg in mido.MidiFile(path) if msg.type == "note_on" and msg.velocity]
@@ -88,7 +111,7 @@ with sync_playwright() as p:
             page.wait_for_function("code => document.querySelector('#lyEditor')?.value === code", arg=data)
         else:
             page.locator("#importedScoreCard").wait_for()
-        choose_option(page.locator("#performanceModel"), "virtuosonet" if filename in (mozart.name, goldberg.name) else "pianist")
+        choose_option(page.locator("#performanceModel"), args.model or ("virtuosonet" if filename in (mozart.name, goldberg.name, invention.name) else "pianist"))
         page.locator("#renderBtn").click()
         page.wait_for_function("location.hash === '#studio' || document.querySelector('#errBox')", timeout=900000)
         assert page.url.endswith("#studio"), page.locator("#errBox").inner_text()
@@ -100,24 +123,53 @@ with sync_playwright() as p:
             dl.value.save_as(midi_path)
             if filename == mozart.name:
                 report[midi_path.name] = mozart_trills(midi_path, args.output / f"{filename}-原谱演奏.mid")
+            elif filename == invention.name:
+                # First right-hand B4 is ornamented, between two written C5 attacks.
+                melody = [e for e in note_events(midi_path) if e[1] >= 71]
+                report[midi_path.name] = melody[:5]
+            elif filename == explicit:
+                report[midi_path.name] = [e for e in note_events(midi_path) if e[1] >= 60][:6]
             elif filename == goldberg.name:
                 # G5, G5, dotted A5 with prallmordent, written B5. Other voices are lower.
-                report[midi_path.name] = [n for n in pitches(midi_path) if n >= 79][:9]
+                report[midi_path.name] = [e for e in note_events(midi_path) if e[1] >= 79][:14]
                 if variant == "原谱演奏":
                     melody = [(t, n) for t, n in timed_pitches(midi_path) if n >= 79 and t < 0.75]
                     assert melody[-1] == (0.6875, 83), melody
             else:
                 report[midi_path.name] = pitches(midi_path)
+        if filename == goldberg.name:
+            page.reload()
+            page.locator(".recent-generations li button").first.click()
+            with page.expect_download() as dl:
+                page.locator("#dlMidiBtn").click()
+            assert Path(dl.value.path()).read_bytes() == midi_path.read_bytes(), "Reopened take changed MIDI"
         page.close()
     browser.close()
 (args.output / "note-ons.json").write_text(json.dumps(report, indent=2))
 for name, sequence in report.items():
     if name.startswith(goldberg.name):
-        assert sequence == [79, 79, 83, 81, 83, 81, 79, 81, 83], (name, sequence)
+        # Start from above, turn below A, resolve to A, then play the written B.
+        ns = [e[1] for e in sequence]
+        end = ns.index(79, 3)
+        assert ns[:4] == [79,79,83,81] and ns[end:end+3] == [79,81,83], (name, ns)
+        hits = sequence[2:end+2]
+        gaps = [b[0]-a[0] for a,b in zip(hits,hits[1:])]
+        assert max(gaps) > min(gaps)*1.25 and len({v for _,_,v in hits}) > 1, (name,hits)
+        continue
+    if name.startswith(invention.name):
+        ns = [e[1] for e in sequence]
+        assert ns == [72,71,72,71,72], (name, sequence)
+        assert sequence[3][0]-sequence[1][0] < (sequence[4][0]-sequence[1][0])*.65
+        continue
+    if name.startswith(explicit):
+        assert [e[1] for e in sequence] == [66,64,66,64,66,67], (name,sequence)
+        if "原谱演奏" in name or args.model in (None, "pianist"):
+            span = sequence[-1][0]-sequence[0][0]
+            positions = [(e[0]-sequence[0][0])/span for e in sequence[:5]]
+            assert abs(positions[1]-.30)<.01 and abs(positions[-1]-.90)<.01, positions
+            assert positions[2]-positions[1] > positions[3]-positions[2] > positions[4]-positions[3]
         continue
     if name.startswith(mozart.name):
-        for hits in sequence.values():
-            assert len(hits) >= 5 and all(a != b for a, b in zip(hits, hits[1:])), (name, hits)
         continue
     melody = [n for n in sequence if n != 48]
     assert sequence.count(48) == 1, (name, sequence)

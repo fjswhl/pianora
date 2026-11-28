@@ -26,9 +26,14 @@
         (when (pair? marks)
           (call-with-output-file (format #f "pn-ornaments-~a.tsv" index)
             (lambda (port)
+              (define (time m) (if m (exact->inexact (- m first)) "-"))
               (for-each (lambda (m)
-                (apply format port "~a\t~a\t~a\t~a\t~a\n"
-                  (exact->inexact (- (car m) first)) (cdr m))) (reverse marks)))))))))
+                (let ((prev (vector-ref m 5)) (next (vector-ref m 6)))
+                  (format port "~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\t~a\n"
+                    (time (vector-ref m 0)) (vector-ref m 1) (vector-ref m 2)
+                    (vector-ref m 3) (vector-ref m 4)
+                    (time (and prev (car prev))) (and prev (cdr prev))
+                    (time (and next (car next))) (and next (cdr next))))) (reverse marks)))))))))
 
 #(define (pn-ornament-staff ctx)
    (make-performer (listeners
@@ -36,7 +41,7 @@
       (hashq-set! pn-ornament-keys ctx (ly:event-property event 'pitch-alist))))))
 
 #(define (pn-ornament-voice ctx)
-   (let ((highest #f) (marked '()) (mark #f) (span #f) (trill-pitch #f))
+   (let ((highest #f) (marked '()) (mark #f) (span #f) (trill-pitch #f) (previous #f) (pending '()))
      (define (mark-type event)
        (let ((kind (ly:event-property event 'articulation-type)))
          (and (memq kind '(trill prall mordent prallmordent turn reverseturn)) kind)))
@@ -50,10 +55,13 @@
                        (p (ly:make-pitch (+ oct (floor (/ n 7))) s (assoc-get s key 0))))
                   (+ 60 (ly:pitch-semitones p)))))
               (put (hashq-ref pn-ornament-scores (ly:context-find ctx 'Score))))
-         (when put (put (list (pn-midi-moment ctx) (+ 60 (ly:pitch-semitones pitch)) kind
+         (when put
+           (let ((entry (vector (pn-midi-moment ctx) (+ 60 (ly:pitch-semitones pitch)) kind
                          (if (and span (ly:pitch? trill-pitch))
                              (+ 60 (ly:pitch-semitones trill-pitch)) (neighbor 1))
-                         (neighbor -1))))))
+                         (neighbor -1) previous #f)))
+             (put entry)
+             (set! pending (cons entry pending))))))
      (make-performer
        (listeners
         ((note-event self e)
@@ -67,10 +75,15 @@
          (set! span (= START (ly:event-property e 'span-direction)))
          (set! trill-pitch (ly:event-property e 'pitch))))
        ((stop-translation-timestep self)
+        (when highest
+          (let ((next (cons (pn-midi-moment ctx) (+ 60 (ly:pitch-semitones highest)))))
+            (for-each (lambda (entry) (vector-set! entry 6 next)) pending)
+            (set! pending '())))
         (for-each (lambda (entry) (record (car entry) (cdr entry))) marked)
         ;; Written grace notes at the end of a trill are its termination.
         (let ((kind (or mark (and span (zero? (ly:moment-grace (ly:context-current-moment ctx))) 'trill))))
           (when (and highest kind (not (assq highest marked))) (record highest kind)))
+        (when highest (set! previous (cons (pn-midi-moment ctx) (+ 60 (ly:pitch-semitones highest)))))
         (set! marked '())
         (set! highest #f)
         (set! mark #f)))))

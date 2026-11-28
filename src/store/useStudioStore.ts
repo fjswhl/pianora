@@ -1,3 +1,4 @@
+import { playOrnaments, type ScoreOrnament } from '../engine/ornaments';
 import { modelNames, takeModelNames, type Pedal } from '../engine/performance/types';
 import { modelScore, renderLocal } from '../engine/performance/client';
 import { setPianoFlowPreload } from '../engine/assetPacks';
@@ -49,6 +50,7 @@ export interface TakeRecord {
   model: keyof typeof takeModelNames;
   scoreClock?: SavedNotation['clock'];
   finalMidi?: Uint8Array<ArrayBuffer>;
+  principalNotes?: SimpleNote[]; // Before chord rolls and ornament realization, for live adjustments
   perfState?: PerfState;
   midi?: { raw: SimpleNote[]; restored: SimpleNote[]; pedals: Pedal[] };
   rawNotes: SimpleNote[];
@@ -82,6 +84,15 @@ function summarizeNotes(notes: SimpleNote[]): DisplayText {
     if (n.v > maxV) maxV = n.v;
   }
   return message("均力 {0} ({1}–{2})", Math.round(sumV / notes.length), minV, maxV);
+}
+
+function restorePerformance(score: Midi, principals: SimpleNote[], annotations: RawArpeggioAnnotation[],
+  sweep: number, ornaments: ScoreOrnament[], seed: number) {
+  const indexed = ornaments.length ? principals.map((n,scoreIndex) => ({...n,scoreIndex})) : principals;
+  const fixed = restoreArpeggios(score,indexed,annotations,sweep);
+  if (!ornaments.length) return fixed;
+  const notes = playOrnaments(fixed.notes,ornaments,seed);
+  return {notes, arpeggios:fixed.arpeggios, duration:notes.reduce((end,n) => Math.max(end,n.s+n.d),0)};
 }
 
 function defaultCuesForBars(totalBars: number): ConductorCue[] {
@@ -156,6 +167,7 @@ export interface StudioState {
   stages: Record<'st1' | 'st2' | 'st3' | 'st4' | 'st5', { status: StageStatus; stat: DisplayText }>;
 
   // Compiled score & Takes pool
+  ornaments: ScoreOrnament[];
   scoreMidi: Midi | null;
   writtenChords: WrittenChord[];
   scoreNotes: SimpleNote[];
@@ -228,7 +240,9 @@ export const useStudioStore = create<StudioState>((set, get) => {
   const buildTake = (id: string, label: DisplayText, seed: number, perfState: PerfState): TakeRecord => {
     const st = get();
     const decoded = decodePerfState(perfState);
-    const fixed = restoreArpeggios(st.scoreMidi!, decoded.perfSustainNotes, st.rawAnnotations, st.arpMs);
+    const principals = decoded.perfSustainNotes;
+    const rawNotes = playOrnaments(principals,st.ornaments,seed);
+    const fixed = restorePerformance(st.scoreMidi!,principals,st.rawAnnotations,st.arpMs,st.ornaments,seed);
     return {
       id,
       label,
@@ -236,8 +250,8 @@ export const useStudioStore = create<StudioState>((set, get) => {
       seed,
       model: 'pianoflow',
       perfState,
-      rawNotes: decoded.perfSustainNotes,
-      rawDuration: decoded.perfDuration,
+      principalNotes: st.ornaments.length ? principals : undefined,
+      rawNotes, rawDuration: rawNotes.reduce((end,n) => Math.max(end,n.s+n.d),0),
       restoredNotes: fixed.notes,
       restoredDuration: fixed.duration,
       arpeggios: fixed.arpeggios,
@@ -298,7 +312,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
       pianoPlayer.setTrack(notes, duration);
       pianoPlayer.seek(0);
       const lastTick = midi.tracks.reduce((last, track) => Math.max(last, track.notes.at(-1)?.ticks ?? 0),0);
-      set({ performanceTitle:title, performanceSource:null, savedNotation:notation ?? null, scoreMidi, scoreNotes:notes,
+      set({ performanceTitle:title, performanceSource:null, ornaments:[], savedNotation:notation ?? null, scoreMidi, scoreNotes:notes,
         scoreDuration:duration, totalBars:notation?.bars ?? (1 + Math.floor(midi.header.ticksToMeasures(lastTick))),
         takes:[take], activeTakeId:take.id, activeTrack:'final_restored', rawAnnotations:[], writtenChords:notation?.writtenChords ?? [],
         loadSheetPages:notation ? async () => notation.pages : importedSheetLoader({midiFile:source, title, composer:''}),
@@ -334,7 +348,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
         pianoPlayer.setTrack(take.restoredNotes, take.restoredDuration);
         pianoPlayer.seek(0);
         set({
-          ...session, savedNotation:null, scoreMidi, isPlaying: false, activeTrack: 'final_restored',
+          ...session, ornaments:session.ornaments ?? [], savedNotation:null, scoreMidi, isPlaying: false, activeTrack: 'final_restored',
           loadSheetPages: () => pending ??= loadPages().catch(e => { pending = undefined; throw e; }),
           stages: { ...session.stages, st5: get().stages.st5 }, progressMsg: '', progressPct: 100,
         });
@@ -398,6 +412,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
       st5: { status: 'idle', stat: () => DEFAULT_TIMBRE.shortName },
     },
 
+    ornaments: [],
     scoreMidi: null,
     writtenChords: [],
     scoreNotes: [],
@@ -432,7 +447,8 @@ export const useStudioStore = create<StudioState>((set, get) => {
       const tk = st.takes.find((t) => t.id === st.activeTakeId);
       if (!st.scoreMidi || !tk || tk.finalMidi) return;
       const t0 = performance.now();
-      const fixed = restoreArpeggios(st.scoreMidi, tk.midi?.raw ?? tk.rawNotes, st.rawAnnotations, v);
+      const fixed = restorePerformance(st.scoreMidi, tk.principalNotes ?? tk.midi?.raw ?? tk.rawNotes,
+        st.rawAnnotations, v, st.ornaments, tk.seed);
       const restored = tk.midi ? withSustain(fixed.notes, tk.midi.pedals) : fixed.notes;
       const length = restored.reduce((end,n) => Math.max(end,n.s+n.d),fixed.duration);
       const updatedTakes = st.takes.map((item) =>
@@ -542,7 +558,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
       const st = get();
       if (st.liveActive && liveSessionRef) {
         const dur = liveSessionRef.committedNotes.reduce((mx, n) => Math.max(mx, n.s + n.d), 0);
-        return { notes: liveSessionRef.committedNotes, duration: dur };
+        return { notes: playOrnaments(liveSessionRef.committedNotes, get().ornaments, liveSessionRef.seed), duration: dur };
       }
       const tk = st.takes.find((t) => t.id === st.activeTakeId) ?? st.takes[0];
       if (st.activeTrack === 'score' || !tk) {
@@ -614,13 +630,13 @@ export const useStudioStore = create<StudioState>((set, get) => {
           progressPct: modelId === 'pianoflow' ? 4 + compileProgress * 0.7 + modelProgress * 0.28 : 4 + compileProgress * 0.16,
         });
         let compiled: Awaited<ReturnType<typeof lilypondEngine.compile>> | {
-          scoreMidi: Midi; writtenChords: WrittenChord[]; rawAnnotations: RawArpeggioAnnotation[]; compileSec: number;
+          ornaments: ScoreOrnament[]; scoreMidi: Midi; writtenChords: WrittenChord[]; rawAnnotations: RawArpeggioAnnotation[]; compileSec: number;
           loadPages: (() => Promise<string[]>) | null; method: DisplayText;
         };
         if (imported) {
           const method = imported.kind === 'musicxml' ? 'MusicXML' : 'MIDI';
           const loadPages = importedSheetLoader(imported);
-          compiled = { method, writtenChords: imported.writtenChords ?? [], scoreMidi: imported.midi, rawAnnotations: imported.rawAnnotations, compileSec: 0, loadPages };
+          compiled = { method, ornaments: imported.ornaments ?? [], writtenChords: imported.writtenChords ?? [], scoreMidi: imported.midi, rawAnnotations: imported.rawAnnotations, compileSec: 0, loadPages };
           set(s => ({ stages: { ...s.stages,
             st1: { status: 'done', stat: message("{0} · {1} 音", method, imported.noteCount) },
             st2: { status: 'done', stat: message("提取 {0} 条事件", imported.rawAnnotations.length) },
@@ -714,7 +730,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
         const t4 = performance.now();
         const firstOut = generated[0].out;
         const totalBars = firstOut?.perfState.scoreData.totalBars ?? input!.notes.reduce((max,n) => Math.max(max,n.bar+1),1);
-        const scoreNotes = firstOut?.scoreNotes ?? input!.notes;
+        const scoreNotes = playOrnaments(firstOut?.scoreNotes ?? input!.notes, compiled.ornaments);
         const duration = (notes: SimpleNote[]) => notes.reduce((end,n) => Math.max(end,n.s+n.d),0);
 
         set({
@@ -724,7 +740,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
             imported ? () => imported.title :
             lyCode.match(/^\s*title\s*=\s*"([^"\n]+)"/m)?.[1] ||
             message("自定义乐谱"),
-          scoreMidi: compiled.scoreMidi,
+          scoreMidi: compiled.scoreMidi, ornaments: compiled.ornaments,
           writtenChords: compiled.writtenChords,
           scoreNotes,
           scoreDuration: firstOut?.scoreDuration ?? duration(scoreNotes),
@@ -740,13 +756,15 @@ export const useStudioStore = create<StudioState>((set, get) => {
         const takes: TakeRecord[] = generated.map((item, idx) => {
           const id = `take_${Date.now()}_${idx}`;
           if (item.out) return buildTake(id, message("#{0} 演奏 (Seed {1})", idx + 1, item.seed), item.seed, item.out.perfState);
-          const { notes, pedals } = item.performance;
-          const fixed = restoreArpeggios(compiled.scoreMidi, notes, compiled.rawAnnotations, st.arpMs);
+          const {notes:principals, pedals} = item.performance;
+          const notes = playOrnaments(principals,compiled.ornaments,item.seed);
+          const fixed = restorePerformance(compiled.scoreMidi, principals, compiled.rawAnnotations, st.arpMs, compiled.ornaments,item.seed);
           const rawNotes = withSustain(notes, pedals);
           const restoredNotes = withSustain(fixed.notes, pedals);
           return { id, model: modelId, label: `${modelNames[modelId]} #${idx+1} (Seed ${item.seed})`,
             subtitle: summarizeNotes(restoredNotes), seed: item.seed, rawNotes, restoredNotes, arpeggios: fixed.arpeggios,
             rawDuration: duration(rawNotes), restoredDuration: duration(restoredNotes),
+            principalNotes: compiled.ornaments.length ? principals : undefined,
             midi: { raw: notes, restored: fixed.notes, pedals },
           };
         });
@@ -1074,7 +1092,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
       }
       if (!get().liveActive || !liveSessionRef) return;
 
-      await pianoPlayer.startLiveStream(liveSessionRef.committedNotes, () => {
+      await pianoPlayer.startLiveStream(playOrnaments(liveSessionRef.committedNotes, get().ornaments, liveSessionRef.seed), () => {
         if (get().liveActive) get().stopLiveConductor(true);
       });
       if (liveSessionRef.finished) {
@@ -1092,7 +1110,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
         if (!liveSessionRef.finished && headT < curT + 1.1) {
           const added = await liveSessionRef.generateNextChunk(10);
           if (added.length && get().liveActive && liveSessionRef) {
-            pianoPlayer.hotReplaceNotes(liveSessionRef.committedNotes, liveSessionRef.finished ? headT + 1.0 : 9999);
+            pianoPlayer.hotReplaceNotes(playOrnaments(liveSessionRef.committedNotes, get().ornaments, liveSessionRef.seed), liveSessionRef.finished ? headT + 1.0 : 9999);
             if (liveSessionRef.finished) {
               const finalDur = liveSessionRef.committedNotes.reduce((mx, n) => Math.max(mx, n.s + n.d), 0);
               pianoPlayer.finishLiveStream(finalDur);
@@ -1116,7 +1134,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
       const added = await liveSessionRef.generateNextChunk(10);
       if (added.length && get().liveActive && liveSessionRef) {
         pianoPlayer.hotReplaceNotes(
-          liveSessionRef.committedNotes,
+          playOrnaments(liveSessionRef.committedNotes, get().ornaments, liveSessionRef.seed),
           liveSessionRef.finished ? liveSessionRef.getBufferHeadTime() + 1.0 : 9999,
         );
         set({
@@ -1136,7 +1154,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
       set({ liveActive: false, isPlaying: false });
 
       if (saveTake && sess && get().scoreMidi && sess.generatedNoteCount >= sess.scoreData.noteCount) {
-        const tk = buildTake(`m6_${Date.now()}`, message("实时指挥实录"), 77, sess.toPerfState());
+        const tk = buildTake(`m6_${Date.now()}`, message("实时指挥实录"), sess.seed, sess.toPerfState());
         set((s) => ({
           takes: [...s.takes, tk],
           liveStatus: message("实时指挥实录已保存到版本池！(共 {0} 音)", sess.generatedNoteCount),

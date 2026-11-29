@@ -13,7 +13,8 @@ base = os.getenv("PIANORA_URL", "http://127.0.0.1:4173")
 output = Path(os.getenv("PIANORA_ARTIFACTS", root / "artifacts"))
 output.mkdir(parents=True, exist_ok=True)
 cache_name = "pianora-asset-packs-v1"
-paths = ["/soundfonts/abbey_steinway_d.sf2", "/models/pianoflow_step_fp32.onnx",
+model = json.loads((root / "src/engine/assetSources.json").read_text())["model"]
+paths = ["/soundfonts/abbey_steinway_d.sf2", model["path"],
          "/ort/ort-wasm-simd-threaded.jsep.wasm"]
 report = {}
 

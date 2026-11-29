@@ -1,10 +1,11 @@
 """
-Export SyMuPe/PianoFlow-base core TupleTransformer to FP32 ONNX (`public/models/pianoflow_step_fp32.onnx`)
+Export SyMuPe/PianoFlow-base core TupleTransformer to FP32 ONNX (`public/models/pianoflow_score_context_fp32.onnx`)
 and dump exact tokenizer quantization tables (`public/models/pianoflow_tokenizer_meta.json`).
 
 Requirements:
-    pip install symupe torch onnx onnxruntime
+    pip install symupe torch onnx onnxruntime numba
 """
+import argparse
 import json
 import sys
 import types
@@ -78,6 +79,8 @@ class PianoFlowStepONNX(nn.Module):
         vectors: torch.Tensor,
         time_steps: torch.Tensor,
         mask: torch.Tensor,
+        score_tokens: torch.Tensor,
+        score_values: torch.Tensor,
     ) -> torch.Tensor:
         out = self.core(
             tokens=tokens,
@@ -85,16 +88,21 @@ class PianoFlowStepONNX(nn.Module):
             vectors=vectors,
             time_steps=time_steps,
             mask=mask,
+            score_tokens=score_tokens,
+            score_values=score_values,
         )
         return out.values.float()
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", default="SyMuPe/PianoFlow-base")
+    args = parser.parse_args()
     out_dir = Path(__file__).resolve().parent.parent / "public" / "models"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print("Loading SyMuPe/PianoFlow-base on CPU for ONNX export...")
-    gen = AutoGenerator.from_pretrained("SyMuPe/PianoFlow-base", device="cpu")
+    gen = AutoGenerator.from_pretrained(args.checkpoint, device="cpu")
     gen.model.eval()
     cfm = gen.model.transformer
     core = cfm.model
@@ -111,6 +119,8 @@ def main():
             torch.zeros((1, 300, 4), dtype=torch.float32),
             torch.tensor([0.5], dtype=torch.float32),
             torch.ones((1, 300), dtype=torch.bool),
+            torch.full((1, 300, 2), 9, dtype=torch.int64),
+            torch.zeros((1, 300, 2), dtype=torch.float32),
         )
 
     torch.manual_seed(0)
@@ -131,50 +141,62 @@ def main():
     time_steps = torch.tensor([0.35], dtype=torch.float32)
     mask = torch.ones((B, L), dtype=torch.bool)
 
-    with torch.no_grad():
-        pt_out = wrapper(tokens, values, vectors, time_steps, mask).numpy()
+    score_tokens = torch.full((B, L, 2), 64, dtype=torch.int64)
+    score_values = torch.zeros((B, L, 2), dtype=torch.float32)
+    score_values[..., 0] = 0.5
+    score_tokens[:, 0] = 2
+    score_values[:, 0] = -102.0
+    inputs = {
+        "tokens": tokens,
+        "values": values,
+        "vectors": vectors,
+        "time_steps": time_steps,
+        "mask": mask,
+        "score_tokens": score_tokens,
+        "score_values": score_values,
+    }
 
-    onnx_fp32 = out_dir / "pianoflow_step_fp32.onnx"
+    onnx_fp32 = out_dir / "pianoflow_score_context_fp32.onnx"
     print(f"Exporting FP32 ONNX -> {onnx_fp32}")
     torch.onnx.export(
         wrapper,
-        (tokens, values, vectors, time_steps, mask),
+        tuple(inputs.values()),
         str(onnx_fp32),
         export_params=True,
         opset_version=17,
         do_constant_folding=True,
-        input_names=["tokens", "values", "vectors", "time_steps", "mask"],
+        input_names=list(inputs),
         output_names=["u_t"],
         dynamic_axes={
-            "tokens": {0: "batch", 1: "seq_len"},
-            "values": {0: "batch", 1: "seq_len"},
-            "vectors": {0: "batch", 1: "seq_len"},
+            **{name: {0: "batch", 1: "seq_len"} for name in inputs if name != "time_steps"},
             "time_steps": {0: "batch"},
-            "mask": {0: "batch", 1: "seq_len"},
             "u_t": {0: "batch", 1: "seq_len"},
         },
         dynamo=False,
     )
 
     sess = ort.InferenceSession(str(onnx_fp32), providers=["CPUExecutionProvider"])
-    ort_out = sess.run(
-        ["u_t"],
-        {
-            "tokens": tokens.numpy(),
-            "values": values.numpy(),
-            "vectors": vectors.numpy(),
-            "time_steps": time_steps.numpy(),
-            "mask": mask.numpy(),
-        },
-    )[0]
-    diff = float(np.max(np.abs(pt_out - ort_out)))
-    print(f"Exported {onnx_fp32.stat().st_size / 1e6:.2f} MB (max abs diff vs PyTorch: {diff:.2e})")
-    assert diff < 1e-4, "ONNX numerical mismatch!"
+
+    def verify(feed):
+        with torch.no_grad():
+            expected = wrapper(**feed).numpy()
+        actual = sess.run(["u_t"], {name: tensor.numpy() for name, tensor in feed.items()})[0]
+        np.testing.assert_allclose(actual, expected, atol=1e-4, rtol=1e-5)
+        return actual
+
+    baseline = verify(inputs)
+    for column, delta in enumerate([0.3, -0.5]):
+        changed = score_values.clone()
+        changed[:, 1:, column] += delta
+        assert np.max(np.abs(verify({**inputs, "score_values": changed}) - baseline)) > 1e-3
 
     tok = gen.tokenizer
     norm_vals = tok.token_values(normalize=True)
     raw_vals = tok.token_values(normalize=False)
+    score_types = list(gen.used_score_token_types)
+    assert score_types == ["Velocity", "Tempo"], score_types
     tok_meta = {
+        "score_tempo_reference": float(tok.denormalize_values(np.zeros(1), token_type="Tempo")[0]),
         "token_types": cfm.token_types,
         "value_keys": cfm.value_keys,
         "value_indices": cfm.value_indices,
@@ -185,8 +207,8 @@ def main():
         "special_tokens_value": -100.0,
         "max_num_pos_per_beat": int(getattr(tok.config, "max_num_pos_per_beat", 24)),
         "pitch_range": list(getattr(tok.config, "pitch_range", [21, 108])),
-        "token_values_norm": {k: [float(x) for x in norm_vals[k].tolist()] for k in cfm.token_types},
-        "token_values_raw": {k: [float(x) for x in raw_vals[k].tolist()] for k in cfm.token_types},
+        "token_values_norm": {k: [float(x) for x in norm_vals[k].tolist()] for k in dict.fromkeys([*cfm.token_types, *score_types])},
+        "token_values_raw": {k: [float(x) for x in raw_vals[k].tolist()] for k in dict.fromkeys([*cfm.token_types, *score_types])},
     }
     meta_path = out_dir / "pianoflow_tokenizer_meta.json"
     meta_path.write_text(json.dumps(tok_meta, ensure_ascii=False), encoding="utf-8")

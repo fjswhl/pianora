@@ -20,6 +20,7 @@ import { Midi } from '@tonejs/midi';
 import type { SimpleNote } from './arpeggio';
 
 export interface TokenizerMeta {
+  score_tempo_reference: number;
   token_types: string[];
   value_keys: string[];
   value_indices: number[];
@@ -141,6 +142,37 @@ function findClosestTokenId(val: number, table: number[], startIdx = 9): number 
   const left = Math.max(startIdx, hi);
   const right = Math.min(table.length - 1, lo);
   return Math.abs(val - table[left]) <= Math.abs(val - table[right]) ? left : right;
+}
+
+// Encode score context with SyMuPe’s separate Velocity/Tempo vocabulary.
+function encodeScoreContext(score: TokenizedScore, midi: Midi, meta: TokenizerMeta) {
+  const tokens = new BigInt64Array((score.noteCount + 1) * 2);
+  const values = new Float32Array(tokens.length);
+  tokens.fill(BigInt(BOS_ID), 0, 2);
+  values.fill(BOS_VAL, 0, 2);
+  const velocityTable = meta.token_values_raw.Velocity;
+  const tempoTable = meta.token_values_raw.Tempo;
+  // Use the same onset precision as scoreSimpleNotes, including restored IndexedDB takes.
+  const tempos = midi.header.tempos.map(tempo => ({
+    time: Number(midi.header.ticksToSeconds(tempo.ticks).toFixed(4)),
+    bpm: tempo.bpm,
+  }));
+  let nextTempo = 0;
+  let bpm = 120;
+  for (let i = 0; i < score.noteCount; i++) {
+    const note = score.scoreSimpleNotes[i];
+    while (nextTempo < tempos.length && tempos[nextTempo].time <= note.s) {
+      bpm = tempos[nextTempo++].bpm;
+    }
+    const tempo = Math.max(tempoTable[9], Math.min(tempoTable[tempoTable.length - 1], bpm));
+    const velocity = Math.max(0, Math.min(127, note.v));
+    const offset = (i + 1) * 2;
+    tokens[offset] = BigInt(findClosestTokenId(velocity, velocityTable));
+    tokens[offset + 1] = BigInt(findClosestTokenId(tempo, tempoTable));
+    values[offset] = velocity / 127;
+    values[offset + 1] = Math.log2(tempo / meta.score_tempo_reference);
+  }
+  return { tokens, values };
 }
 
 /**
@@ -801,6 +833,7 @@ export class BrowserPianoFlow {
       cfmSteps: number;
       stepFactor: number;
       rng: () => number;
+      scoreContext: ReturnType<typeof encodeScoreContext>;
       conductor?: {
         tempoScale: Float32Array;
         velOffsetNorm: Float32Array;
@@ -859,6 +892,8 @@ export class BrowserPianoFlow {
     const tokTensor = new ort.Tensor('int64', wTokens, [1, L, 8]);
     const valTensor = new ort.Tensor('float32', wValues, [1, L, 8]);
     const maskTensor = new ort.Tensor('bool', wMask, [1, L]);
+    const scoreTokens = new ort.Tensor('int64', opts.scoreContext.tokens.subarray(winStart * 2, winEnd * 2), [1, L, 2]);
+    const scoreValues = new ort.Tensor('float32', opts.scoreContext.values.subarray(winStart * 2, winEnd * 2), [1, L, 2]);
     const timeSteps = buildTimeSteps(opts.cfmSteps, opts.stepFactor);
 
     for (let s = 0; s < opts.cfmSteps; s++) {
@@ -880,6 +915,8 @@ export class BrowserPianoFlow {
         vectors: vecTensor,
         time_steps: tsTensor,
         mask: maskTensor,
+        score_tokens: scoreTokens,
+        score_values: scoreValues,
       });
       const ut = out.u_t.data as Float32Array;
 
@@ -1054,6 +1091,7 @@ export class BrowserPianoFlow {
     const conductor = buildConductorCurves(tokData.noteBars, opts.cues);
 
     if (firstMasked !== -1 && lastMasked >= firstMasked) {
+      const scoreContext = encodeScoreContext(tokData, scoreMidi, meta);
       const hasRightContext =
         lastMasked < N - 1 &&
         allTokens[(lastMasked + 2) * 8 + 4] !== MASK_ID &&
@@ -1091,6 +1129,7 @@ export class BrowserPianoFlow {
           cfmSteps,
           stepFactor,
           rng,
+          scoreContext,
           conductor,
         });
 
@@ -1160,6 +1199,7 @@ export class LiveConductorSession {
   private rng: () => number;
   private noteStartTimes: number[] = [];
   private tempoChanges: number[];
+  private readonly scoreContext: ReturnType<typeof encodeScoreContext>;
   private busy = false;
   public lastChunkMs = 0;
 
@@ -1172,6 +1212,7 @@ export class LiveConductorSession {
     this.tempoChanges = scoreMidi.header.tempos.map(t => scoreMidi.header.ticksToSeconds(t.ticks));
     this.base = opts.base;
     this.scoreData = opts.base.scoreData;
+    this.scoreContext = encodeScoreContext(this.scoreData, scoreMidi, pf.meta!);
     this.tempoScale = opts.tempoScale;
     this.velOffset = opts.velOffset;
     this.cfmSteps = opts.cfmSteps;
@@ -1255,6 +1296,7 @@ export class LiveConductorSession {
         cfmSteps: this.cfmSteps,
         stepFactor: 0.75,
         rng: this.rng,
+        scoreContext: this.scoreContext,
         liveOverride: hasOverride
           ? {
               tempoScale: this.tempoScale,

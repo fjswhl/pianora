@@ -61,7 +61,7 @@ npm run setup:runtime
 #    The default timbre (Abbey Steinway D, 38 MB) needs at least: npm run setup:soundfonts abbey
 npm run setup:soundfonts
 
-# 3. Export SyMuPe/PianoFlow-base to public/models/pianoflow_step_fp32.onnx
+# 3. Export SyMuPe/PianoFlow-base to public/models/pianoflow_score_context_fp32.onnx
 #    (requires Python + symupe + onnxruntime, see scripts/export_pianoflow_onnx.py)
 python scripts/export_pianoflow_onnx.py
 
@@ -93,8 +93,8 @@ npm run deploy
 
 # One-time: upload the large binaries. ALWAYS pass --remote,
 # otherwise wrangler 4 writes them to local .wrangler/state instead!
-npx wrangler r2 object put pianora-assets/models/pianoflow_step_fp32.onnx \
-  --file public/models/pianoflow_step_fp32.onnx \
+npx wrangler r2 object put pianora-assets/models/pianoflow_score_context_fp32.onnx \
+  --file public/models/pianoflow_score_context_fp32.onnx \
   --content-type application/octet-stream --remote
 ```
 
@@ -107,7 +107,7 @@ single-PUT limit is 300 MiB — anything larger must be split before upload.
 
 `.github/workflows/deploy.yml` builds and deploys on every push to `main` (also manually via
 `workflow_dispatch`). It restores the gitignored runtime files with `npm run setup:runtime`,
-typechecks, restores or creates the binary download packs, builds the UI, then runs `wrangler deploy`. R2 objects are untouched by CI.
+typechecks, restores or creates the binary download packs, builds the UI, then runs `wrangler deploy`. For a PianoFlow model declared with a GitHub Release tag, CI can download and verify the original model before publishing it to its versioned R2 path.
 
 Required repository secrets (**Settings → Secrets and variables → Actions**):
 

@@ -48,6 +48,25 @@ jobs:
           path: public/packs
           key: asset-packs-v1-${{ hashFiles('src/engine/assetSources.json', 'scripts/prepare-asset-packs.mjs', 'package-lock.json') }}
 
+      - name: Publish PianoFlow model to R2
+        if: steps.packs.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PIANORA_PACK_ORIGIN: ${{ vars.VITE_R2_PUBLIC_ORIGIN || 'https://opuslin.uk' }}
+        run: |
+          read -r path revision release < <(node -e '
+            const model = require("./src/engine/assetSources.json").model;
+            console.log(model.path, model.revision, model.release ?? "");
+          ')
+          if [[ -z "$release" ]] || curl -fsSI "$PIANORA_PACK_ORIGIN$path?rev=$revision" >/dev/null; then
+            exit 0
+          fi
+          gh release download "$release" --pattern "${path##*/}" --dir public/models
+          printf '%s  %s\n' "$revision" "public$path" | md5sum --check --strict
+          npx wrangler r2 object put "pianora-assets$path" --file "public$path" --content-type application/octet-stream --remote
+
       - name: Compress released binaries
         if: steps.packs.outputs.cache-hit != 'true'
         env:

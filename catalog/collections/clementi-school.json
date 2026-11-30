@@ -1,0 +1,1416 @@
+{
+  "scores": [
+    {
+      "id": "clementi_op42_prelude44",
+      "name": "Prelude in A Major · Lesson 44",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude44.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L44-prel-amaj.ily"
+        ],
+        "title": "Prelude in A Major · Lesson 44",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "ea85bb64af69fed0d7d5220a5539d53faa53de629c5f3edbac5f3a7e95e7604f"
+    },
+    {
+      "id": "clementi_op42_prelude46",
+      "name": "Prelude in A flat Major · Lesson 46",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude46.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L46-prel-aesmaj.ily"
+        ],
+        "title": "Prelude in A flat Major · Lesson 46",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "7f1a2343d7d62d42eeed8b20252071e2391b06bce667b27747023e6d576670f0"
+    },
+    {
+      "id": "clementi_op42_prelude07",
+      "name": "Prelude in A minor · Lesson 7",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude07.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L07-prel-amin.ily"
+        ],
+        "title": "Prelude in A minor · Lesson 7",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "75b4608df898ddd84dd9f016149ec2e1edda4bb2bc95cfff9364effd7cc53381"
+    },
+    {
+      "id": "clementi_op42_prelude30",
+      "name": "Prelude in B flat, Major · Lesson 30",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude30.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L30-prel-besmaj.ily"
+        ],
+        "title": "Prelude in B flat, Major · Lesson 30",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "f800e7987c97f41b8859a4e74860689051d3bf88402800cda13aaa802ee4878b"
+    },
+    {
+      "id": "clementi_op42_prelude41",
+      "name": "Prelude in B minor · Lesson 41",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude41.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L41-prel-bmin.ily"
+        ],
+        "title": "Prelude in B minor · Lesson 41",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "3bccef9150684fd148e66598a27f415ee86a91e960135314e0e4faeab38ca841"
+    },
+    {
+      "id": "clementi_op42_prelude01",
+      "name": "Prelude in C Major · Lesson 1",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude01.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L01-prel-cmaj.ily"
+        ],
+        "title": "Prelude in C Major · Lesson 1",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "6d7495afa79efa0c3619353440fe65cc32d0ccb86aa7689d090df8014f99079e"
+    },
+    {
+      "id": "clementi_op42_prelude43",
+      "name": "Prelude in C minor · Lesson 43",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude43.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L43-prel-cmin.ily"
+        ],
+        "title": "Prelude in C minor · Lesson 43",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "1f903adec2f16722bc5928eae66d1ad59900ee2cf3eae31d2d690e381d384186"
+    },
+    {
+      "id": "clementi_op42_prelude50",
+      "name": "Prelude in C# minor · Lesson 50",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude50.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L50-prel-cismin.ily"
+        ],
+        "title": "Prelude in C# minor · Lesson 50",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "c49ce48594d3fff110a196d7a023bb0db9e93b4dd5c978897b9d0a153a3f787b"
+    },
+    {
+      "id": "clementi_op42_prelude36",
+      "name": "Prelude in D Major · Lesson 36",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude36.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L36-prel-dmaj.ily"
+        ],
+        "title": "Prelude in D Major · Lesson 36",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "50152a964b07a260b51b7f03a88e3545b4b505927bad4899fe206b37e7467dac"
+    },
+    {
+      "id": "clementi_op42_prelude15",
+      "name": "Prelude in D minor · Lesson 15",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude15.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L15-prel-dmin.ily"
+        ],
+        "title": "Prelude in D minor · Lesson 15",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "341f124503d32073d7bf147bee04f3a84aeed58016b700ee255479c05a4d8789"
+    },
+    {
+      "id": "clementi_op42_prelude42",
+      "name": "Prelude in E Flat Major · Lesson 42",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude42.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L42-prel-eesmaj.ily"
+        ],
+        "title": "Prelude in E Flat Major · Lesson 42",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "a1806aa190c24366e03dd2f82c5d473a09007398155fad558ae7dddac55ebfbe"
+    },
+    {
+      "id": "clementi_op42_prelude48",
+      "name": "Prelude in E Major · Lesson 48",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude48.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L48-prel-emaj.ily"
+        ],
+        "title": "Prelude in E Major · Lesson 48",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "bcaad0dad60b0fd121a527eaa86a719278317a1e1be9211a09c15d1997fb0f5e"
+    },
+    {
+      "id": "clementi_op42_prelude29",
+      "name": "Prelude in E minor · Lesson 29",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude29.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L29-prel-emin.ily"
+        ],
+        "title": "Prelude in E minor · Lesson 29",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "2de6c70320a2cf0384ca4d5758b830234dd08503aea0567b694f820bdf690a4b"
+    },
+    {
+      "id": "clementi_op42_prelude08",
+      "name": "Prelude in F Major · Lesson 8",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude08.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L08-prel-fmaj.ily"
+        ],
+        "title": "Prelude in F Major · Lesson 8",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "a4402850f958987682898fc7d49e7229611a5f9aae6ec8a6bc9c300e02d897f3"
+    },
+    {
+      "id": "clementi_op42_prelude47",
+      "name": "Prelude in F minor · Lesson 47",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude47.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L47-prel-fmin.ily"
+        ],
+        "title": "Prelude in F minor · Lesson 47",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "bf4fbccb281d5f82614ce7a3f672e9afd5c1a3c3c4c93716147fc68b5123599a"
+    },
+    {
+      "id": "clementi_op42_prelude45",
+      "name": "Prelude in F# minor · Lesson 45",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude45.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L45-prel-fismin.ily"
+        ],
+        "title": "Prelude in F# minor · Lesson 45",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "488dd11ce18c50f7fa7817b690cad722398fe5da104a94a060b9bdf3479cdba7"
+    },
+    {
+      "id": "clementi_op42_prelude18",
+      "name": "Prelude in G Major · Lesson 18",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude18.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L18-prel-gmaj.ily"
+        ],
+        "title": "Prelude in G Major · Lesson 18",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "dd935b43dbc4ea373ad8f00c1f3514cc949174d65112c9d793cca631c069bc73"
+    },
+    {
+      "id": "clementi_op42_prelude35",
+      "name": "Prelude in G minor · Lesson 35",
+      "composer": "Clementi",
+      "collection": "钢琴教程前奏曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_prelude35.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L35-prel-gmin.ily"
+        ],
+        "title": "Prelude in G minor · Lesson 35",
+        "composer": "Clementi"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "a31e63c068cdb4fae198892994e37e7bd5b9410bb4340284516c1753bdf83f7e"
+    },
+    {
+      "id": "clementi_op42_lesson45",
+      "name": "Adagio · Lesson 45",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson45.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L45-corelli.ily"
+        ],
+        "title": "Adagio · Lesson 45",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "831b08a032e8333a39549d96c5c08a3ee2fd152e105e55b1d450b605aa4f23fc"
+    },
+    {
+      "id": "clementi_op42_lesson40",
+      "name": "Allegro · Lesson 40",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson40.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L40-corelli.ily"
+        ],
+        "title": "Allegro · Lesson 40",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "261f96ca156e669cc795520541bfed0ed60b2a1df1cf0e8a1c7cb2d55bd18e53"
+    },
+    {
+      "id": "clementi_op42_lesson06",
+      "name": "Allegro · Lesson 6",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson06.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L06-corelli.ily"
+        ],
+        "title": "Allegro · Lesson 6",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "8eeedbabb18c58aee5ec9ade152911f08316e63e7c6d851dfdc5e346046e760e"
+    },
+    {
+      "id": "clementi_op42_lesson16",
+      "name": "Allemanda · Lesson 16",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson16.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L16-corelli.ily"
+        ],
+        "title": "Allemanda · Lesson 16",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "2fea50eb62133efb332d63c1b3661690e2ffd457034163e681832dad22d5c88f"
+    },
+    {
+      "id": "clementi_op42_lesson36",
+      "name": "Gavotta · Lesson 36",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson36.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L36-corelli.ily"
+        ],
+        "title": "Gavotta · Lesson 36",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "ca46351398af595dc30d5123f8f735684e5fd1a48a2807bbd97fc6ae977289f4"
+    },
+    {
+      "id": "clementi_op42_lesson49",
+      "name": "Gavotta · Lesson 49",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson49.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L49-corelli.ily"
+        ],
+        "title": "Gavotta · Lesson 49",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "cf65ec2977dfab0c5f3865ccc6a8f109b15ec8f09e44caad91ad9a8d3e9e33df"
+    },
+    {
+      "id": "clementi_op42_lesson07",
+      "name": "Gavotta · Lesson 7",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson07.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L07-corelli.ily"
+        ],
+        "title": "Gavotta · Lesson 7",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "e04e391b37a148223f87665ffc3c68a3283a3067fcb38665c0671ca37cd2095c"
+    },
+    {
+      "id": "clementi_op42_lesson11",
+      "name": "Giga · Lesson 11",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson11.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L11-corelli.ily"
+        ],
+        "title": "Giga · Lesson 11",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "b1af9c1c7d3ef9eaa10b4e74d222b9f509f46bc055eee14733637220217d7139"
+    },
+    {
+      "id": "clementi_op42_lesson41",
+      "name": "Giga · Lesson 41",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson41.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L41-corelli.ily"
+        ],
+        "title": "Giga · Lesson 41",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "16bcb46c56452f7646646730c8f12e8322c28e8979711e9a265de25cae8a6385"
+    },
+    {
+      "id": "clementi_op42_lesson10",
+      "name": "Sarabanda · Lesson 10",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson10.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L10-corelli.ily"
+        ],
+        "title": "Sarabanda · Lesson 10",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "2a237798326656d82e89696715e44ea3448555723012eea760c89fd4586f30af"
+    },
+    {
+      "id": "clementi_op42_lesson17",
+      "name": "Sarabanda · Lesson 17",
+      "composer": "Corelli",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson17.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L17-corelli.ily"
+        ],
+        "title": "Sarabanda · Lesson 17",
+        "composer": "Corelli"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "cdc4ec24a3d6377b242c04a80be824f9f4130874cd12bb09eefcc72a8e553519"
+    },
+    {
+      "id": "clementi_op42_lesson47",
+      "name": "Allegretto · Lesson 47",
+      "composer": "Couperin",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson47.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L47-couperin.ily"
+        ],
+        "title": "Allegretto · Lesson 47",
+        "composer": "Couperin"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "a4bf4943ed0330c9a2c995e82937cab71f9666372e98c9609b434cb83fc06fea"
+    },
+    {
+      "id": "clementi_op42_lesson14",
+      "name": "Le Réveilmatin · Lesson 14",
+      "composer": "Couperin",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson14.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L14-couperin.ily"
+        ],
+        "title": "Le Réveilmatin · Lesson 14",
+        "composer": "Couperin"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "5dac2ac12dff48ec57b885e121ffb895f428c34fcf51b3a0ef630535ec600de0"
+    },
+    {
+      "id": "clementi_op42_lesson46",
+      "name": "Slow March · Lesson 46",
+      "composer": "Couperin",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson46.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L46-couperin.ily"
+        ],
+        "title": "Slow March · Lesson 46",
+        "composer": "Couperin"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "4f71e59fc6913c895411dfa40450699a6b419d7f6097f18dc7790f409ab15b94"
+    },
+    {
+      "id": "clementi_op42_lesson34",
+      "name": "Andante with Variations · Lesson 34",
+      "composer": "Cramer",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson34.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L34-cramer-theme.ily",
+          "ilys/clementi-op42-lyt-L34-cramer-v1.ily",
+          "ilys/clementi-op42-lyt-L34-cramer-v2.ily",
+          "ilys/clementi-op42-lyt-L34-cramer-v3.ily"
+        ],
+        "title": "Andante with Variations · Lesson 34",
+        "composer": "Cramer"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "ddd82b44c61cb1e9539f698a7e570a7c08f70fca8cac195135afbd7994d96b18"
+    },
+    {
+      "id": "clementi_op42_lesson24",
+      "name": "Andantino · Lesson 24",
+      "composer": "Dussek",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson24.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L24-dussek.ily"
+        ],
+        "title": "Andantino · Lesson 24",
+        "composer": "Dussek"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "3c8abbcebbed5a331c0dc9d52f711e0dae27bc82aae92a4c9f5938a936db7cac"
+    },
+    {
+      "id": "clementi_op42_lesson03",
+      "name": "Air, in Atalanta · Lesson 3",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson03.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L03-handel.ily"
+        ],
+        "title": "Air, in Atalanta · Lesson 3",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "9ec66ea19585a65bdcdb3f467a2b0f8ce68cd59587c1a8b78d1b949314eeb98c"
+    },
+    {
+      "id": "clementi_op42_lesson08",
+      "name": "Air, in Judas Maccabeus · Lesson 8",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson08.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L08-handel.ily"
+        ],
+        "title": "Air, in Judas Maccabeus · Lesson 8",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "75f722a7b2cdfea84f6d313856ea0d8d976cb934432e179e1fcb8845c1962432"
+    },
+    {
+      "id": "clementi_op42_lesson04",
+      "name": "Air, in Saul · Lesson 4",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson04.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L04-handel.ily"
+        ],
+        "title": "Air, in Saul · Lesson 4",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "a346522a05628fabaa4b449602067da17ab6de2b15e255a09a3cf5b9b77426b3"
+    },
+    {
+      "id": "clementi_op42_lesson25",
+      "name": "Allegro · Lesson 25",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson25.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L25-handel.ily"
+        ],
+        "title": "Allegro · Lesson 25",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "a92b125b0c5b96a537dc3a547bcf6c42a1819b5d176b059f8d24737995ac09dc"
+    },
+    {
+      "id": "clementi_op42_lesson05",
+      "name": "Dead March, in Saul · Lesson 5",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson05.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L05-handel.ily"
+        ],
+        "title": "Dead March, in Saul · Lesson 5",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "0e35357e9c37f75d07f6d56cfe65596af161b151cca44380e9953cf1cc087918"
+    },
+    {
+      "id": "clementi_op42_lesson33",
+      "name": "Gavotta in Otho · Lesson 33",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson33.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L33-handel.ily"
+        ],
+        "title": "Gavotta in Otho · Lesson 33",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "0c380db02b7d2441ebcddaaa598d5f8223f65f29f2b511d3c39c76826b511325"
+    },
+    {
+      "id": "clementi_op42_lesson38",
+      "name": "March in the Occasional Oratorio · Lesson 38",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson38.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L38-handel.ily"
+        ],
+        "title": "March in the Occasional Oratorio · Lesson 38",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "69f4170239d54c4f1351f62f4e48ab3b38e515ac1e990a06f37c6292911dd575"
+    },
+    {
+      "id": "clementi_op42_lesson09",
+      "name": "March, in Judas Maccabeus · Lesson 9",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson09.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L09-handel.ily"
+        ],
+        "title": "March, in Judas Maccabeus · Lesson 9",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "45f87df74cbcf0bcf12ddebc2e2ecebabb5d8758a39555691302371b28c98a60"
+    },
+    {
+      "id": "clementi_op42_lesson37",
+      "name": "Minuet in Ariadne · Lesson 37",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson37.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L37-handel.ily"
+        ],
+        "title": "Minuet in Ariadne · Lesson 37",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "ae81df4be0b877180a6e866c57632a8399c48419b06a468090e66e9acdfdc1e6"
+    },
+    {
+      "id": "clementi_op42_lesson26",
+      "name": "Minuet in Samson · Lesson 26",
+      "composer": "Handel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson26.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L26-handel.ily"
+        ],
+        "title": "Minuet in Samson · Lesson 26",
+        "composer": "Handel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "709548829e03aa8caef158feb701c5debaea910c11942c71dee1849c87725a62"
+    },
+    {
+      "id": "clementi_op42_lesson27",
+      "name": "God Save the Emperor · Lesson 27",
+      "composer": "Haydn",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson27.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L27-haydn.ily"
+        ],
+        "title": "God Save the Emperor · Lesson 27",
+        "composer": "Haydn"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "bc34f55a69be1df9475145c1e89e6d7058c74045a06c5d11765d30fd118b11e4"
+    },
+    {
+      "id": "clementi_op42_lesson50",
+      "name": "Minuet · Lesson 50",
+      "composer": "Haydn",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson50.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L50-haydn.ily"
+        ],
+        "title": "Minuet · Lesson 50",
+        "composer": "Haydn"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "6e19243aab0c21ce980f1dd4565f1e0d18a40bcdb4dca38e3456de8eff5fc7be"
+    },
+    {
+      "id": "clementi_op42_lesson28",
+      "name": "Rondo in the Gipsy stile · Lesson 28",
+      "composer": "Haydn",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson28.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L28-haydn.ily"
+        ],
+        "title": "Rondo in the Gipsy stile · Lesson 28",
+        "composer": "Haydn"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "71b3d0a99b7ed74f0a23065689f290438c5a66994c4a656ea21aab94d236a582"
+    },
+    {
+      "id": "clementi_op42_lesson12",
+      "name": "Arietta · Lesson 12",
+      "composer": "Mozart",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson12.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L12-mozart.ily"
+        ],
+        "title": "Arietta · Lesson 12",
+        "composer": "Mozart"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "996d7f94bb25379fc850190b3b232c0a64b2278744641cf0e79fea25f84763f9"
+    },
+    {
+      "id": "clementi_op42_lesson01",
+      "name": "Away with melancholy: · Lesson 1",
+      "composer": "Mozart",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson01.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L01-mozart.ily"
+        ],
+        "title": "Away with melancholy: · Lesson 1",
+        "composer": "Mozart"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "7f5661f13c27519940fdddff6e3d0f42e0a9d062279187476004b0d874d07919"
+    },
+    {
+      "id": "clementi_op42_lesson13",
+      "name": "Minuet and Trio · Lesson 13",
+      "composer": "Mozart",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson13.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L13-mozart-minuet.ily",
+          "ilys/clementi-op42-lyt-L13-mozart-trio.ily"
+        ],
+        "title": "Minuet and Trio · Lesson 13",
+        "composer": "Mozart"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "860b5abfa5eaddd3fc824fb45fe78ab9a3b34e98da7026d2f41a41e886871afd"
+    },
+    {
+      "id": "clementi_op42_lesson32",
+      "name": "Minuet and Trio · Lesson 32",
+      "composer": "Mozart",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson32.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L32-mozart-minuet.ily",
+          "ilys/clementi-op42-lyt-L32-mozart-trio.ily"
+        ],
+        "title": "Minuet and Trio · Lesson 32",
+        "composer": "Mozart"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "918b15f9886c168a7a0a556adb58d316e1b38d5f18d07fa1bd43de8b863b665d"
+    },
+    {
+      "id": "clementi_op42_lesson44",
+      "name": "Andante Allegretto · Lesson 44",
+      "composer": "Paradies",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson44.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L44-paradies.ily"
+        ],
+        "title": "Andante Allegretto · Lesson 44",
+        "composer": "Paradies"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "a9cd3eeae1f51dc13e2e41def048bb9a1db002b0247a475b62c157a456b1d675"
+    },
+    {
+      "id": "clementi_op42_lesson23",
+      "name": "German Hymn, with Variations · Lesson 23",
+      "composer": "Pleyel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson23.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L23-pleyel-theme.ily",
+          "ilys/clementi-op42-lyt-L23-pleyel-v1.ily",
+          "ilys/clementi-op42-lyt-L23-pleyel-v2.ily",
+          "ilys/clementi-op42-lyt-L23-pleyel-v3.ily"
+        ],
+        "title": "German Hymn, with Variations · Lesson 23",
+        "composer": "Pleyel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "a404a155373c18ad2032c5034d3f67e8b45f1a6958d8ea040cad93d5394c25d3"
+    },
+    {
+      "id": "clementi_op42_lesson21",
+      "name": "Larghetto · Lesson 21",
+      "composer": "Pleyel",
+      "collection": "克莱门蒂钢琴教程选曲 · Op. 42",
+      "file": "clementi-school/clementi_op42_lesson21.ly",
+      "scoreType": "LilyPond",
+      "subtitle": "古典键盘选曲 · LilyPond",
+      "sourceUrl": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938",
+      "sourceEntry": "ftp/ClementiM/O42/clementi-op42/clementi-op42-lys/clementi-op42.ly",
+      "sourcePart": {
+        "lesson": [
+          "ilys/clementi-op42-lyt-L21-pleyel.ily"
+        ],
+        "title": "Larghetto · Lesson 21",
+        "composer": "Pleyel"
+      },
+      "sourceArchive": "https://codeload.github.com/MutopiaProject/MutopiaProject/tar.gz/2144afd6f52d56c5b6995b8b589ef1268b3139f0",
+      "sourceSyntaxVersion": "2.26.0",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcriber": "Javier Ruiz-Alma",
+      "edition": "Muzio Clementi, Introduction to the Art of Playing on the Piano Forte, Op. 42. London [1803] / Gera [1820].",
+      "adaptation": "Pianora · individual piece with local includes expanded, TextScript alignment updated for Guile 3, syntax updated with GNU convert-ly.",
+      "sha256": "b266a3ccedb8361797bd2f185a8799499870d6139949dc002f87738f11162d98"
+    }
+  ]
+}

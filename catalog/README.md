@@ -81,6 +81,12 @@ python3 scripts/verify-collections.py https://opuslin.uk --minimum 1011 --play -
 
 恢复此批谱面并逐份核验可运行 `python3 scripts/restore-collection.py catalog/collections/nifc-piano.json /tmp/pianora-scores`。从原始记谱重新转换时，把两个来源仓库检出到清单链接指定的提交，使用 Python 3.12、converter21 4.0.2 和 music21 10.5.2，运行 `python3 scripts/engrave-humdrum.py catalog/collections/nifc-piano.json --sources <来源仓库的父目录> --output-directory <输出目录>`。
 
+`clementi-school` 收录克莱门蒂《钢琴演奏艺术入门》Op. 42 中的 54 份 LilyPond 谱，包括前奏曲和科雷利、亨德尔、莫扎特、普莱耶尔等人的键盘选曲。每个小步舞曲与三声中部、主题与变奏保存在同一条目。排版采用 Javier Ruiz-Alma 的 CC BY-SA 4.0 版本，保留逐谱来源与改编说明。恢复脚本展开原版引用，更新旧版文字对齐函数及语法，并生成该完整条目的播放声部。54 份均通过浏览器编译和谱页验证。[原版曲集](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1938)
+
+`piano-additions` 收录 9 份压缩 MusicXML，包括勃拉姆斯 Op. 18b 主题与变奏、李斯特练习曲与歌剧改编、博尔特凯维奇钢琴小品、雷内克 Op. 136 No. 4，以及德彪西完整《小组曲》四手联弹。文件保留上游字节、逐版本授权、发布者和 SHA-256。9 份均通过浏览器导入与排版验证。[PDMX 乐谱归档](https://zenodo.org/records/15571083)
+
+这两批先对照现有目录的作品编号、曲名及音符序列排除重复，再通过 `catalog-objects` 工作流恢复并上传 R2。选用对应清单运行 `scripts/verify-collections.py` 的 `--manifest` 和 `--play` 参数，可复验线上文件、作曲家与作品集导航、生成及播放。
+
 ## 免费容量规划
 
 本次 35 首与 5 份附件在 R2 合计 303,516 字节，生产 D1 首次导入后为 73,728 字节，此批记录了 215 行写入。容量规划以未来曲集的实测平均大小为准，尤其要单独计算扫描 PDF、附件和历史版本。

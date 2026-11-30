@@ -1,0 +1,461 @@
+{
+  "scoresVerified": 63,
+  "pages": 224,
+  "byCollection": {
+    "clementi-school": 54,
+    "piano-additions": 9
+  },
+  "validation": "Existing browser LilyPond engine and MusicXML importer/engraver, all scores",
+  "scores": {
+    "clementi_op42_prelude44": {
+      "id": "clementi_op42_prelude44",
+      "sha256": "ea85bb64af69fed0d7d5220a5539d53faa53de629c5f3edbac5f3a7e95e7604f",
+      "notes": 77,
+      "seconds": 9,
+      "pages": 1
+    },
+    "clementi_op42_prelude46": {
+      "id": "clementi_op42_prelude46",
+      "sha256": "7f1a2343d7d62d42eeed8b20252071e2391b06bce667b27747023e6d576670f0",
+      "notes": 87,
+      "seconds": 16.2,
+      "pages": 1
+    },
+    "clementi_op42_prelude07": {
+      "id": "clementi_op42_prelude07",
+      "sha256": "75b4608df898ddd84dd9f016149ec2e1edda4bb2bc95cfff9364effd7cc53381",
+      "notes": 29,
+      "seconds": 12,
+      "pages": 1
+    },
+    "clementi_op42_prelude30": {
+      "id": "clementi_op42_prelude30",
+      "sha256": "f800e7987c97f41b8859a4e74860689051d3bf88402800cda13aaa802ee4878b",
+      "notes": 80,
+      "seconds": 13.090896,
+      "pages": 1
+    },
+    "clementi_op42_prelude41": {
+      "id": "clementi_op42_prelude41",
+      "sha256": "3bccef9150684fd148e66598a27f415ee86a91e960135314e0e4faeab38ca841",
+      "notes": 57,
+      "seconds": 24,
+      "pages": 1
+    },
+    "clementi_op42_prelude01": {
+      "id": "clementi_op42_prelude01",
+      "sha256": "6d7495afa79efa0c3619353440fe65cc32d0ccb86aa7689d090df8014f99079e",
+      "notes": 36,
+      "seconds": 8,
+      "pages": 1
+    },
+    "clementi_op42_prelude43": {
+      "id": "clementi_op42_prelude43",
+      "sha256": "1f903adec2f16722bc5928eae66d1ad59900ee2cf3eae31d2d690e381d384186",
+      "notes": 75,
+      "seconds": 13.636359999999998,
+      "pages": 1
+    },
+    "clementi_op42_prelude50": {
+      "id": "clementi_op42_prelude50",
+      "sha256": "c49ce48594d3fff110a196d7a023bb0db9e93b4dd5c978897b9d0a153a3f787b",
+      "notes": 88,
+      "seconds": 14.399999999999999,
+      "pages": 1
+    },
+    "clementi_op42_prelude36": {
+      "id": "clementi_op42_prelude36",
+      "sha256": "50152a964b07a260b51b7f03a88e3545b4b505927bad4899fe206b37e7467dac",
+      "notes": 120,
+      "seconds": 15.999984,
+      "pages": 1
+    },
+    "clementi_op42_prelude15": {
+      "id": "clementi_op42_prelude15",
+      "sha256": "341f124503d32073d7bf147bee04f3a84aeed58016b700ee255479c05a4d8789",
+      "notes": 58,
+      "seconds": 10.666656,
+      "pages": 1
+    },
+    "clementi_op42_prelude42": {
+      "id": "clementi_op42_prelude42",
+      "sha256": "a1806aa190c24366e03dd2f82c5d473a09007398155fad558ae7dddac55ebfbe",
+      "notes": 64,
+      "seconds": 9.795904,
+      "pages": 1
+    },
+    "clementi_op42_prelude48": {
+      "id": "clementi_op42_prelude48",
+      "sha256": "bcaad0dad60b0fd121a527eaa86a719278317a1e1be9211a09c15d1997fb0f5e",
+      "notes": 80,
+      "seconds": 18.636345000000002,
+      "pages": 1
+    },
+    "clementi_op42_prelude29": {
+      "id": "clementi_op42_prelude29",
+      "sha256": "2de6c70320a2cf0384ca4d5758b830234dd08503aea0567b694f820bdf690a4b",
+      "notes": 92,
+      "seconds": 24,
+      "pages": 1
+    },
+    "clementi_op42_prelude08": {
+      "id": "clementi_op42_prelude08",
+      "sha256": "a4402850f958987682898fc7d49e7229611a5f9aae6ec8a6bc9c300e02d897f3",
+      "notes": 52,
+      "seconds": 12,
+      "pages": 1
+    },
+    "clementi_op42_prelude47": {
+      "id": "clementi_op42_prelude47",
+      "sha256": "bf4fbccb281d5f82614ce7a3f672e9afd5c1a3c3c4c93716147fc68b5123599a",
+      "notes": 58,
+      "seconds": 18.181800000000003,
+      "pages": 1
+    },
+    "clementi_op42_prelude45": {
+      "id": "clementi_op42_prelude45",
+      "sha256": "488dd11ce18c50f7fa7817b690cad722398fe5da104a94a060b9bdf3479cdba7",
+      "notes": 55,
+      "seconds": 17.77776,
+      "pages": 1
+    },
+    "clementi_op42_prelude18": {
+      "id": "clementi_op42_prelude18",
+      "sha256": "dd935b43dbc4ea373ad8f00c1f3514cc949174d65112c9d793cca631c069bc73",
+      "notes": 60,
+      "seconds": 15,
+      "pages": 1
+    },
+    "clementi_op42_prelude35": {
+      "id": "clementi_op42_prelude35",
+      "sha256": "a31e63c068cdb4fae198892994e37e7bd5b9410bb4340284516c1753bdf83f7e",
+      "notes": 63,
+      "seconds": 14.5,
+      "pages": 1
+    },
+    "clementi_op42_lesson45": {
+      "id": "clementi_op42_lesson45",
+      "sha256": "831b08a032e8333a39549d96c5c08a3ee2fd152e105e55b1d450b605aa4f23fc",
+      "notes": 141,
+      "seconds": 156,
+      "pages": 1
+    },
+    "clementi_op42_lesson40": {
+      "id": "clementi_op42_lesson40",
+      "sha256": "261f96ca156e669cc795520541bfed0ed60b2a1df1cf0e8a1c7cb2d55bd18e53",
+      "notes": 583,
+      "seconds": 68.57136,
+      "pages": 3
+    },
+    "clementi_op42_lesson06": {
+      "id": "clementi_op42_lesson06",
+      "sha256": "8eeedbabb18c58aee5ec9ade152911f08316e63e7c6d851dfdc5e346046e760e",
+      "notes": 564,
+      "seconds": 70.14004600000001,
+      "pages": 3
+    },
+    "clementi_op42_lesson16": {
+      "id": "clementi_op42_lesson16",
+      "sha256": "2fea50eb62133efb332d63c1b3661690e2ffd457034163e681832dad22d5c88f",
+      "notes": 1008,
+      "seconds": 92,
+      "pages": 2
+    },
+    "clementi_op42_lesson36": {
+      "id": "clementi_op42_lesson36",
+      "sha256": "ca46351398af595dc30d5123f8f735684e5fd1a48a2807bbd97fc6ae977289f4",
+      "notes": 158,
+      "seconds": 36.571392,
+      "pages": 1
+    },
+    "clementi_op42_lesson49": {
+      "id": "clementi_op42_lesson49",
+      "sha256": "cf65ec2977dfab0c5f3865ccc6a8f109b15ec8f09e44caad91ad9a8d3e9e33df",
+      "notes": 288,
+      "seconds": 36.571392,
+      "pages": 1
+    },
+    "clementi_op42_lesson07": {
+      "id": "clementi_op42_lesson07",
+      "sha256": "e04e391b37a148223f87665ffc3c68a3283a3067fcb38665c0671ca37cd2095c",
+      "notes": 204,
+      "seconds": 26.181792,
+      "pages": 1
+    },
+    "clementi_op42_lesson11": {
+      "id": "clementi_op42_lesson11",
+      "sha256": "b1af9c1c7d3ef9eaa10b4e74d222b9f509f46bc055eee14733637220217d7139",
+      "notes": 796,
+      "seconds": 114.352884,
+      "pages": 2
+    },
+    "clementi_op42_lesson41": {
+      "id": "clementi_op42_lesson41",
+      "sha256": "16bcb46c56452f7646646730c8f12e8322c28e8979711e9a265de25cae8a6385",
+      "notes": 276,
+      "seconds": 41.454504,
+      "pages": 1
+    },
+    "clementi_op42_lesson10": {
+      "id": "clementi_op42_lesson10",
+      "sha256": "2a237798326656d82e89696715e44ea3448555723012eea760c89fd4586f30af",
+      "notes": 498,
+      "seconds": 82.285632,
+      "pages": 1
+    },
+    "clementi_op42_lesson17": {
+      "id": "clementi_op42_lesson17",
+      "sha256": "cdc4ec24a3d6377b242c04a80be824f9f4130874cd12bb09eefcc72a8e553519",
+      "notes": 352,
+      "seconds": 41.142816,
+      "pages": 1
+    },
+    "clementi_op42_lesson47": {
+      "id": "clementi_op42_lesson47",
+      "sha256": "a4bf4943ed0330c9a2c995e82937cab71f9666372e98c9609b434cb83fc06fea",
+      "notes": 374,
+      "seconds": 58.666608000000004,
+      "pages": 1
+    },
+    "clementi_op42_lesson14": {
+      "id": "clementi_op42_lesson14",
+      "sha256": "5dac2ac12dff48ec57b885e121ffb895f428c34fcf51b3a0ef630535ec600de0",
+      "notes": 1784,
+      "seconds": 179.99982000000003,
+      "pages": 3
+    },
+    "clementi_op42_lesson46": {
+      "id": "clementi_op42_lesson46",
+      "sha256": "4f71e59fc6913c895411dfa40450699a6b419d7f6097f18dc7790f409ab15b94",
+      "notes": 658,
+      "seconds": 232.940928,
+      "pages": 2
+    },
+    "clementi_op42_lesson34": {
+      "id": "clementi_op42_lesson34",
+      "sha256": "ddd82b44c61cb1e9539f698a7e570a7c08f70fca8cac195135afbd7994d96b18",
+      "notes": 1990,
+      "seconds": 259.24219700000003,
+      "pages": 4
+    },
+    "clementi_op42_lesson24": {
+      "id": "clementi_op42_lesson24",
+      "sha256": "3c8abbcebbed5a331c0dc9d52f711e0dae27bc82aae92a4c9f5938a936db7cac",
+      "notes": 756,
+      "seconds": 91.42848000000001,
+      "pages": 2
+    },
+    "clementi_op42_lesson03": {
+      "id": "clementi_op42_lesson03",
+      "sha256": "9ec66ea19585a65bdcdb3f467a2b0f8ce68cd59587c1a8b78d1b949314eeb98c",
+      "notes": 186,
+      "seconds": 72,
+      "pages": 1
+    },
+    "clementi_op42_lesson08": {
+      "id": "clementi_op42_lesson08",
+      "sha256": "75f722a7b2cdfea84f6d313856ea0d8d976cb934432e179e1fcb8845c1962432",
+      "notes": 276,
+      "seconds": 96,
+      "pages": 1
+    },
+    "clementi_op42_lesson04": {
+      "id": "clementi_op42_lesson04",
+      "sha256": "a346522a05628fabaa4b449602067da17ab6de2b15e255a09a3cf5b9b77426b3",
+      "notes": 650,
+      "seconds": 310.153536,
+      "pages": 2
+    },
+    "clementi_op42_lesson25": {
+      "id": "clementi_op42_lesson25",
+      "sha256": "a92b125b0c5b96a537dc3a547bcf6c42a1819b5d176b059f8d24737995ac09dc",
+      "notes": 567,
+      "seconds": 86.66658000000001,
+      "pages": 2
+    },
+    "clementi_op42_lesson05": {
+      "id": "clementi_op42_lesson05",
+      "sha256": "0e35357e9c37f75d07f6d56cfe65596af161b151cca44380e9953cf1cc087918",
+      "notes": 546,
+      "seconds": 190.5,
+      "pages": 2
+    },
+    "clementi_op42_lesson33": {
+      "id": "clementi_op42_lesson33",
+      "sha256": "0c380db02b7d2441ebcddaaa598d5f8223f65f29f2b511d3c39c76826b511325",
+      "notes": 662,
+      "seconds": 107.46264000000001,
+      "pages": 2
+    },
+    "clementi_op42_lesson38": {
+      "id": "clementi_op42_lesson38",
+      "sha256": "69f4170239d54c4f1351f62f4e48ab3b38e515ac1e990a06f37c6292911dd575",
+      "notes": 509,
+      "seconds": 95.999904,
+      "pages": 2
+    },
+    "clementi_op42_lesson09": {
+      "id": "clementi_op42_lesson09",
+      "sha256": "45f87df74cbcf0bcf12ddebc2e2ecebabb5d8758a39555691302371b28c98a60",
+      "notes": 516,
+      "seconds": 128,
+      "pages": 2
+    },
+    "clementi_op42_lesson37": {
+      "id": "clementi_op42_lesson37",
+      "sha256": "ae81df4be0b877180a6e866c57632a8399c48419b06a468090e66e9acdfdc1e6",
+      "notes": 374,
+      "seconds": 105,
+      "pages": 2
+    },
+    "clementi_op42_lesson26": {
+      "id": "clementi_op42_lesson26",
+      "sha256": "709548829e03aa8caef158feb701c5debaea910c11942c71dee1849c87725a62",
+      "notes": 869,
+      "seconds": 110.45451599999998,
+      "pages": 2
+    },
+    "clementi_op42_lesson27": {
+      "id": "clementi_op42_lesson27",
+      "sha256": "bc34f55a69be1df9475145c1e89e6d7058c74045a06c5d11765d30fd118b11e4",
+      "notes": 350,
+      "seconds": 48,
+      "pages": 1
+    },
+    "clementi_op42_lesson50": {
+      "id": "clementi_op42_lesson50",
+      "sha256": "6e19243aab0c21ce980f1dd4565f1e0d18a40bcdb4dca38e3456de8eff5fc7be",
+      "notes": 328,
+      "seconds": 70.2,
+      "pages": 1
+    },
+    "clementi_op42_lesson28": {
+      "id": "clementi_op42_lesson28",
+      "sha256": "71b3d0a99b7ed74f0a23065689f290438c5a66994c4a656ea21aab94d236a582",
+      "notes": 2930,
+      "seconds": 198.27031649999998,
+      "pages": 6
+    },
+    "clementi_op42_lesson12": {
+      "id": "clementi_op42_lesson12",
+      "sha256": "996d7f94bb25379fc850190b3b232c0a64b2278744641cf0e79fea25f84763f9",
+      "notes": 165,
+      "seconds": 40.714245000000005,
+      "pages": 1
+    },
+    "clementi_op42_lesson01": {
+      "id": "clementi_op42_lesson01",
+      "sha256": "7f5661f13c27519940fdddff6e3d0f42e0a9d062279187476004b0d874d07919",
+      "notes": 216,
+      "seconds": 76.8,
+      "pages": 1
+    },
+    "clementi_op42_lesson13": {
+      "id": "clementi_op42_lesson13",
+      "sha256": "860b5abfa5eaddd3fc824fb45fe78ab9a3b34e98da7026d2f41a41e886871afd",
+      "notes": 744,
+      "seconds": 120.1,
+      "pages": 2
+    },
+    "clementi_op42_lesson32": {
+      "id": "clementi_op42_lesson32",
+      "sha256": "918b15f9886c168a7a0a556adb58d316e1b38d5f18d07fa1bd43de8b863b665d",
+      "notes": 714,
+      "seconds": 109.55449349999999,
+      "pages": 2
+    },
+    "clementi_op42_lesson44": {
+      "id": "clementi_op42_lesson44",
+      "sha256": "a9cd3eeae1f51dc13e2e41def048bb9a1db002b0247a475b62c157a456b1d675",
+      "notes": 500,
+      "seconds": 146,
+      "pages": 2
+    },
+    "clementi_op42_lesson23": {
+      "id": "clementi_op42_lesson23",
+      "sha256": "a404a155373c18ad2032c5034d3f67e8b45f1a6958d8ea040cad93d5394c25d3",
+      "notes": 1565,
+      "seconds": 208,
+      "pages": 3
+    },
+    "clementi_op42_lesson21": {
+      "id": "clementi_op42_lesson21",
+      "sha256": "b266a3ccedb8361797bd2f185a8799499870d6139949dc002f87738f11162d98",
+      "notes": 380,
+      "seconds": 88.153758,
+      "pages": 1
+    },
+    "pdmx_5947204": {
+      "pages": 6,
+      "notes": 2037,
+      "seconds": 124.49,
+      "format": "musicxml",
+      "pitchHash": "79e334a1175e7d2bae6cb69d47c4908e7c319488369c15df5f87e26fd20c6d38",
+      "sha256": "251720d9cb7a86f42876bd2f7fa63203081a0ea760db926f458db6557d568237"
+    },
+    "pdmx_5984193": {
+      "pages": 13,
+      "notes": 4398,
+      "seconds": 567.09,
+      "format": "musicxml",
+      "pitchHash": "ddd97070d1bcab9e006215089557402da7136c52015d66bb674dbf2dcdec1c78",
+      "sha256": "abffd0ca166ab727ff933b6025a0fbf9e76c8afedeb994f5536ada19c71e1553"
+    },
+    "pdmx_5804541": {
+      "pages": 10,
+      "notes": 3324,
+      "seconds": 208.94,
+      "format": "musicxml",
+      "pitchHash": "1ed9b990a2afa7d5d4dae2e2b3591281f50ffafb09772a040e508d520dcbdf6c",
+      "sha256": "db08ae14e7f67cc3b4af66819b787406d336558c23890ef490e53f3622471862"
+    },
+    "pdmx_5260998": {
+      "pages": 32,
+      "notes": 8430,
+      "seconds": 721.79,
+      "format": "musicxml",
+      "pitchHash": "25c33b228e3b472c353b956b31186f2676fa9a72a3c8e8f659170461c97d47ab",
+      "sha256": "98b93514ffa23028a0c0932664909d249723806722f73ba087ae221bd7c07f5a"
+    },
+    "pdmx_3630651": {
+      "pages": 18,
+      "notes": 7288,
+      "seconds": 358.71,
+      "format": "musicxml",
+      "pitchHash": "5e7feb13ec10c667155bba8640263db212c7580813014813c4f3661f83273999",
+      "sha256": "a5c90bd84e145e482aa1176949c32f79c42c01936ca43c3e8a4db1a8dfd97b4f"
+    },
+    "pdmx_5985882": {
+      "pages": 14,
+      "notes": 4740,
+      "seconds": 187.6,
+      "format": "musicxml",
+      "pitchHash": "eb6390a28839d233adc5b000a26818db92b85ecd6f351ae2f0e84dbef2a43f8d",
+      "sha256": "3d56fd8a04d3ec7d02011fb018a449b26ec4182035f732e2377874f0e36b4038"
+    },
+    "pdmx_5189323": {
+      "pages": 32,
+      "notes": 12505,
+      "seconds": 835.47,
+      "format": "musicxml",
+      "pitchHash": "f5691bc6e09e943073510f6a2702ac748ad00fa689212137b470468e6860b5c1",
+      "sha256": "ddcd2d5e4847a08aa843e60e5f4c0871edd9c9622689cc654d7b835dfd0ea279"
+    },
+    "pdmx_5232212": {
+      "pages": 12,
+      "notes": 4056,
+      "seconds": 524.67,
+      "format": "musicxml",
+      "pitchHash": "b817bb1e886844f499f7747609274b6aefc3d121522a827b9508a04762e0e25e",
+      "sha256": "af0b67e702d10cb0bc5db422a836a41f04d3858b384f00055fe68db9d379761d"
+    },
+    "pdmx_5332692": {
+      "pages": 2,
+      "notes": 451,
+      "seconds": 72.63,
+      "format": "musicxml",
+      "pitchHash": "274dcb018ec2944a6194d5ad49caa563311be5e8a8cd1f32c4d87bdf2bd19f6f",
+      "sha256": "2fd4a1d9e5213720b34f67a5452907d778360a17e50c4f10901f375eb0275b47"
+    }
+  }
+}

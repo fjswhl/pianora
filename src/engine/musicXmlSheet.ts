@@ -96,7 +96,6 @@ export async function renderMusicXmlToSvgPages(xmlText: string): Promise<string[
     if (!svgElements.length) {
       throw new LocalizedError("MusicXML 五线谱渲染未生成任何页面。");
     }
-
     const svgStrings: string[] = [];
     const pages: FollowScore['pages'] = [];
     const rows: FollowScore['rows'] = [];
@@ -107,6 +106,11 @@ export async function renderMusicXmlToSvgPages(xmlText: string): Promise<string[
       svgStrings.push(source);
       pages.push({ box });
     }
+    // The engraved title block sits above the first system. Its text anchors
+    // are baselines, so include the descender below each one.
+    const headerBottom = Math.max(0, ...[...svgElements[0].querySelectorAll<SVGTextElement>(
+      '.osmd-title text, .osmd-subtitle text, .osmd-composer text, .osmd-lyricist text')]
+      .map((text) => (parseFloat(text.getAttribute('y') ?? '0') + parseFloat(text.getAttribute('font-size') ?? '0') * 0.25) / unitPx));
 
     const musicPages = osmd.GraphicSheet?.MusicPages ?? [];
     for (let pageIdx = 0; pageIdx < musicPages.length && pageIdx < pages.length; pageIdx++) {
@@ -191,8 +195,14 @@ export async function renderMusicXmlToSvgPages(xmlText: string): Promise<string[
         const sysLeft = Math.max(0, Math.min(...ordered.map((m) => m.left)));
         const sysRight = Math.min(pageBox[2], Math.max(...ordered.map((m) => m.right)));
         const prevRow = rows.at(-1);
-        const minTop = prevRow && prevRow.page === pageIdx ? prevRow.bottom + 0.2 : 0.7;
-        const top = Math.max(minTop, sysTop - 2.4);
+        // Two label lines sit above the first row; keep both below the header.
+        const minTop = prevRow && prevRow.page === pageIdx ? prevRow.bottom + 2.6 : pageIdx === 0 ? headerBottom + 3.4 : 0.7;
+        // Measure bounds include tempo marks and the first page's title block, which
+        // would pull the first system's overlay labels up over the engraved title.
+        // Anchor the row at the staves, allowing room above them for tempo marks only.
+        const staffTop = Math.min(...system.StaffLines
+          .map((line) => line.PositionAndShape?.AbsolutePosition?.y ?? Infinity));
+        const top = Math.max(minTop, (Number.isFinite(staffTop) ? staffTop : sysTop) - 4.2);
         const bottom = Math.min(pageBox[3] - 0.7, sysBottom + 2.0);
         if (sysRight <= sysLeft || bottom <= top) continue;
 

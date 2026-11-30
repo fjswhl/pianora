@@ -100,7 +100,7 @@ export function SheetMusicPanel({ harmony, degrees, tools }: { harmony: Harmony;
                   </svg>}
                   {labels.length > 0 && score && <svg className="harmony-overlay" aria-hidden="true" viewBox={score.pages[i].box.join(' ')}>
                     {score.rows.map((row,j) => row.page === i && <HarmonyLabels key={j} labels={labels[j]}
-                      y={Math.max(2,row.top-0.4)} right={row.right} current={harmony.current} degrees={degrees} />)}
+                      y={Math.max(2,row.top-0.4)} current={harmony.current} degrees={degrees} />)}
                   </svg>}
                 </div>
               </div>

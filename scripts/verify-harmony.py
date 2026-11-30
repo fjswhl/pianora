@@ -112,8 +112,47 @@ melody = { \key c \major \tempo 4 = 120 \repeat volta 2 { <c' e' g'>1 } <c' e' g
     generate()
     page.get_by_role('button',name='显示 MIDI 随奏谱').click()
     expect(page.locator('.follow-system .harmony-labels text').first).to_be_visible(timeout=120000)
+
+    # An engraved MusicXML title must stay clear of dense harmony labels, and
+    # colliding labels move to a second line instead of squeezing together.
+    page.get_by_role('link',name='乐谱编辑').click()
+    page.locator('#fileInput').set_input_files({'name':'titled.musicxml','mimeType':'application/xml',
+        'buffer':(xml % (triad('CEG'),triad('GBD'))).replace(
+            '<part-list>', '<work><work-title>Authored chords</work-title></work><part-list>').encode()})
+    generate()
+    page.get_by_role('button',name='查看谱面').click()
+    expect(page.locator('.svg-sheet-page svg').first).to_be_visible(timeout=150000)
+    expect(page.locator('.svg-sheet-page .harmony-page > svg image')).to_have_count(1, timeout=30000)
+    page.evaluate('document.fonts.ready')
+    clearance = page.evaluate(r"""async () => {
+      const sheet = document.querySelector('.svg-sheet-page');
+      const overlay = sheet.querySelector('.harmony-overlay');
+      const rect = overlay.getBoundingClientRect();
+      const box = overlay.getAttribute('viewBox').split(/\s+/).map(Number);
+      const unit = rect.width / box[2];
+      const svg = new DOMParser().parseFromString(await (await fetch(
+        sheet.querySelector('.harmony-page > svg image').getAttribute('href'))).text(), 'image/svg+xml').documentElement;
+      const scale = Number(svg.querySelector('g[transform]').getAttribute('transform').match(/scale\(([\d.]+)\)/)[1]);
+      const titleBottom = rect.top + Math.max(...[...svg.querySelectorAll('.osmd-title text')]
+        .map(t => (parseFloat(t.getAttribute('y')) + parseFloat(t.getAttribute('font-size')) * 0.25) * scale)) * unit;
+      const overlaps = [];
+      overlay.querySelectorAll('.harmony-labels').forEach(row => {
+        const boxes = [...row.querySelectorAll('g[data-symbol]')].map(g => {
+          const r = g.querySelector('text').getBoundingClientRect();
+          return [g.getAttribute('data-symbol'), r.x, r.right, r.y, r.height];
+        });
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++)
+          if (Math.abs(boxes[i][3] - boxes[j][3]) < boxes[i][4] / 2 && boxes[i][2] > boxes[j][1] + 0.5)
+            overlaps.push(boxes[i][0] + '/' + boxes[j][0]);
+      });
+      const labelTop = Math.min(...[...overlay.querySelectorAll('.harmony-labels text')].map(t => t.getBoundingClientRect().top));
+      return {'titleClears': labelTop > titleBottom, 'labelOverlaps': overlaps};
+    }""")
+    assert clearance == {'titleClears': True, 'labelOverlaps': []}, clearance
+    page.locator('#svgGallery').screenshot(path=out/'harmony-titled-sheet.png')
     assert not errors, errors
     (out/'harmony.json').write_text(json.dumps({'inferred':['Dm7','G7','C'], 'degrees':['ii7','V7','I'],
-        'tested':['score playback','AI playback','restored playback','pause','seek','sheet playback','layer toggle','English controls','LilyPond chord names and repeats','MusicXML authored chords','MIDI engraving'],
+        'tested':['score playback','AI playback','restored playback','pause','seek','sheet playback','layer toggle','English controls','LilyPond chord names and repeats','MusicXML authored chords','MusicXML title and label clearance','MIDI engraving'],
+        'musicXmlHeader': clearance,
         'pageErrors': errors},indent=2)+'\n')
     browser.close()

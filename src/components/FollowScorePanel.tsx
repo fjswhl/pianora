@@ -131,7 +131,7 @@ function ScoreWindow({ score, images, harmony, degrees }: { score: FollowScore; 
             width={page.box[2]} height={page.box[3]} />
           </svg>
           {band > 0 && <rect x={row.left-3} y={row.top-band-0.7} width={width} height={band} fill="white" />}
-          {harmonyBand > 0 && <HarmonyLabels labels={labels[rowIndex]} y={row.top-1.1} right={row.right} current={here ? harmony.current : undefined} degrees={degrees} />}
+          {harmonyBand > 0 && <HarmonyLabels labels={labels[rowIndex]} y={row.top-1.1} current={here ? harmony.current : undefined} degrees={degrees} />}
           {rowMarks.length > 0 && <g className="pencil" aria-hidden="true">
             {rowMarks.map(([bar, text]) => <g key={bar.left}>
               <rect x={bar.left + 0.3} y={row.top - harmonyBand - 0.9} width={Math.max(1, bar.right - bar.left - 0.6)} height=".16" fill="var(--red)" />

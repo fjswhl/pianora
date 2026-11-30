@@ -123,8 +123,24 @@ function position(bar: Bar, moment: number) {
 
 interface Label {
   x: number;
+  line?: number;
   event: HarmonyEvent;
   occurrences: HarmonyEvent[];
+}
+// Widths in staff spaces of the 600 1.85px label font, measured in Chrome.
+// textLength pins every glyph to this advance so layout and rendering agree.
+const glyphWidth: Record<string, number> = {
+  A: 1.34, B: 1.23, C: 1.32, D: 1.33, E: 1.11, F: 1.06, G: 1.34, i: 0.5,
+  m: 1.66, s: 0.99, u: 1.12, d: 1.13, '2': 1.09, '7': 1.02,
+  '/': 0.86, '+': 1.17, '♭': 0.92, '♯': 1.03, ø: 1.12,
+};
+function labelWidth(symbol: string) {
+  let width = 0;
+  for (const ch of symbol) {
+    if (ch in glyphWidth) width += glyphWidth[ch];
+    else width += 0.62;
+  }
+  return width + 0.4;
 }
 // Project unfolded playback ticks onto printed bars (including alternate endings).
 function layout(score: FollowScore, midi: Midi, events: HarmonyEvent[]) {
@@ -153,7 +169,23 @@ function layout(score: FollowScore, midi: Midi, events: HarmonyEvent[]) {
     previousRow = bar.row;
     tick = end;
   }
-  return rows.map((row) => row.sort((a, b) => a.x - b.x));
+  return rows.map((row) => {
+    row.sort((a, b) => a.x - b.x);
+    // Dense beats cannot hold every symbol side by side on a narrow system.
+    // Place each label on the first line, counting upward from the staves,
+    // where the previous symbol has already ended.
+    const lineEnds: number[] = [];
+    for (const label of row) {
+      const width = labelWidth(label.event.chord.symbol);
+      let line = lineEnds.findIndex((end) => label.x >= end);
+      if (line < 0) {
+        line = lineEnds.length;
+        lineEnds.push(label.x + width);
+      } else lineEnds[line] = label.x + width;
+      label.line = line;
+    }
+    return row;
+  });
 }
 
 export function useHarmonyLayout(score: FollowScore | undefined, harmony: Harmony) {
@@ -167,36 +199,34 @@ export function useHarmonyLayout(score: FollowScore | undefined, harmony: Harmon
 export function HarmonyLabels({
   labels,
   y,
-  right,
   current,
   degrees,
 }: {
   labels?: Label[];
   y: number;
-  right: number;
   current?: HarmonyEvent;
   degrees: boolean;
 }) {
   return (
     <g className="harmony-labels">
-      {labels?.map(({ x, event, occurrences }, i) => {
+      {labels?.map(({ x, line = 0, event, occurrences }, i) => {
         const active = !!current && occurrences.includes(current);
         const value = active ? current : event;
         const symbol = value.chord.symbol;
         const degree = degrees && value.degree;
-        const width = Math.max(1.2, (labels[i + 1]?.x ?? right) - x - 0.4);
         return (
-          <g key={i} className={active ? 'current' : undefined} data-symbol={symbol}>
+          <g key={i} className={active ? 'current' : undefined} data-symbol={symbol} data-line={line || undefined}
+            transform={line ? `translate(0 ${-2.2 * line})` : undefined}>
             <text
               x={x}
-              y={degree ? y - 1.65 : y}
-              textLength={Math.min(width, symbol.length * 1.16)}
+              y={y}
+              textLength={labelWidth(symbol)}
               lengthAdjust="spacingAndGlyphs"
             >
               {symbol}
             </text>
             {degree && (
-              <text className="harmony-degree" x={x} y={y}>
+              <text className="harmony-degree" x={x} y={y + 1.65}>
                 {degree}
               </text>
             )}

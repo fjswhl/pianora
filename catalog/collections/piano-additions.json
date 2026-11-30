@@ -15,8 +15,11 @@
       "uploader": "hmscomp",
       "license": "CC0 1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "archiveMember": "mxl/15/3/QmX4B6Yg5AscT99uqnLxPQMYN3gaXBMLb3rxk9rNTnF6K1.mxl",
-      "sha256": "251720d9cb7a86f42876bd2f7fa63203081a0ea760db926f458db6557d568237"
+      "sha256": "251720d9cb7a86f42876bd2f7fa63203081a0ea760db926f458db6557d568237",
+      "originalArchiveMember": "mxl/15/3/QmX4B6Yg5AscT99uqnLxPQMYN3gaXBMLb3rxk9rNTnF6K1.mxl",
+      "originalArchive": "https://zenodo.org/records/15571083/files/mxl.tar.gz",
+      "sourceArchive": "https://github.com/fjswhl/pianora/releases/download/catalog-piano-additions-v1/piano-additions-musicxml.tar.gz",
+      "sourceEntry": "pdmx/5947204.mxl"
     },
     {
       "id": "pdmx_5984193",
@@ -33,8 +36,11 @@
       "uploader": "hmscomp",
       "license": "CC0 1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "archiveMember": "mxl/11/9/QmTaRiBDQ8nK8EtfrfUMte9c4cL7aWdgLt4rQHtM3MEfCU.mxl",
-      "sha256": "abffd0ca166ab727ff933b6025a0fbf9e76c8afedeb994f5536ada19c71e1553"
+      "sha256": "abffd0ca166ab727ff933b6025a0fbf9e76c8afedeb994f5536ada19c71e1553",
+      "originalArchiveMember": "mxl/11/9/QmTaRiBDQ8nK8EtfrfUMte9c4cL7aWdgLt4rQHtM3MEfCU.mxl",
+      "originalArchive": "https://zenodo.org/records/15571083/files/mxl.tar.gz",
+      "sourceArchive": "https://github.com/fjswhl/pianora/releases/download/catalog-piano-additions-v1/piano-additions-musicxml.tar.gz",
+      "sourceEntry": "pdmx/5984193.mxl"
     },
     {
       "id": "pdmx_5804541",
@@ -51,8 +57,11 @@
       "uploader": "foolishmryx",
       "license": "CC0 1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "archiveMember": "mxl/11/30/QmTLhUZVmCrkg3Misu5YLBsCYbqSaiK8DJfBW1LLHmoMLM.mxl",
-      "sha256": "db08ae14e7f67cc3b4af66819b787406d336558c23890ef490e53f3622471862"
+      "sha256": "db08ae14e7f67cc3b4af66819b787406d336558c23890ef490e53f3622471862",
+      "originalArchiveMember": "mxl/11/30/QmTLhUZVmCrkg3Misu5YLBsCYbqSaiK8DJfBW1LLHmoMLM.mxl",
+      "originalArchive": "https://zenodo.org/records/15571083/files/mxl.tar.gz",
+      "sourceArchive": "https://github.com/fjswhl/pianora/releases/download/catalog-piano-additions-v1/piano-additions-musicxml.tar.gz",
+      "sourceEntry": "pdmx/5804541.mxl"
     },
     {
       "id": "pdmx_5260998",
@@ -69,8 +78,11 @@
       "uploader": "Y.Murakami@TYO",
       "license": "CC0 1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "archiveMember": "mxl/2/26/QmcjeEgVcoWu1P6Dq2VqJJc948XeS3Efk66QLZKeRZuqkY.mxl",
-      "sha256": "98b93514ffa23028a0c0932664909d249723806722f73ba087ae221bd7c07f5a"
+      "sha256": "98b93514ffa23028a0c0932664909d249723806722f73ba087ae221bd7c07f5a",
+      "originalArchiveMember": "mxl/2/26/QmcjeEgVcoWu1P6Dq2VqJJc948XeS3Efk66QLZKeRZuqkY.mxl",
+      "originalArchive": "https://zenodo.org/records/15571083/files/mxl.tar.gz",
+      "sourceArchive": "https://github.com/fjswhl/pianora/releases/download/catalog-piano-additions-v1/piano-additions-musicxml.tar.gz",
+      "sourceEntry": "pdmx/5260998.mxl"
     },
     {
       "id": "pdmx_3630651",
@@ -87,8 +99,11 @@
       "uploader": "ã«ãã¨ã",
       "license": "Public Domain",
       "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "archiveMember": "mxl/16/19/QmYfkLaYjPua3b8BePbLUfzwcuGZjJ8R36jen8MhB9JG6U.mxl",
-      "sha256": "a5c90bd84e145e482aa1176949c32f79c42c01936ca43c3e8a4db1a8dfd97b4f"
+      "sha256": "a5c90bd84e145e482aa1176949c32f79c42c01936ca43c3e8a4db1a8dfd97b4f",
+      "originalArchiveMember": "mxl/16/19/QmYfkLaYjPua3b8BePbLUfzwcuGZjJ8R36jen8MhB9JG6U.mxl",
+      "originalArchive": "https://zenodo.org/records/15571083/files/mxl.tar.gz",
+      "sourceArchive": "https://github.com/fjswhl/pianora/releases/download/catalog-piano-additions-v1/piano-additions-musicxml.tar.gz",
+      "sourceEntry": "pdmx/3630651.mxl"
     },
     {
       "id": "pdmx_5985882",
@@ -105,8 +120,11 @@
       "uploader": "David Copperfield",
       "license": "CC0 1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "archiveMember": "mxl/17/0/QmZ18vSXaBzt8NcdUPmeAKc9ppdQcaaTL1A2YgiJGwJpj9.mxl",
-      "sha256": "3d56fd8a04d3ec7d02011fb018a449b26ec4182035f732e2377874f0e36b4038"
+      "sha256": "3d56fd8a04d3ec7d02011fb018a449b26ec4182035f732e2377874f0e36b4038",
+      "originalArchiveMember": "mxl/17/0/QmZ18vSXaBzt8NcdUPmeAKc9ppdQcaaTL1A2YgiJGwJpj9.mxl",
+      "originalArchive": "https://zenodo.org/records/15571083/files/mxl.tar.gz",
+      "sourceArchive": "https://github.com/fjswhl/pianora/releases/download/catalog-piano-additions-v1/piano-additions-musicxml.tar.gz",
+      "sourceEntry": "pdmx/5985882.mxl"
     },
     {
       "id": "pdmx_5189323",
@@ -123,8 +141,11 @@
       "uploader": "hmscomp",
       "license": "CC0 1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "archiveMember": "mxl/10/29/QmSKh7Gb6BcdLUHUvx8AM9j5RnhAe5n61KsVZDRuL5Ys18.mxl",
-      "sha256": "ddcd2d5e4847a08aa843e60e5f4c0871edd9c9622689cc654d7b835dfd0ea279"
+      "sha256": "ddcd2d5e4847a08aa843e60e5f4c0871edd9c9622689cc654d7b835dfd0ea279",
+      "originalArchiveMember": "mxl/10/29/QmSKh7Gb6BcdLUHUvx8AM9j5RnhAe5n61KsVZDRuL5Ys18.mxl",
+      "originalArchive": "https://zenodo.org/records/15571083/files/mxl.tar.gz",
+      "sourceArchive": "https://github.com/fjswhl/pianora/releases/download/catalog-piano-additions-v1/piano-additions-musicxml.tar.gz",
+      "sourceEntry": "pdmx/5189323.mxl"
     },
     {
       "id": "pdmx_5232212",
@@ -141,8 +162,11 @@
       "uploader": "hmscomp",
       "license": "CC0 1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "archiveMember": "mxl/17/34/QmZNznCtHo5GLHEnERzQvujZn9ju1eTh2KYovV94nuQPkD.mxl",
-      "sha256": "af0b67e702d10cb0bc5db422a836a41f04d3858b384f00055fe68db9d379761d"
+      "sha256": "af0b67e702d10cb0bc5db422a836a41f04d3858b384f00055fe68db9d379761d",
+      "originalArchiveMember": "mxl/17/34/QmZNznCtHo5GLHEnERzQvujZn9ju1eTh2KYovV94nuQPkD.mxl",
+      "originalArchive": "https://zenodo.org/records/15571083/files/mxl.tar.gz",
+      "sourceArchive": "https://github.com/fjswhl/pianora/releases/download/catalog-piano-additions-v1/piano-additions-musicxml.tar.gz",
+      "sourceEntry": "pdmx/5232212.mxl"
     },
     {
       "id": "pdmx_5332692",
@@ -159,8 +183,11 @@
       "uploader": "Lilianialoy",
       "license": "CC0 1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "archiveMember": "mxl/10/45/QmSTdxMvMqwFtoxTnEnLjWmd8ymDZEWdfNVX3gmuEfdost.mxl",
-      "sha256": "2fd4a1d9e5213720b34f67a5452907d778360a17e50c4f10901f375eb0275b47"
+      "sha256": "2fd4a1d9e5213720b34f67a5452907d778360a17e50c4f10901f375eb0275b47",
+      "originalArchiveMember": "mxl/10/45/QmSTdxMvMqwFtoxTnEnLjWmd8ymDZEWdfNVX3gmuEfdost.mxl",
+      "originalArchive": "https://zenodo.org/records/15571083/files/mxl.tar.gz",
+      "sourceArchive": "https://github.com/fjswhl/pianora/releases/download/catalog-piano-additions-v1/piano-additions-musicxml.tar.gz",
+      "sourceEntry": "pdmx/5332692.mxl"
     }
   ]
 }

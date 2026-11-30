@@ -19,24 +19,6 @@
       "sha256": "61ada2096cd0c274c75fb59520a383fa27a6fcc408cdd533486b47dc218e2518"
     },
     {
-      "id": "pdmx_6221264",
-      "name": "F 大调小前奏曲 · BWV 928",
-      "nameEn": "J. S. Bach: Little Prelude in F Major BWV 928",
-      "composer": "Bach",
-      "collection": "为威廉·弗里德曼·巴赫而作的键盘小曲集",
-      "file": "pdmx/6221264.mxl",
-      "scoreType": "MusicXML",
-      "subtitle": "钢琴谱",
-      "bars": 24,
-      "sourceUrl": "https://musescore.com/user/27021897/scores/6221264",
-      "edition": "PDMX · Zenodo 15571083",
-      "uploader": "richardpohl",
-      "license": "CC0 1.0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "archiveMember": "mxl/16/46/QmYuu8RmRq8UNA1Tmd9wLHhhG8aNvTQ55dKMNUKTg51CcA.mxl",
-      "sha256": "c0a0358382d0ab7321bf5ad7f7b8a3dcf706de461dd50e1bc517562f90078e0c"
-    },
-    {
       "id": "pdmx_6356226",
       "name": "C 大调小前奏曲 · BWV 933",
       "nameEn": "Bach: Little Prelude in C major BWV 933",

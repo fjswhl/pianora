@@ -205,7 +205,14 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
       return new DOMParser().parseFromString(html,'text/html').querySelector('meta[name=qa-release]').content}"""
     deadline = time.monotonic() + 30
     while other.evaluate(offline_revision) != "3":
-        assert time.monotonic() < deadline, "new offline document never activated"
+        if time.monotonic() >= deadline:
+            state = other.evaluate("""async()=>{const reg=await navigator.serviceWorker.getRegistration();
+              const keys=await caches.keys();
+              return {document:document.querySelector('meta[name=qa-release]')?.content,
+                active:reg?.active?.state, waiting:!!reg?.waiting, installing:!!reg.installing,
+                controlled:!!navigator.serviceWorker.controller, caches:keys,
+                staticKeys:(await (await caches.open('pianora-pwa-static-v1')).keys()).map(k=>new URL(k.url).pathname+new URL(k.url).search)}}""")
+            raise AssertionError("new offline document never activated: " + json.dumps(state))
         other.wait_for_timeout(100)
     down = True
     ctx.set_offline(True)

@@ -97,6 +97,8 @@ python3 scripts/verify-collections.py https://opuslin.uk --minimum 1011 --play -
 
 [piano-encores](collections/piano-encores.json) 补齐迪亚贝利 Op. 149 的四首四手联弹，保留独立谱页，并将主段、三声中部和返始串成完整的合奏播放声部。另收车尔尼两首独奏及拜厄 Op. 101 第 38 首。七份 `.ly` 和 `.musicxml` 乐谱均通过浏览器排版和演奏音符验证。[乐谱发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-encores-v1)
 
+[piano-polish-duets](collections/piano-polish-duets.json) 收录肖邦研究所开放档案的 24 首钢琴四手联弹。MusicXML 将 Primo 和 Secondo 分别编为两套钢琴大谱表，逐首比对原始 Humdrum 的小节和音符数量，在浏览器中验证排版与发声音符。包括帕德雷夫斯基《塔特拉曲集》、莫纽什科六首对舞曲以及扎伦布斯基和热伦斯基的作品。[数字谱源](https://github.com/pl-wnifc/humdrum-polish-scores/tree/13ac964e0dd8bcd5fffd837169cbf653242c12e8) · [乐谱发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-polish-duets-v1)
+
 ## 免费容量规划
 
 本次 35 首与 5 份附件在 R2 合计 303,516 字节，生产 D1 首次导入后为 73,728 字节，此批记录了 215 行写入。容量规划以未来曲集的实测平均大小为准，尤其要单独计算扫描 PDF、附件和历史版本。

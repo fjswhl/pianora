@@ -1,0 +1,266 @@
+{
+  "trompa_beethoven_op33_4": {
+    "pages": 3,
+    "notes": 851,
+    "seconds": 68.25,
+    "format": "musicxml",
+    "pitchHash": "87946405f981da9899f815de6269475662aca15f4d8794e90b0d39b32f30b934",
+    "sha256": "2a0f1c594cab6305d089c35445a896932c7f04536ba5c270d0f79312f97c0922"
+  },
+  "trompa_beethoven_op33_5": {
+    "pages": 4,
+    "notes": 1694,
+    "seconds": 108.75,
+    "format": "musicxml",
+    "pitchHash": "a77d17fa3b25ebb8ceea3a854b7b4e615cee6b01c124888b6e67a100826c4b08",
+    "sha256": "7a87e3fbf8ba4a80f4123cba9a14ad1200b63e68837206139fecc1205b41b872"
+  },
+  "trompa_beethoven_op33_3": {
+    "pages": 3,
+    "notes": 836,
+    "seconds": 113,
+    "format": "musicxml",
+    "pitchHash": "1eef9bc5f0cdca32c14e9f78d4b0152618bb31f3e3868254e046c3a0a93c1773",
+    "sha256": "687a1cd2615647e7b4718859a11383d44797887cdeaabfe459fceac5aaa2a5cd"
+  },
+  "trompa_beethoven_op33_6": {
+    "pages": 3,
+    "notes": 751,
+    "seconds": 110.87,
+    "format": "musicxml",
+    "pitchHash": "723b0ad8b39172aa6115a7f7a4d5a4f8d079ee39e2dfd3a2ea647013814d8870",
+    "sha256": "463cfdf95758d86ca5d4eaf8d0500a7b57c962865941d42217258380dbb25fc9"
+  },
+  "trompa_beethoven_op33_1": {
+    "pages": 4,
+    "notes": 1315,
+    "seconds": 143.38,
+    "format": "musicxml",
+    "pitchHash": "b812e5df92ccd7d87cd001fd5e22c06be9e80ef961e065524370153777d8e762",
+    "sha256": "965d42cb23bf3d92158e3c9b9b6d988618e6bda47de78238d3f979cef411d87e"
+  },
+  "trompa_beethoven_op33_2": {
+    "pages": 3,
+    "notes": 1205,
+    "seconds": 274.57,
+    "format": "musicxml",
+    "pitchHash": "392776936b07c5c52aed7be244664f0295047e240ed94d03fad668b8e58f401e",
+    "sha256": "621aceb7df002173ca233709c729d7642932e0e71388f25fead6679569358eee"
+  },
+  "trompa_beethoven_op33_7": {
+    "pages": 4,
+    "notes": 1498,
+    "seconds": 243.5,
+    "format": "musicxml",
+    "pitchHash": "b10691b69b1b3f483f6dd67bf6d8328cad018d9d0c9f09e2494b92e70a22fbbf",
+    "sha256": "865c1f88c4c5f1e6e97d96ed48142fa1ba7280e0a0d2223b548d9d51ee5e09e6"
+  },
+  "trompa_beethoven_op51_1": {
+    "pages": 7,
+    "notes": 2633,
+    "seconds": 234.35,
+    "format": "musicxml",
+    "pitchHash": "fac4df4239c64c2ca8eb8a0cf96c2125fd97fc657e151ae9bac06b5c35c056f7",
+    "sha256": "3149abd6e1768661b5e4659ac778af354232da441ec9689e20d4d004bb559a91"
+  },
+  "trompa_beethoven_op51_2": {
+    "pages": 10,
+    "notes": 3757,
+    "seconds": 364.89,
+    "format": "musicxml",
+    "pitchHash": "0710f8092d1987f10cc96c27228b9981114f0c66bc6bbb0f929c8bbf52358c6c",
+    "sha256": "ec4630bd3e85abee8624be25cb8ee484f3086931c2b318fe4a77a84cfec9c608"
+  },
+  "trompa_beethoven_op126_5": {
+    "pages": 2,
+    "notes": 468,
+    "seconds": 50.72,
+    "format": "musicxml",
+    "pitchHash": "3d1ceca6dad97e943216c0146100eb99df89d38e24fd6acd7778641a33977149",
+    "sha256": "e447e7ba4dca5b87b844ef0818cc2e0c92f4f857c0dcb09917acc9f78d0da92c"
+  },
+  "trompa_beethoven_op126_3": {
+    "pages": 3,
+    "notes": 677,
+    "seconds": 38.75,
+    "format": "musicxml",
+    "pitchHash": "e14e23e0f96bb8ca9631e93f16a0bb745aa92943536162c306077403cae2fffe",
+    "sha256": "a2791a2d6284e7b89fcee474d2eaf33f7825d2fc53840b146d8b6ee3126c02fc"
+  },
+  "trompa_beethoven_op126_6": {
+    "pages": 3,
+    "notes": 1063,
+    "seconds": 90,
+    "format": "musicxml",
+    "pitchHash": "9a53857df726ebaa799feb63a064bf2075ac3b988be42ab6c2498edd5ac49624",
+    "sha256": "005ff9d93ab32a4110a1db8dd55f9a61479dac4cdfeba7858437857c43998641"
+  },
+  "trompa_beethoven_op126_2": {
+    "pages": 3,
+    "notes": 775,
+    "seconds": 90.25,
+    "format": "musicxml",
+    "pitchHash": "b681ff54eb6c22a72ac1df3423ad05adc0c3ee01d05756858730aa35137b2a9f",
+    "sha256": "f152ef71b1acfd7c815fc22d1ed1f1abe726868e2903d30308a43c91f3a90999"
+  },
+  "trompa_beethoven_op119_10": {
+    "pages": 1,
+    "notes": 76,
+    "seconds": 8.72,
+    "format": "musicxml",
+    "pitchHash": "baa999a08cd08f54f69b1ed56e22fbc93d95e0dec4f63244d8c7c68437f6cf3b",
+    "sha256": "d73905550a5416e75c2700528d0e589d801197e1e99a95b39058a238b1cf979d"
+  },
+  "trompa_beethoven_op119_4": {
+    "pages": 1,
+    "notes": 247,
+    "seconds": 32.75,
+    "format": "musicxml",
+    "pitchHash": "0eb6c37c685b2db752031156a7904fe9548cfc54fbb3f9eaee3f5493604c7598",
+    "sha256": "4c9c1a4324ebc0ec94021d51059ddb3a000675b391259dce5e52b43428c8692e"
+  },
+  "trompa_beethoven_op119_8": {
+    "pages": 1,
+    "notes": 200,
+    "seconds": 36,
+    "format": "musicxml",
+    "pitchHash": "f17f476da1d156ed6d0ec78071c86776b76d29c44b90da8b35f028e272eed66d",
+    "sha256": "02d8371eefac7c982f2bed51ea024d5be4f306077d0b652f1c7577e7c9e0e061"
+  },
+  "trompa_beethoven_op119_9": {
+    "pages": 1,
+    "notes": 182,
+    "seconds": 14.5,
+    "format": "musicxml",
+    "pitchHash": "6b40e0207ef6f4d7242a8073a65a36424734c9f62161bea6b43236a94eed3419",
+    "sha256": "c11a510894e4cff26b0aa859e39c539b1951dc2fb0e4e76ec4ae69a2a9a5a59f"
+  },
+  "trompa_beethoven_op119_11": {
+    "pages": 1,
+    "notes": 356,
+    "seconds": 54.38,
+    "format": "musicxml",
+    "pitchHash": "e60b7f022f206d44bd5920734748d39a0631aa0bbc8e838e36f47a5ae85bb4f2",
+    "sha256": "6b78cfdc9526db43f2cdb5247e2b929ae0bac2f2b6a2fc5623b521cf058f92e9"
+  },
+  "trompa_beethoven_op119_7": {
+    "pages": 1,
+    "notes": 363,
+    "seconds": 52.83,
+    "format": "musicxml",
+    "pitchHash": "87fe4d01c7c7a753b0fd92acbaee5731c093cdbf9599825bd670127a5159a919",
+    "sha256": "910ecd505ba1e13c51fb650148ccae6070c1e3394329913fcad9d7adf83edc72"
+  },
+  "trompa_beethoven_op119_5": {
+    "pages": 1,
+    "notes": 433,
+    "seconds": 41.25,
+    "format": "musicxml",
+    "pitchHash": "3a2dc38974999c703df0e8aa2ab3ba1e0283ba32897397898535d74b046dfb66",
+    "sha256": "b72bc524bea78f6bd362dd443cd46d68625d45045821359b1aa7eab2e402315e"
+  },
+  "trompa_beethoven_op119_2": {
+    "pages": 2,
+    "notes": 538,
+    "seconds": 39.75,
+    "format": "musicxml",
+    "pitchHash": "19e4fb28a81de4a57acd0b7b5aed9cfdf5262e8ef0974dd70b5a1068c4d0ff9d",
+    "sha256": "a4ab9f839c0d1a5e473cfefe8a5474e488339529582e1f9c45f0daba5a051465"
+  },
+  "trompa_beethoven_op119_6": {
+    "pages": 3,
+    "notes": 871,
+    "seconds": 78.38,
+    "format": "musicxml",
+    "pitchHash": "3d5f63db4688e5a2bc1be9710c7f4a0715a4d6663c7b049dec2e70da7905471a",
+    "sha256": "ffb9c646cdec0d2066b975fda5078dbcae63276dd43910e7545bdce23b6d33b3"
+  },
+  "trompa_beethoven_woo64": {
+    "pages": 3,
+    "notes": 986,
+    "seconds": 157,
+    "format": "musicxml",
+    "pitchHash": "e991138893efb32f31c6c05d9e95c3d9fb20b7e42e590ed094525a90cbf0d9e2",
+    "sha256": "da0fc21adec109a653c239c883e32e6341bb48819ae1efab29239b1904b5678f"
+  },
+  "trompa_beethoven_woo70": {
+    "pages": 6,
+    "notes": 2464,
+    "seconds": 325.76,
+    "format": "musicxml",
+    "pitchHash": "6dfb8fb7787491baf8fc0d112fb99dbe386f458cf0307554f7eaf3359fa87d08",
+    "sha256": "f8646d2805875b7709c88dd0a47f3342d4296a450976ae76bafb3900b7e22d3f"
+  },
+  "trompa_beethoven_woo69": {
+    "pages": 7,
+    "notes": 2959,
+    "seconds": 304.15,
+    "format": "musicxml",
+    "pitchHash": "3bb44aaf1f35168c9a634598c9b0475fb5718b689929a6091fc64b8733010068",
+    "sha256": "03c31a74b704e86901e088072a5d098cd93455b7359cb66ae5bf31988317e327"
+  },
+  "trompa_beethoven_woo80": {
+    "pages": 17,
+    "notes": 7306,
+    "seconds": 464.83,
+    "format": "musicxml",
+    "pitchHash": "602bbfba02ee9794e67232e02d96f91495b7076419c2a56f28dc3126e9eb94cb",
+    "sha256": "bf1ab9e1a34729c691730e82ae3960f2a8fde6b32f7ac90e2e4c2cd68ee29403"
+  },
+  "trompa_beethoven_op35": {
+    "pages": 25,
+    "notes": 8574,
+    "seconds": 817.51,
+    "format": "musicxml",
+    "pitchHash": "a10bbdf4bb388cb549ff058df2a24879df8c150e3c91c3d56f15ec92380fb896",
+    "sha256": "e813cfbbbf9aaa876f37ebee8777d407907a003b19c71ee180e02d020c8fcc0d"
+  },
+  "trompa_beethoven_op89": {
+    "pages": 9,
+    "notes": 4182,
+    "seconds": 271.3,
+    "format": "musicxml",
+    "pitchHash": "46b9511897de5973cc10f19ce2bcaaf4a9d73d35690ae56d751c5e8a1651bbb1",
+    "sha256": "8dcad0f22dee58e82624e5167cb29c1f7a84966f00e9efaba2128816475178c9"
+  },
+  "trompa_beethoven_woo57": {
+    "pages": 10,
+    "notes": 3827,
+    "seconds": 154.88,
+    "format": "musicxml",
+    "pitchHash": "3380dd0fec04fa4364f8f477951d8b9e08220818369f2f1b34dc7797d7f78e1c",
+    "sha256": "de7f5cf6b7f5f5567e97a17e440dd448a54b65e5165635230fb66dff5347385a"
+  },
+  "pdmx_537001": {
+    "pages": 11,
+    "notes": 3329,
+    "seconds": 312.68,
+    "format": "musicxml",
+    "pitchHash": "b46178675d65e075932ea1f4d648e5bc5e3c85997eee782419ae82deadafa137",
+    "sha256": "f06080477a022c3b9e9fab76aa5be0bdd784ea88a1a048ed4941dbb29154fc1a"
+  },
+  "pdmx_4860177_i": {
+    "pages": 1,
+    "notes": 244,
+    "seconds": 81.72,
+    "format": "musicxml",
+    "pitchHash": "e96ff89dbfbb8bdf09b639f836bca2443b42111028015ff5beb41f018f6709f0",
+    "sha256": "26639ff33294c7c90d8f19fa928450780834d84eda1cbf76bf7e8feb615b3a46"
+  },
+  "pdmx_4860177_ii": {
+    "pages": 5,
+    "notes": 953,
+    "seconds": 163.64,
+    "format": "musicxml",
+    "pitchHash": "a42629d4efec7c5827998d2e431a13b94695d4d8fb76e7dad69d3355db36dbef",
+    "sha256": "2fbaffa66a1964b6e06ed0d8c3647527a4d0fe7953f234f9ea475e299821e0ec"
+  },
+  "pdmx_1460071": {
+    "pages": 17,
+    "notes": 5705,
+    "seconds": 401.57,
+    "format": "musicxml",
+    "pitchHash": "4a6b0f4b16c7a833bba92b5fdec259a31ffeb19f19422aba995e4aac606b4071",
+    "sha256": "8f9beac8e0c70869e14c3d12363abf7d243c8c164a7b074aaf277ce9de983ad5"
+  }
+}

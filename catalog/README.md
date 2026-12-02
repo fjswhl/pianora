@@ -89,6 +89,8 @@ python3 scripts/verify-collections.py https://opuslin.uk --minimum 1011 --play -
 
 [piano-repertoire](collections/piano-repertoire.json) 补充 31 首钢琴谱，包括格林卡《夜莺》主题变奏曲、莫舍莱斯 Op. 89 即兴曲和库拉克 Op. 31 歌剧改编。乐谱从 PDMX 的 MXL 容器中提取为 `.musicxml`，保留原始记谱内容。清单记录逐谱授权、发布者、上游归档路径和文件 SHA-256。可用 `scripts/restore-collection.py` 恢复发行包，再用 `scripts/audit-catalog-files.py --engrave` 逐首复验浏览器导入和排版。[PDMX 归档](https://zenodo.org/records/15571083) · [MusicXML 发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-repertoire-v2)
 
+[piano-solo-duet](collections/piano-solo-duet.json) 收录 29 首贝多芬钢琴独奏和 4 首四手联弹，均为 `.musicxml`。独奏谱来自 TROMPA 的 Breitkopf & Härtel 版本。转换后逐谱核对小节数、每小节的音名和八度以及反复记号数量。变奏曲保留全套。四手联弹包括莫扎特 K. 501、柴可夫斯基《花之圆舞曲》和拉威尔《鹅妈妈》前两首完整小品。清单和发行包保留原版链接、署名、授权和文件校验值。[TROMPA 乐谱](https://github.com/trompamusic-encodings) · [MusicXML 发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-solo-duet-v1)
+
 ## 免费容量规划
 
 本次 35 首与 5 份附件在 R2 合计 303,516 字节，生产 D1 首次导入后为 73,728 字节，此批记录了 215 行写入。容量规划以未来曲集的实测平均大小为准，尤其要单独计算扫描 PDF、附件和历史版本。

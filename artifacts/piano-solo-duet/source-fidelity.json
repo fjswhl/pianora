@@ -1,0 +1,358 @@
+{
+  "trompa_beethoven_op33_1": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 1323,
+    "convertedNotes": 1323,
+    "sourceMeasures": 98,
+    "partMeasures": [
+      98
+    ],
+    "sourceRepeatedBarlines": 2,
+    "convertedRepeatedBarlines": 2,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op33_2": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 1218,
+    "convertedNotes": 1218,
+    "sourceMeasures": 144,
+    "partMeasures": [
+      144
+    ],
+    "sourceRepeatedBarlines": 6,
+    "convertedRepeatedBarlines": 6,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op33_3": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 849,
+    "convertedNotes": 849,
+    "sourceMeasures": 76,
+    "partMeasures": [
+      76
+    ],
+    "sourceRepeatedBarlines": 3,
+    "convertedRepeatedBarlines": 3,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op33_4": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 860,
+    "convertedNotes": 860,
+    "sourceMeasures": 71,
+    "partMeasures": [
+      71
+    ],
+    "sourceRepeatedBarlines": 3,
+    "convertedRepeatedBarlines": 3,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op33_5": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 1720,
+    "convertedNotes": 1720,
+    "sourceMeasures": 73,
+    "partMeasures": [
+      73
+    ],
+    "sourceRepeatedBarlines": 3,
+    "convertedRepeatedBarlines": 3,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op33_6": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 772,
+    "convertedNotes": 772,
+    "sourceMeasures": 88,
+    "partMeasures": [
+      88
+    ],
+    "sourceRepeatedBarlines": 3,
+    "convertedRepeatedBarlines": 3,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op33_7": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 1513,
+    "convertedNotes": 1513,
+    "sourceMeasures": 163,
+    "partMeasures": [
+      163
+    ],
+    "sourceRepeatedBarlines": 11,
+    "convertedRepeatedBarlines": 11,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op119_2": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 538,
+    "convertedNotes": 538,
+    "sourceMeasures": 41,
+    "partMeasures": [
+      41
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op119_4": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 255,
+    "convertedNotes": 255,
+    "sourceMeasures": 19,
+    "partMeasures": [
+      19
+    ],
+    "sourceRepeatedBarlines": 3,
+    "convertedRepeatedBarlines": 3,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op119_5": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 436,
+    "convertedNotes": 436,
+    "sourceMeasures": 29,
+    "partMeasures": [
+      29
+    ],
+    "sourceRepeatedBarlines": 4,
+    "convertedRepeatedBarlines": 4,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op119_6": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 910,
+    "convertedNotes": 910,
+    "sourceMeasures": 70,
+    "partMeasures": [
+      70
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op119_8": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 221,
+    "convertedNotes": 221,
+    "sourceMeasures": 20,
+    "partMeasures": [
+      20
+    ],
+    "sourceRepeatedBarlines": 3,
+    "convertedRepeatedBarlines": 3,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op119_9": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 186,
+    "convertedNotes": 186,
+    "sourceMeasures": 20,
+    "partMeasures": [
+      20
+    ],
+    "sourceRepeatedBarlines": 3,
+    "convertedRepeatedBarlines": 3,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op119_10": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 86,
+    "convertedNotes": 86,
+    "sourceMeasures": 13,
+    "partMeasures": [
+      13
+    ],
+    "sourceRepeatedBarlines": 1,
+    "convertedRepeatedBarlines": 1,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op119_11": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 360,
+    "convertedNotes": 360,
+    "sourceMeasures": 22,
+    "partMeasures": [
+      22
+    ],
+    "sourceRepeatedBarlines": 1,
+    "convertedRepeatedBarlines": 1,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op126_2": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 796,
+    "convertedNotes": 796,
+    "sourceMeasures": 92,
+    "partMeasures": [
+      92
+    ],
+    "sourceRepeatedBarlines": 3,
+    "convertedRepeatedBarlines": 3,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op126_3": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 695,
+    "convertedNotes": 695,
+    "sourceMeasures": 52,
+    "partMeasures": [
+      52
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op126_5": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 514,
+    "convertedNotes": 514,
+    "sourceMeasures": 43,
+    "partMeasures": [
+      43
+    ],
+    "sourceRepeatedBarlines": 3,
+    "convertedRepeatedBarlines": 3,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op35": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 8775,
+    "convertedNotes": 8775,
+    "sourceMeasures": 625,
+    "partMeasures": [
+      625
+    ],
+    "sourceRepeatedBarlines": 60,
+    "convertedRepeatedBarlines": 60,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op51_1": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 2637,
+    "convertedNotes": 2637,
+    "sourceMeasures": 138,
+    "partMeasures": [
+      138,
+      138
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op89": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 4195,
+    "convertedNotes": 4195,
+    "sourceMeasures": 172,
+    "partMeasures": [
+      172,
+      172
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_woo57": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 3922,
+    "convertedNotes": 3922,
+    "sourceMeasures": 208,
+    "partMeasures": [
+      208,
+      208
+    ],
+    "sourceRepeatedBarlines": 4,
+    "convertedRepeatedBarlines": 4,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_woo64": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 992,
+    "convertedNotes": 992,
+    "sourceMeasures": 87,
+    "partMeasures": [
+      87
+    ],
+    "sourceRepeatedBarlines": 2,
+    "convertedRepeatedBarlines": 2,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_woo69": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 2971,
+    "convertedNotes": 2971,
+    "sourceMeasures": 276,
+    "partMeasures": [
+      276,
+      276
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_woo70": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 2480,
+    "convertedNotes": 2480,
+    "sourceMeasures": 174,
+    "partMeasures": [
+      174
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_woo80": {
+    "method": "MuseScore Studio 4.7.7",
+    "sourceNotes": 7368,
+    "convertedNotes": 7368,
+    "sourceMeasures": 306,
+    "partMeasures": [
+      306,
+      306
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op119_7": {
+    "method": "music21 10.5.2",
+    "sourceNotes": 368,
+    "convertedNotes": 368,
+    "sourceMeasures": 27,
+    "partMeasures": [
+      27,
+      27
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op126_6": {
+    "method": "music21 10.5.2",
+    "sourceNotes": 1086,
+    "convertedNotes": 1086,
+    "sourceMeasures": 74,
+    "partMeasures": [
+      74,
+      74
+    ],
+    "sourceRepeatedBarlines": 4,
+    "convertedRepeatedBarlines": 4,
+    "pitchSpellingMismatchMeasures": []
+  },
+  "trompa_beethoven_op51_2": {
+    "method": "music21 10.5.2",
+    "sourceNotes": 3898,
+    "convertedNotes": 3898,
+    "sourceMeasures": 256,
+    "partMeasures": [
+      256,
+      256
+    ],
+    "sourceRepeatedBarlines": 0,
+    "convertedRepeatedBarlines": 0,
+    "pitchSpellingMismatchMeasures": []
+  }
+}

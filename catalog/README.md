@@ -99,6 +99,8 @@ python3 scripts/verify-collections.py https://opuslin.uk --minimum 1011 --play -
 
 [piano-polish-duets](collections/piano-polish-duets.json) 收录肖邦研究所开放档案的 24 首钢琴四手联弹。MusicXML 将 Primo 和 Secondo 分别编为两套钢琴大谱表，逐首比对原始 Humdrum 的小节和音符数量，在浏览器中验证排版与发声音符。包括帕德雷夫斯基《塔特拉曲集》、莫纽什科六首对舞曲以及扎伦布斯基和热伦斯基的作品。[数字谱源](https://github.com/pl-wnifc/humdrum-polish-scores/tree/13ac964e0dd8bcd5fffd837169cbf653242c12e8) · [乐谱发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-polish-duets-v1)
 
+[piano-scarlatti-recovered](collections/piano-scarlatti-recovered.json) 补入 26 首斯卡拉蒂键盘奏鸣曲，采用 Knute Snortum 的 CC BY-SA 4.0 LilyPond 版本。将排版依赖打包到单份源谱，移除会使浏览器编译失败的可选 MIDI 演奏法后处理，保留原排版及谱面上的演奏标记。逐首验证谱面和发声音符。[乐谱发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-scarlatti-recovered-v1)
+
 ## 免费容量规划
 
 本次 35 首与 5 份附件在 R2 合计 303,516 字节，生产 D1 首次导入后为 73,728 字节，此批记录了 215 行写入。容量规划以未来曲集的实测平均大小为准，尤其要单独计算扫描 PDF、附件和历史版本。

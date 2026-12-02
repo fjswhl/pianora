@@ -87,7 +87,7 @@ python3 scripts/verify-collections.py https://opuslin.uk --minimum 1011 --play -
 
 这两批先对照现有目录的作品编号、曲名及音符序列排除重复，再通过 `catalog-objects` 工作流恢复并上传 R2。选用对应清单运行 `scripts/verify-collections.py` 的 `--manifest` 和 `--play` 参数，可复验线上文件、作曲家与作品集导航、生成及播放。
 
-[piano-repertoire](collections/piano-repertoire.json) 补充 19 首钢琴谱，包括格林卡《夜莺》主题变奏曲、莫舍莱斯 Op. 89 即兴曲和库拉克 Op. 31 歌剧改编。乐谱从 PDMX 的 MXL 容器中提取为 `.musicxml`，保留原始记谱内容。清单记录逐谱授权、发布者、上游归档路径和文件 SHA-256。可用 `scripts/restore-collection.py` 恢复发行包，再用 `scripts/audit-catalog-files.py --engrave` 逐首复验浏览器导入和排版。[PDMX 归档](https://zenodo.org/records/15571083) · [MusicXML 发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-repertoire-v1)
+[piano-repertoire](collections/piano-repertoire.json) 补充 31 首钢琴谱，包括格林卡《夜莺》主题变奏曲、莫舍莱斯 Op. 89 即兴曲和库拉克 Op. 31 歌剧改编。乐谱从 PDMX 的 MXL 容器中提取为 `.musicxml`，保留原始记谱内容。清单记录逐谱授权、发布者、上游归档路径和文件 SHA-256。可用 `scripts/restore-collection.py` 恢复发行包，再用 `scripts/audit-catalog-files.py --engrave` 逐首复验浏览器导入和排版。[PDMX 归档](https://zenodo.org/records/15571083) · [MusicXML 发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-repertoire-v2)
 
 ## 免费容量规划
 

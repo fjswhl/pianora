@@ -93,6 +93,8 @@ python3 scripts/verify-collections.py https://opuslin.uk --minimum 1011 --play -
 
 [piano-recovered](collections/piano-recovered.json) 收录 32 首迪亚贝利四手联弹和 5 首钢琴独奏，均为 `.ly`。联弹谱保留 Primo 与 Secondo 的谱页和合奏播放声部。旧式反复记号展开函数已更新为 LilyPond 2.26 的 `\unfoldRepeats`。逐谱验证了浏览器编译、谱页和发声音符。清单保留原始 LilyPond 来源、逐谱授权和校验值。[Mutopia 原谱](https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0) · [LilyPond 发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-recovered-v1)
 
+[piano-editorial](collections/piano-editorial.json) 收录 147 份 `.musicxml` 钢琴独奏谱和 18 份 `.ly` 哈农独奏练习曲。MusicXML 从 Artform 发布的压缩谱中原样提取，包括拉赫玛尼诺夫 Op. 32 前奏曲、克拉拉·舒曼 Op. 1 波兰舞曲和马斯顿《儿童曲集》选曲。哈农采用 Mutopia 的 Schirmer 版排谱，保留指法、反复和原始署名。逐谱验证了浏览器导入、排版和发声音符。[Artform 曲库](https://jamescarterpiano.com/sheet-music/) · [哈农原谱](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2037) · [乐谱发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-editorial-v1)
+
 ## 免费容量规划
 
 本次 35 首与 5 份附件在 R2 合计 303,516 字节，生产 D1 首次导入后为 73,728 字节，此批记录了 215 行写入。容量规划以未来曲集的实测平均大小为准，尤其要单独计算扫描 PDF、附件和历史版本。

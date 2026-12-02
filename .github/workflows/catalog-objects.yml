@@ -5,7 +5,7 @@ on:
       collection:
         description: Score collection
         type: choice
-        options: [seed, mutopia-piano, keyboard-editions, mutopia-keyboard, classical-mxl, classical-mxl-2, well-tempered, concert-repertoire, piano-classics, nifc-piano, romantic-keyboard, keyboard-library, clementi-school, piano-additions, piano-repertoire, piano-solo-duet, piano-recovered, piano-editorial, piano-encores, piano-polish-duets, piano-scarlatti-recovered, piano-archive-duets]
+        options: [seed, mutopia-piano, keyboard-editions, mutopia-keyboard, classical-mxl, classical-mxl-2, well-tempered, concert-repertoire, piano-classics, nifc-piano, romantic-keyboard, keyboard-library, clementi-school, piano-additions, piano-repertoire, piano-solo-duet, piano-recovered, piano-editorial, piano-encores, piano-polish-duets, piano-scarlatti-recovered, piano-archive-duets, piano-keyboard-repairs]
         default: seed
 permissions:
   contents: read

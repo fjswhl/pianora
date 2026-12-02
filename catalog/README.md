@@ -91,6 +91,8 @@ python3 scripts/verify-collections.py https://opuslin.uk --minimum 1011 --play -
 
 [piano-solo-duet](collections/piano-solo-duet.json) 收录 29 首贝多芬钢琴独奏和 4 首四手联弹，均为 `.musicxml`。独奏谱来自 TROMPA 的 Breitkopf & Härtel 版本。转换后逐谱核对小节数、每小节的音名和八度以及反复记号数量。变奏曲保留全套。四手联弹包括莫扎特 K. 501、柴可夫斯基《花之圆舞曲》和拉威尔《鹅妈妈》前两首完整小品。清单和发行包保留原版链接、署名、授权和文件校验值。[TROMPA 乐谱](https://github.com/trompamusic-encodings) · [MusicXML 发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-solo-duet-v1)
 
+[piano-recovered](collections/piano-recovered.json) 收录 32 首迪亚贝利四手联弹和 5 首钢琴独奏，均为 `.ly`。联弹谱保留 Primo 与 Secondo 的谱页和合奏播放声部。旧式反复记号展开函数已更新为 LilyPond 2.26 的 `\unfoldRepeats`。逐谱验证了浏览器编译、谱页和发声音符。清单保留原始 LilyPond 来源、逐谱授权和校验值。[Mutopia 原谱](https://github.com/MutopiaProject/MutopiaProject/tree/2144afd6f52d56c5b6995b8b589ef1268b3139f0) · [LilyPond 发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-recovered-v1)
+
 ## 免费容量规划
 
 本次 35 首与 5 份附件在 R2 合计 303,516 字节，生产 D1 首次导入后为 73,728 字节，此批记录了 215 行写入。容量规划以未来曲集的实测平均大小为准，尤其要单独计算扫描 PDF、附件和历史版本。

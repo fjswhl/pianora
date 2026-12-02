@@ -1,0 +1,807 @@
+{
+  "url": "https://opuslin.uk",
+  "scores": 2438,
+  "collections": 750,
+  "classicalScores": 2427,
+  "classicalFormats": {
+    ".ly": 939,
+    ".mxl": 1424,
+    ".musicxml": 64
+  },
+  "classicalComposers": 193,
+  "classicalCollections": 747,
+  "verifiedManifest": "piano-solo-duet.json",
+  "composers": [
+    {
+      "composer": "Albéniz",
+      "pieces": 5
+    },
+    {
+      "composer": "Alkan",
+      "pieces": 6
+    },
+    {
+      "composer": "Andrychowicz",
+      "pieces": 1
+    },
+    {
+      "composer": "André",
+      "pieces": 1
+    },
+    {
+      "composer": "Antoni Kątski",
+      "pieces": 5
+    },
+    {
+      "composer": "Apolinary Kątski",
+      "pieces": 9
+    },
+    {
+      "composer": "Ascher",
+      "pieces": 1
+    },
+    {
+      "composer": "Bach",
+      "pieces": 222
+    },
+    {
+      "composer": "Balakirev",
+      "pieces": 1
+    },
+    {
+      "composer": "Barcicki",
+      "pieces": 6
+    },
+    {
+      "composer": "Bartók",
+      "pieces": 3
+    },
+    {
+      "composer": "Bauerfeind",
+      "pieces": 4
+    },
+    {
+      "composer": "Beethoven",
+      "pieces": 107
+    },
+    {
+      "composer": "Behr",
+      "pieces": 1
+    },
+    {
+      "composer": "Benda",
+      "pieces": 1
+    },
+    {
+      "composer": "Bertini",
+      "pieces": 3
+    },
+    {
+      "composer": "Beyer",
+      "pieces": 1
+    },
+    {
+      "composer": "Bizet",
+      "pieces": 2
+    },
+    {
+      "composer": "Blumenthal",
+      "pieces": 1
+    },
+    {
+      "composer": "Boieldieu",
+      "pieces": 1
+    },
+    {
+      "composer": "Borodin",
+      "pieces": 1
+    },
+    {
+      "composer": "Bortkiewicz",
+      "pieces": 2
+    },
+    {
+      "composer": "Brahms",
+      "pieces": 25
+    },
+    {
+      "composer": "Brzezińska",
+      "pieces": 2
+    },
+    {
+      "composer": "Brzowska",
+      "pieces": 5
+    },
+    {
+      "composer": "Burgmüller",
+      "pieces": 18
+    },
+    {
+      "composer": "Bądarzewska",
+      "pieces": 7
+    },
+    {
+      "composer": "C. P. E. Bach",
+      "pieces": 7
+    },
+    {
+      "composer": "Carreño",
+      "pieces": 1
+    },
+    {
+      "composer": "Chopin",
+      "pieces": 171
+    },
+    {
+      "composer": "Cimarosa",
+      "pieces": 1
+    },
+    {
+      "composer": "Clementi",
+      "pieces": 19
+    },
+    {
+      "composer": "Corelli",
+      "pieces": 11
+    },
+    {
+      "composer": "Couperin",
+      "pieces": 5
+    },
+    {
+      "composer": "Cramer",
+      "pieces": 1
+    },
+    {
+      "composer": "Cybulski",
+      "pieces": 1
+    },
+    {
+      "composer": "Czerny",
+      "pieces": 61
+    },
+    {
+      "composer": "Damse",
+      "pieces": 6
+    },
+    {
+      "composer": "Debussy",
+      "pieces": 43
+    },
+    {
+      "composer": "Diabelli",
+      "pieces": 1
+    },
+    {
+      "composer": "Dietrich",
+      "pieces": 2
+    },
+    {
+      "composer": "Dobrzyński",
+      "pieces": 6
+    },
+    {
+      "composer": "Dussek",
+      "pieces": 1
+    },
+    {
+      "composer": "Duvernoy",
+      "pieces": 16
+    },
+    {
+      "composer": "Dvořák",
+      "pieces": 7
+    },
+    {
+      "composer": "Elgar",
+      "pieces": 5
+    },
+    {
+      "composer": "Elsner",
+      "pieces": 5
+    },
+    {
+      "composer": "Fauré",
+      "pieces": 7
+    },
+    {
+      "composer": "Field",
+      "pieces": 4
+    },
+    {
+      "composer": "Filipowicz",
+      "pieces": 1
+    },
+    {
+      "composer": "Fitelberg",
+      "pieces": 2
+    },
+    {
+      "composer": "Glinka",
+      "pieces": 2
+    },
+    {
+      "composer": "Gold",
+      "pieces": 1
+    },
+    {
+      "composer": "Grabowski",
+      "pieces": 1
+    },
+    {
+      "composer": "Granados",
+      "pieces": 2
+    },
+    {
+      "composer": "Grem",
+      "pieces": 1
+    },
+    {
+      "composer": "Grieg",
+      "pieces": 19
+    },
+    {
+      "composer": "Grose",
+      "pieces": 1
+    },
+    {
+      "composer": "Grossman",
+      "pieces": 7
+    },
+    {
+      "composer": "Gurlitt",
+      "pieces": 3
+    },
+    {
+      "composer": "Handel",
+      "pieces": 40
+    },
+    {
+      "composer": "Hanon",
+      "pieces": 2
+    },
+    {
+      "composer": "Haydn",
+      "pieces": 15
+    },
+    {
+      "composer": "Henryk Jarecki",
+      "pieces": 2
+    },
+    {
+      "composer": "Henryk Wieniawski",
+      "pieces": 1
+    },
+    {
+      "composer": "Hertz",
+      "pieces": 26
+    },
+    {
+      "composer": "Hoffmeister",
+      "pieces": 1
+    },
+    {
+      "composer": "Holland",
+      "pieces": 10
+    },
+    {
+      "composer": "Hummel",
+      "pieces": 3
+    },
+    {
+      "composer": "Hunter",
+      "pieces": 1
+    },
+    {
+      "composer": "Isouard",
+      "pieces": 1
+    },
+    {
+      "composer": "J. C. F. Bach",
+      "pieces": 1
+    },
+    {
+      "composer": "J. C. F. Fischer",
+      "pieces": 1
+    },
+    {
+      "composer": "Jan Stefani",
+      "pieces": 3
+    },
+    {
+      "composer": "Janicki",
+      "pieces": 3
+    },
+    {
+      "composer": "Janiewicz",
+      "pieces": 1
+    },
+    {
+      "composer": "Johann Strauss II",
+      "pieces": 1
+    },
+    {
+      "composer": "Joplin",
+      "pieces": 16
+    },
+    {
+      "composer": "Joteyko",
+      "pieces": 13
+    },
+    {
+      "composer": "Józef Jarecki",
+      "pieces": 1
+    },
+    {
+      "composer": "Józef Stefani",
+      "pieces": 54
+    },
+    {
+      "composer": "Józef Wieniawski",
+      "pieces": 7
+    },
+    {
+      "composer": "Józef Władysław Krogulski",
+      "pieces": 2
+    },
+    {
+      "composer": "Kagan",
+      "pieces": 4
+    },
+    {
+      "composer": "Kamieński",
+      "pieces": 5
+    },
+    {
+      "composer": "Kamiński",
+      "pieces": 1
+    },
+    {
+      "composer": "Karasiński",
+      "pieces": 4
+    },
+    {
+      "composer": "Każyński",
+      "pieces": 1
+    },
+    {
+      "composer": "Klemczyński",
+      "pieces": 3
+    },
+    {
+      "composer": "Kozłowski",
+      "pieces": 4
+    },
+    {
+      "composer": "Kościuszko",
+      "pieces": 3
+    },
+    {
+      "composer": "Krysta",
+      "pieces": 1
+    },
+    {
+      "composer": "Królikiewicz",
+      "pieces": 3
+    },
+    {
+      "composer": "Kuhlau",
+      "pieces": 3
+    },
+    {
+      "composer": "Kullak",
+      "pieces": 1
+    },
+    {
+      "composer": "Kurpiński",
+      "pieces": 16
+    },
+    {
+      "composer": "Lemoine",
+      "pieces": 35
+    },
+    {
+      "composer": "Lewandowski",
+      "pieces": 2
+    },
+    {
+      "composer": "Linowski",
+      "pieces": 1
+    },
+    {
+      "composer": "Liszt",
+      "pieces": 39
+    },
+    {
+      "composer": "Lyadov",
+      "pieces": 2
+    },
+    {
+      "composer": "Lyapunov",
+      "pieces": 2
+    },
+    {
+      "composer": "MacDowell",
+      "pieces": 2
+    },
+    {
+      "composer": "Majewska",
+      "pieces": 1
+    },
+    {
+      "composer": "Mascagni",
+      "pieces": 1
+    },
+    {
+      "composer": "Mendelssohn",
+      "pieces": 11
+    },
+    {
+      "composer": "Merlini",
+      "pieces": 1
+    },
+    {
+      "composer": "Mikuli",
+      "pieces": 2
+    },
+    {
+      "composer": "Mirecki",
+      "pieces": 22
+    },
+    {
+      "composer": "Monczyński",
+      "pieces": 1
+    },
+    {
+      "composer": "Monfreulle",
+      "pieces": 1
+    },
+    {
+      "composer": "Moniuszko",
+      "pieces": 18
+    },
+    {
+      "composer": "Moscheles",
+      "pieces": 1
+    },
+    {
+      "composer": "Moszkowski",
+      "pieces": 90
+    },
+    {
+      "composer": "Mozart",
+      "pieces": 59
+    },
+    {
+      "composer": "Mussorgsky",
+      "pieces": 4
+    },
+    {
+      "composer": "Méhul",
+      "pieces": 1
+    },
+    {
+      "composer": "Müller",
+      "pieces": 1
+    },
+    {
+      "composer": "Młynarski",
+      "pieces": 4
+    },
+    {
+      "composer": "Namysłowski",
+      "pieces": 1
+    },
+    {
+      "composer": "Nazareth",
+      "pieces": 1
+    },
+    {
+      "composer": "Nidecki",
+      "pieces": 1
+    },
+    {
+      "composer": "Noskowski",
+      "pieces": 7
+    },
+    {
+      "composer": "Nowakowski",
+      "pieces": 17
+    },
+    {
+      "composer": "Nowicki",
+      "pieces": 1
+    },
+    {
+      "composer": "Offenbach",
+      "pieces": 2
+    },
+    {
+      "composer": "Ogiński",
+      "pieces": 13
+    },
+    {
+      "composer": "Orda",
+      "pieces": 1
+    },
+    {
+      "composer": "Orłowski",
+      "pieces": 1
+    },
+    {
+      "composer": "Ostrowski",
+      "pieces": 3
+    },
+    {
+      "composer": "Pachelbel",
+      "pieces": 4
+    },
+    {
+      "composer": "Pachulski",
+      "pieces": 1
+    },
+    {
+      "composer": "Paderewski",
+      "pieces": 10
+    },
+    {
+      "composer": "Paradies",
+      "pieces": 1
+    },
+    {
+      "composer": "Pejačević",
+      "pieces": 1
+    },
+    {
+      "composer": "Philipp Scharwenka",
+      "pieces": 6
+    },
+    {
+      "composer": "Pianora",
+      "pieces": 2
+    },
+    {
+      "composer": "Pleyel",
+      "pieces": 6
+    },
+    {
+      "composer": "Potocka",
+      "pieces": 1
+    },
+    {
+      "composer": "Puccini",
+      "pieces": 1
+    },
+    {
+      "composer": "Purcell",
+      "pieces": 1
+    },
+    {
+      "composer": "Rachmaninoff",
+      "pieces": 21
+    },
+    {
+      "composer": "Rameau",
+      "pieces": 15
+    },
+    {
+      "composer": "Ravel",
+      "pieces": 12
+    },
+    {
+      "composer": "Reinecke",
+      "pieces": 1
+    },
+    {
+      "composer": "Rimsky-Korsakov",
+      "pieces": 6
+    },
+    {
+      "composer": "Rossini",
+      "pieces": 3
+    },
+    {
+      "composer": "Rossochalski",
+      "pieces": 1
+    },
+    {
+      "composer": "Różycki",
+      "pieces": 19
+    },
+    {
+      "composer": "Saint-Saëns",
+      "pieces": 5
+    },
+    {
+      "composer": "Satie",
+      "pieces": 20
+    },
+    {
+      "composer": "Scarlatti",
+      "pieces": 352
+    },
+    {
+      "composer": "Schall",
+      "pieces": 1
+    },
+    {
+      "composer": "Schubert",
+      "pieces": 20
+    },
+    {
+      "composer": "Schumann",
+      "pieces": 46
+    },
+    {
+      "composer": "Scriabin",
+      "pieces": 58
+    },
+    {
+      "composer": "Sierosławski",
+      "pieces": 1
+    },
+    {
+      "composer": "Smallwood",
+      "pieces": 1
+    },
+    {
+      "composer": "Smetana",
+      "pieces": 1
+    },
+    {
+      "composer": "Sonnenfeld",
+      "pieces": 1
+    },
+    {
+      "composer": "Sousa",
+      "pieces": 6
+    },
+    {
+      "composer": "Sowiński",
+      "pieces": 9
+    },
+    {
+      "composer": "Spagnoletti",
+      "pieces": 2
+    },
+    {
+      "composer": "Statkowski",
+      "pieces": 22
+    },
+    {
+      "composer": "Stojowski",
+      "pieces": 18
+    },
+    {
+      "composer": "Streabbog",
+      "pieces": 3
+    },
+    {
+      "composer": "Szymanowska",
+      "pieces": 26
+    },
+    {
+      "composer": "Szymanowski",
+      "pieces": 3
+    },
+    {
+      "composer": "Tarnowski",
+      "pieces": 1
+    },
+    {
+      "composer": "Tchaikovsky",
+      "pieces": 58
+    },
+    {
+      "composer": "Thalberg",
+      "pieces": 1
+    },
+    {
+      "composer": "Troschel",
+      "pieces": 6
+    },
+    {
+      "composer": "Turowicz",
+      "pieces": 1
+    },
+    {
+      "composer": "Turpin",
+      "pieces": 2
+    },
+    {
+      "composer": "Tymolski",
+      "pieces": 6
+    },
+    {
+      "composer": "Unicki",
+      "pieces": 1
+    },
+    {
+      "composer": "Vanhal",
+      "pieces": 1
+    },
+    {
+      "composer": "Verdi",
+      "pieces": 10
+    },
+    {
+      "composer": "Vierne",
+      "pieces": 2
+    },
+    {
+      "composer": "Vivaldi",
+      "pieces": 3
+    },
+    {
+      "composer": "Wagner",
+      "pieces": 9
+    },
+    {
+      "composer": "Wański",
+      "pieces": 2
+    },
+    {
+      "composer": "Weber",
+      "pieces": 1
+    },
+    {
+      "composer": "Winter",
+      "pieces": 2
+    },
+    {
+      "composer": "Wolff",
+      "pieces": 2
+    },
+    {
+      "composer": "Worobecki",
+      "pieces": 5
+    },
+    {
+      "composer": "Wroński",
+      "pieces": 4
+    },
+    {
+      "composer": "Wysocki",
+      "pieces": 19
+    },
+    {
+      "composer": "Władysław Krogulski",
+      "pieces": 1
+    },
+    {
+      "composer": "Xaver Scharwenka",
+      "pieces": 12
+    },
+    {
+      "composer": "Zarębski",
+      "pieces": 9
+    },
+    {
+      "composer": "Łodwigowski",
+      "pieces": 43
+    },
+    {
+      "composer": "Śmietański",
+      "pieces": 25
+    },
+    {
+      "composer": "Żeleński",
+      "pieces": 31
+    },
+    {
+      "composer": "周杰伦",
+      "pieces": 5
+    },
+    {
+      "composer": "林俊杰",
+      "pieces": 4
+    }
+  ],
+  "openedScores": [
+    "trompa_beethoven_op33_4",
+    "trompa_beethoven_op119_9",
+    "pdmx_1460071"
+  ],
+  "played": "pdmx_1460071",
+  "verifiedNestedNavigation": true
+}

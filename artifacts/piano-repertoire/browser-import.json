@@ -1,0 +1,154 @@
+{
+  "pdmx_5908638": {
+    "pages": 10,
+    "notes": 5764,
+    "seconds": 475.5,
+    "format": "musicxml",
+    "pitchHash": "7e08dfe6a4a3c32971d2827d9b437ca735c415bb99ff2d59fdb691e3696530a5",
+    "sha256": "62bd7325e7e30368fbfc956cc38347144913f43f31e8de4698749c040302d0ef"
+  },
+  "pdmx_6322388": {
+    "pages": 1,
+    "notes": 448,
+    "seconds": 49.5,
+    "format": "musicxml",
+    "pitchHash": "d385b0c357dee5c0bf48ba905314f79521e88572617039569104661a58666257",
+    "sha256": "6593cfe35b7cab65d27ec5093146d8e6e14e9d8d3b2753a4961f55b507480f63"
+  },
+  "pdmx_5526857": {
+    "pages": 1,
+    "notes": 97,
+    "seconds": 33.88,
+    "format": "musicxml",
+    "pitchHash": "44576a28e5d00d51a2098df97ccb557cf5b4f66cf909f6087709989f6c6669d4",
+    "sha256": "7c0bd1969b919ff20e41fcd9843979e6ac173331b61fe99cf716695e0563fdd6"
+  },
+  "pdmx_5890181": {
+    "pages": 4,
+    "notes": 2426,
+    "seconds": 116.86,
+    "format": "musicxml",
+    "pitchHash": "752a2510fadbbb238f60cbd4b06841b8be0d1ced6a797ac02208889174f8daa7",
+    "sha256": "f5c197296f6c3e315b000a656ab72f84a1d485b80d2ab450cdd1e7b234936b08"
+  },
+  "pdmx_6086639": {
+    "pages": 4,
+    "notes": 1449,
+    "seconds": 160,
+    "format": "musicxml",
+    "pitchHash": "62988aa945a65c294b90df537cf3a1683d0826bc849d8dab77b1d282273030d7",
+    "sha256": "b13b5bbb07835ca9371f890f826eacc47139f28476b4bd6891debc5d75722deb"
+  },
+  "pdmx_5671041": {
+    "pages": 3,
+    "notes": 749,
+    "seconds": 135.65,
+    "format": "musicxml",
+    "pitchHash": "972ad84edda5bcb09777c9ecf0c8a1975c6f4f32f3906362d8076ec19a7bc8a9",
+    "sha256": "3316deeba577d6ac21a631406993fcc9a5f0138a08a59a2f87eae7b2cd4b277f"
+  },
+  "pdmx_5310430": {
+    "pages": 5,
+    "notes": 1956,
+    "seconds": 147.27,
+    "format": "musicxml",
+    "pitchHash": "b333bbe97df96046fb45bba250a9da8e14a87da2f51629052c301fc14768dee3",
+    "sha256": "4dbd6b4c5afdb37cc8e6c42b3f6cf07f676625ab87098c50cdb952a79681c6fd"
+  },
+  "pdmx_5412208": {
+    "pages": 11,
+    "notes": 3339,
+    "seconds": 350.44,
+    "format": "musicxml",
+    "pitchHash": "20fda122f891489421e815b0cb995f946f94ae4193298cfd4661efab05ffa13b",
+    "sha256": "a71b1b43ee219d881085d08c58e2486ca06fddedf52a1c47cc8472660a783f26"
+  },
+  "pdmx_5602576": {
+    "pages": 22,
+    "notes": 7483,
+    "seconds": 558.13,
+    "format": "musicxml",
+    "pitchHash": "b26fcbe8e622005b3d7e46c8f14234dfb4908a4ed741ba112ec74eb242e928a0",
+    "sha256": "d447a284bef7decc3d773f962c86de8937b0bdb911b91954ba58e2dfe25f1589"
+  },
+  "pdmx_5093302": {
+    "pages": 6,
+    "notes": 1379,
+    "seconds": 232.02,
+    "format": "musicxml",
+    "pitchHash": "dc50c5e7d9491b3754055132b0b43250b38547201a8050ec01d3ba050586e51f",
+    "sha256": "368eb6df40a1a28bf101f77e2183b833dcc9afde7ce44cc791d263803780ae52"
+  },
+  "pdmx_2051046": {
+    "pages": 10,
+    "notes": 3380,
+    "seconds": 291.98,
+    "format": "musicxml",
+    "pitchHash": "62a2acc7227b993f8fa6abf7ca85a783506664838c72d0584ea036ac6c28de4f",
+    "sha256": "d0f4b80ad5aa76acb401dd1b0ffeddb76e57c23e92ec5ce68ce9d63fbcc71192"
+  },
+  "pdmx_2832941": {
+    "pages": 1,
+    "notes": 73,
+    "seconds": 12,
+    "format": "musicxml",
+    "pitchHash": "e3c70687b8d3fc9abbba9a4884efdb5236251256b7a273fdec15dc116683d7ad",
+    "sha256": "5e46ab1326bb2d4e29869671e0321ef7db54ff6bf799c9a55067109a9d82ce05"
+  },
+  "pdmx_5930179": {
+    "pages": 1,
+    "notes": 152,
+    "seconds": 19.2,
+    "format": "musicxml",
+    "pitchHash": "de304f85a2527ee0b06b0ae5ce9d2557ccd85aaeb12e60cf0d884331a729f6f9",
+    "sha256": "c89755f26dd910741d159f7f27b2717d120e7f27b65dd036ff044bce733704e8"
+  },
+  "pdmx_5713491": {
+    "pages": 3,
+    "notes": 1146,
+    "seconds": 130.93,
+    "format": "musicxml",
+    "pitchHash": "474dde87491d01114e9e14508f5ef6dc06f9a0604e2f289c165bd50a831aee84",
+    "sha256": "76c21eae79d5ef24ebe8e28831417cb136043710c5f6b699589431d5dbd33af1"
+  },
+  "pdmx_6370396": {
+    "pages": 1,
+    "notes": 366,
+    "seconds": 101.41,
+    "format": "musicxml",
+    "pitchHash": "974a355f4aba7d6459220a8d1c2f734edda400be7ed84ec483a253ebfc3e134e",
+    "sha256": "e75b451017e015a80e332b20ffe234ef2ea1be0ab67583696c04c7731607edbf"
+  },
+  "pdmx_6065101": {
+    "pages": 4,
+    "notes": 1276,
+    "seconds": 195.94,
+    "format": "musicxml",
+    "pitchHash": "f4c2e838ff3f8abe44e012cf2fc613575049980b2036d906d3fc44391c8bd5f3",
+    "sha256": "90139a36834c1d5516b1deb6a879515b4730fd320f8b9e07fdcd7eab788df4a2"
+  },
+  "pdmx_5966237": {
+    "pages": 3,
+    "notes": 1178,
+    "seconds": 135.49,
+    "format": "musicxml",
+    "pitchHash": "38f96b8a0623a67ed4890cfe4f69d34473470c7451d2d51e1127dfd926238da4",
+    "sha256": "7b4c1066074f115439e9e8c430ce4234b30d295d2d08afe0cc9057efd88556f9"
+  },
+  "pdmx_6379671": {
+    "pages": 3,
+    "notes": 998,
+    "seconds": 191.92,
+    "format": "musicxml",
+    "pitchHash": "a40e5d68bb2f88e25e01d97c8697865459a92d568d2c54d1436f4d766d762c55",
+    "sha256": "76a6cf208572d6c3a877b6c66057fb9944e88e5427cbe6333dfc2d27eb0906ee"
+  },
+  "pdmx_5383810": {
+    "pages": 1,
+    "notes": 289,
+    "seconds": 26.06,
+    "format": "musicxml",
+    "pitchHash": "ce01a175ac6284a0ee15cce4475a7b92fc3b53ff55381c91c7e8f6080bc2f1db",
+    "sha256": "07204f949f0da99591193fa5650c74a99fa75286357a2bc4e3080147f75420f2"
+  }
+}

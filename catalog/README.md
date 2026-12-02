@@ -101,6 +101,8 @@ python3 scripts/verify-collections.py https://opuslin.uk --minimum 1011 --play -
 
 [piano-scarlatti-recovered](collections/piano-scarlatti-recovered.json) 补入 26 首斯卡拉蒂键盘奏鸣曲，采用 Knute Snortum 的 CC BY-SA 4.0 LilyPond 版本。将排版依赖打包到单份源谱，移除会使浏览器编译失败的可选 MIDI 演奏法后处理，保留原排版及谱面上的演奏标记。逐首验证谱面和发声音符。[乐谱发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-scarlatti-recovered-v1)
 
+[piano-archive-duets](collections/piano-archive-duets.json) 新增五首钢琴四手联弹，包括莱塞尔《柔板与赋格》、多布任斯基《特征交响曲》序奏及 Allegro vivace，和德沃夏克《斯拉夫舞曲》Op. 72 第 2 首。将同一曲目的原始乐段按顺序编入一份 MusicXML，保留两位演奏者的大谱表并核对音符数量。[乐谱发行包](https://github.com/fjswhl/pianora/releases/tag/catalog-piano-archive-duets-v1)
+
 ## 免费容量规划
 
 本次 35 首与 5 份附件在 R2 合计 303,516 字节，生产 D1 首次导入后为 73,728 字节，此批记录了 215 行写入。容量规划以未来曲集的实测平均大小为准，尤其要单独计算扫描 PDF、附件和历史版本。

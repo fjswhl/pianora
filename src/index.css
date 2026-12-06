@@ -6,21 +6,20 @@
 
 /* ==========================================================================
    Pianora design system
-   Black-and-white interface, one red pencil. Red only marks "where the music
-   is now" and "what the AI pianist changed"; every other selection is ink.
+   Warm translucent surfaces, plum ink and a rose accent for musical cues.
    shadcn/ui components read the semantic tokens below.
    ========================================================================== */
 
 :root {
-  --bg: #f5f4f0;
-  --bg-2: #eceae4;
-  --card-bg: #ffffff;
-  --ink: #111111;
-  --ink-2: #55534e;
-  --ink-3: #75726b;
-  --line: #e7e4dd;
-  --line-2: #d6d2c9;
-  --red: #c8361f;
+  --bg: #f4eef1;
+  --bg-2: #eee7ed;
+  --card-bg: rgb(255 255 255 / .72);
+  --ink: #2b202c;
+  --ink-2: #574959;
+  --ink-3: #706171;
+  --line: rgb(77 43 67 / .11);
+  --line-2: #cdbfc9;
+  --red: #a73057;
   --red-soft: rgba(200, 54, 31, 0.08);
   --danger-bg: #fbe9e5;
   --danger-ink: #8f2a18;
@@ -29,7 +28,7 @@
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 16px;
-  --r-xl: 22px;
+  --r-xl: 25px;
   --pill: 999px;
 
   --font: 'Schibsted Grotesk Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
@@ -48,7 +47,7 @@
   --card-foreground: var(--ink);
   --popover: var(--ink);
   --popover-foreground: #ffffff;
-  --primary: var(--ink);
+  --primary: #743653;
   --primary-foreground: #ffffff;
   --secondary: var(--bg-2);
   --secondary-foreground: var(--ink);
@@ -59,7 +58,7 @@
   --destructive: var(--red);
   --border: var(--line);
   --input: var(--line-2);
-  --ring: var(--ink);
+  --ring: #a33066;
 }
 
 @theme inline {

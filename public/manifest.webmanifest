@@ -7,8 +7,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f5f4f0",
-  "theme_color": "#f5f4f0",
+  "background_color": "#f4eef1",
+  "theme_color": "#f4eef1",
   "categories": ["music", "entertainment"],
   "icons": [
     { "src": "/icons/piano-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

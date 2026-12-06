@@ -1,6 +1,7 @@
 import { display, t, useLocale, setLocale, type Locale } from './i18n';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { AudioLines, BookOpen, Piano, SquarePen, Upload, UserRound } from 'lucide-react';
+import { LiquidMaterial } from './components/ui/liquid-material';
 import { Button } from './components/ui/button';
 import { Select, SelectOption } from './components/ui/select';
 import { AppAvailability } from './components/AppAvailability';
@@ -10,6 +11,8 @@ import { useScoreStore } from './store/useScoreStore';
 const AccountLibrary = lazy(() => import('./components/AccountLibrary'));
 
 const Workspace = lazy(() => import('./components/Workspace'));
+
+const navIcons = { library: BookOpen, editor: SquarePen, studio: AudioLines, profile: UserRound };
 
 const pages = {
   profile: { get title() { return t('个人中心'); }, get desc() { return ''; } },
@@ -89,13 +92,17 @@ export function App() {
   return (
     <div className={page === 'studio' ? 'shell has-player' : 'shell'}>
       <header className="topbar">
-        <a className="wordmark" href="#library" aria-label="Pianora">pianora<span>.</span></a>
+        <a className="wordmark" href="#library" aria-label="Pianora"><i aria-hidden="true"><Piano /></i>Pianora</a>
         <nav className="seg" aria-label={t("工作空间")}>
-          {(['library','editor','studio',...(publishableKey ? ['profile'] : [])] as Page[]).map((key) => (
-            <a href={'#' + key} key={key} aria-current={page === key ? 'page' : undefined}>
-              {pages[key].title}
-            </a>
-          ))}
+          {(['library','editor','studio',...(publishableKey ? ['profile'] : [])] as Page[]).map((key) => {
+            const Icon = navIcons[key];
+            return (
+              <a data-glass-host={page === key ? '' : undefined} href={'#' + key} key={key} aria-current={page === key ? 'page' : undefined}>
+                {page === key && <LiquidMaterial />}
+                <Icon aria-hidden="true" />{pages[key].title}
+              </a>
+            );
+          })}
         </nav>
         <div className="topbar-tools">
           <AppAvailability online={online} />
@@ -108,7 +115,7 @@ export function App() {
       </header>
         <main className="content">
           {page === 'library' && (
-            <div className="page-title">
+            <div className="page-title library-hero">
               <div>
                 <h1>{pages[page].title}</h1>
                 <p>{pages[page].desc}</p>

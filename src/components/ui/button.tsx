@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
+import { LiquidMaterial } from "./liquid-material"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
@@ -46,6 +47,7 @@ function Button({
   variant = "default",
   size = "default",
   asChild = false,
+  children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -53,14 +55,19 @@ function Button({
   }) {
   const Comp = asChild ? Slot.Root : "button"
 
+  const glass = variant === "default" && !asChild
+
   return (
     <Comp
+      data-glass-host={glass ? "" : undefined}
       data-slot="button"
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {glass ? <><LiquidMaterial />{children}</> : children}
+    </Comp>
   )
 }
 

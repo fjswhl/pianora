@@ -55,18 +55,21 @@ function Button({
   }) {
   const Comp = asChild ? Slot.Root : "button"
 
-  const glass = variant === "default" && !asChild
+  // Dense text actions use the shared DOM refraction filter. Solid buttons
+  // also get the upstream press spring, including buttons rendered as links.
+  const solid = variant === "default" || variant === "destructive" || variant === "secondary" || variant === "surface"
 
   return (
     <Comp
-      data-glass-host={glass ? "" : undefined}
+      data-glass-host={solid ? "" : undefined}
       data-slot="button"
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
-      {glass ? <><LiquidMaterial />{children}</> : children}
+      {solid && <LiquidMaterial material={variant === "surface" ? "clear" : "tinted"} />}
+      {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
     </Comp>
   )
 }

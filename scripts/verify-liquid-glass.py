@@ -18,6 +18,19 @@ with sync_playwright() as pw:
             page.on('pageerror', lambda err: errors.append(str(err)))
             page.goto(url.rstrip('/') + '/#library')
             expect(page.locator('.score-card').first).to_be_visible(timeout=30000)
+            expect(page.locator('filter[id^="pianora-glass-"] feDisplacementMap')).to_have_count(3)
+            # Check both optical paths: live WebGL hosts and the shared DOM material.
+            def material(selector, kind):
+                el = page.locator(selector).first
+                assert kind in el.evaluate("el => getComputedStyle(el).backdropFilter"), selector
+
+            material(".shelf", "pianora-glass-pane")
+            material(".score-card", "pianora-glass-control")
+            page.locator("#catalogComposer").press("Enter")
+            material(".choice-menu", "pianora-glass-pane")
+            material(".choice-option", "pianora-glass-control")
+            page.keyboard.press("Escape")
+            expect(page.locator("#catalogComposer")).to_be_focused()
             active = page.locator('nav [aria-current]')
             if mode == 'webgl':
                 expect(active).to_have_attribute('data-glass-ready', '')
@@ -33,6 +46,10 @@ with sync_playwright() as pw:
             expect(active.locator('canvas')).to_have_count(0)
             page.locator('nav a[href="#editor"]').press('Enter')
             expect(page.locator('#lyEditor')).not_to_have_value('', timeout=30000)
+            material("#lyEditor", "pianora-glass-control")
+            page.locator(".advanced summary").click()
+            material("#seed", "pianora-glass-control")
+            material("#cfmSteps", "pianora-glass-control")
             page.screenshot(path=out / f'editor-{mode}-{width}.png')
             assert not errors, errors
             results.append(dict(material=mode, width=width, reducedMotion=True))

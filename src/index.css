@@ -152,7 +152,7 @@ input[type='range']:disabled { opacity: 0.4; }
   color: var(--ink); text-align: start; font-size: 14px; font-weight: 500;
 }
 .choice-trigger[data-size='sm'] { height: 34px; }
-.choice-trigger > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.choice-trigger > [data-choice-value] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .choice-trigger svg { flex: none; color: var(--ink-3); }
 .choice-trigger[data-state='open'] { border-color: var(--line-2); background: var(--card-bg); }
 .choice-trigger:disabled { opacity: .45; }

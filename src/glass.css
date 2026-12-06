@@ -1,7 +1,8 @@
 /* Fixed light behind the floating controls gives the same material continuity across routes. */
 body {
-  background: radial-gradient(ellipse at 9% 8%, #f9e5dc, transparent 52%),
-    radial-gradient(ellipse at 85% 24%, #e5dcea, transparent 56%), #f5f1f2;
+  background: radial-gradient(ellipse at 4% 4%, #f7d8ca, transparent 48%),
+    radial-gradient(ellipse at 91% 12%, #d8cce6, transparent 48%),
+    radial-gradient(ellipse at 55% 94%, #ecd7df, transparent 65%), #f5f0f2;
   background-attachment: fixed;
 }
 .shell { padding-top: 14px; }
@@ -61,6 +62,7 @@ body {
   background-color: #fff9; border: 1px solid #6344592e;
   box-shadow: inset 0 1px 2px #49264008; border-radius: 12px;
 }
+.choice-trigger, [data-slot='button'][data-glass-host] { overflow: clip; }
 .choice-trigger:hover:not(:disabled), .choice-trigger[data-state='open'] { border-color: #a67a92; }
 .choice-menu, .save-login { background: #fff8fbed; backdrop-filter: blur(20px); }
 .choice-option[data-state='checked'] { color: #802d53; }
@@ -115,3 +117,80 @@ body {
   .topbar, [data-slot='card'], .choice-menu, .save-login, .library-views { background: #fffafb; backdrop-filter: none; }
   .player { background: #2b222e; backdrop-filter: none; }
 }
+
+/* Shared optical materials. Use the library's DOM refraction on large surfaces,
+   lists and form elements; the WebGL hosts draw their own material when ready. */
+:root {
+  --glass-pane: url(#pianora-glass-pane) saturate(136%) blur(7px);
+  --glass-control: url(#pianora-glass-control) saturate(134%) blur(2px);
+  --glass-lens: url(#pianora-glass-lens) saturate(145%) blur(1px);
+  --glass-face: linear-gradient(155deg, #ffffff85, #fff4 34%, #eddae927 70%, #ffffff60);
+  --glass-edge: inset 0 1px 1px #ffffffe0, inset 1px 0 1px #ffffff91,
+    inset 0 -1px 1px #69445b35, 0 2px 5px #4f294411;
+}
+:is(.topbar, .library-views, .seg, .player, [data-slot='card'], .study-clip,
+    .mode-body, .cue-row, .playback-conductor, .imported-score-card, .recent-generations details,
+    .choice-menu, .save-login, .pwa-install p, [data-slot='tooltip-content'],
+    [role='alert'], .roll-surface, .svg-sheet-page, .cl-cardBox) {
+  -webkit-backdrop-filter: saturate(136%) blur(9px);
+  backdrop-filter: var(--glass-pane);
+}
+:is([data-slot='card'], .study-clip, .mode-body, .cue-row, .playback-conductor,
+    .imported-score-card, .recent-generations details, .save-login, .cl-cardBox) {
+  background: var(--glass-face), #fff8;
+  box-shadow: var(--glass-edge), 0 6px 24px #5937490c;
+}
+/* Include native semantic hosts as well as Radix portals, slotted links and
+   provider-rendered account controls. Text and notation stay above the lens. */
+:where([data-slot='slider'], button, summary, a[href], [role='option'], [role='combobox'], [role='checkbox'],
+    label:has(> input[type=file]), [data-slot='badge'], [data-slot='progress'],
+    [data-slot='progress-indicator'], [data-slot='separator'], [data-slot='input'],
+    [data-slot='textarea'], .cl-formFieldInput, .take-letter, .take-tags i,
+    .catalogue-no, .score-card .go, .work-cover, .stat-grid > div) {
+  -webkit-backdrop-filter: saturate(125%) blur(2px);
+  backdrop-filter: var(--glass-control);
+}
+:is([data-slot='input'], [data-slot='textarea'], .cl-formFieldInput) {
+  background: var(--glass-face), #fff9;
+  box-shadow: var(--glass-edge);
+}
+:is([data-slot='button'], [data-slot='badge'], .mode-pill, .take-card,
+    .choice-trigger, .choice-checkbox, .sf-import, label:has(> input[type=file]),
+    .pwa-install button, .pwa-offline, .cl-formButtonPrimary, .cl-socialButtonsBlockButton) {
+  background-image: var(--glass-face);
+  box-shadow: var(--glass-edge);
+}
+:is([data-variant='default'], [data-variant='destructive'], [data-variant='pencil'],
+    [data-variant='toggle'][aria-pressed=true], .cl-formButtonPrimary) {
+  background-image: linear-gradient(145deg,#ffffff24,transparent 50%,#ffffff12);
+}
+:is(.score-card, .row-link, .choice-option, summary, .seg > button, .seg > a, .work-options button) {
+  background-image: linear-gradient(160deg,#ffffff3d,transparent 42%,#cfa8bc0d);
+}
+:is(.choice-option[data-highlighted], .score-card:hover, summary:hover) {
+  background-color: #f4e7ef;
+  box-shadow: var(--glass-edge);
+}
+[data-slot='slider']::-webkit-slider-thumb {
+  -webkit-backdrop-filter: saturate(145%) blur(1px);
+  backdrop-filter: var(--glass-lens);
+}
+[data-slot='slider']::-moz-range-thumb { backdrop-filter: var(--glass-lens); }
+[data-slot='slider']:active::-webkit-slider-thumb { transform: scale(1.18); }
+[data-slot='slider']:active::-moz-range-thumb { transform: scale(1.18); }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root { --glass-control: none; --glass-pane: none; --glass-lens: none; --glass-face: none; --glass-edge: none; }
+  :is(.choice-menu, .save-login, .topbar, [data-slot='card'], .mode-body, .cue-row,
+      .study-clip, .recent-generations details, .imported-score-card, .playback-conductor,
+      [data-slot='input'], [data-slot='textarea'], .cl-cardBox) { background: var(--bg); }
+}
+
+.shared-performance { width: min(90%, 640px); margin: 0 auto; padding-block: clamp(36px,12vh,110px); }
+.shared-performance article { margin-top: 20px; padding: clamp(20px,5vw,42px); border-radius: 24px; }
+.shared-performance h1 { font-size: clamp(30px,5vw,48px); line-height: 1.14; font-weight: 700; overflow-wrap: anywhere; }
+.shared-caption { margin-top: 8px; color: var(--ink-2); overflow-wrap: anywhere; }
+.recording-player { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; margin-block: 24px 16px; }
+.recording-options { grid-column: 1/-1; display: flex; align-items: center; gap: 12px; }
+.recording-options input { width: min(28vw,100px); }
+.recording-player [role='alert'] { grid-column: 1/-1; }
+#recording { width: fit-content; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }

@@ -1,6 +1,7 @@
 import { display, t, useLocale, setLocale, type Locale } from './i18n';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AudioLines, BookOpen, Piano, SquarePen, Upload, UserRound } from 'lucide-react';
+import { GlassFilters } from './components/ui/glass-filters';
 import { LiquidMaterial } from './components/ui/liquid-material';
 import { Button } from './components/ui/button';
 import { Select, SelectOption } from './components/ui/select';
@@ -91,6 +92,7 @@ export function App() {
   }, []);
   return (
     <div className={page === 'studio' ? 'shell has-player' : 'shell'}>
+      <GlassFilters />
       <header className="topbar">
         <a className="wordmark" href="#library" aria-label="Pianora"><i aria-hidden="true"><Piano /></i>Pianora</a>
         <nav className="seg" aria-label={t("工作空间")}>

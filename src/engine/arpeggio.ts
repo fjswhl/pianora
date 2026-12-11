@@ -7,6 +7,8 @@ export interface SimpleNote {
   s: number; // start time (seconds)
   d: number; // duration (seconds)
   v: number; // velocity 1..127
+  ch?: number; // Optional MIDI channel 0..15 (9 = GM percussion) for multi-instrument playback
+  prog?: number; // Optional GM program 0..127 for multi-instrument playback
 }
 
 export interface RawArpeggioAnnotation {

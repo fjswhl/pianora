@@ -49,9 +49,11 @@ export interface TranscriptionDoneResult {
   adapter: string;
 }
 
+export type TranscriptionTrackMode = 'piano_only' | 'all_to_piano' | 'multi_instrument';
+
 export interface TranscribeOptions {
   variant?: TranscriberVariant;
-  pianoOnly: boolean;
+  trackMode: TranscriptionTrackMode;
   bpm: number | null;
   timeSigNum: number;
   timeSigDen: number;
@@ -200,7 +202,8 @@ export async function transcribeAudioFile(
   const w = getWorker();
   const { pcm16k } = await decodeAudioFileTo16k(file);
   const baseName = file.name.replace(/\.[^/.]+$/, '') || 'transcribed';
-  const instruments = opts.pianoOnly ? ['acoustic_piano'] : [];
+  const instruments = opts.trackMode === 'piano_only' ? ['acoustic_piano'] : [];
+  const pianoOnly = opts.trackMode !== 'multi_instrument';
 
   return new Promise<TranscriptionDoneResult>((resolve, reject) => {
     activeCb = {
@@ -219,7 +222,7 @@ export async function transcribeAudioFile(
         bpm: opts.bpm,
         timeSigNum: opts.timeSigNum,
         timeSigDen: opts.timeSigDen,
-        pianoOnly: opts.pianoOnly,
+        pianoOnly,
       },
       [pcm16k.buffer],
     );
@@ -235,7 +238,7 @@ export interface LiveSessionController {
 export async function startLiveRecordingTranscription(opts: {
   variant?: TranscriberVariant;
   source?: CaptureSource;
-  pianoOnly: boolean;
+  trackMode: TranscriptionTrackMode;
   bpm: number | null;
   timeSigNum: number;
   timeSigDen: number;
@@ -247,7 +250,8 @@ export async function startLiveRecordingTranscription(opts: {
   onLiveProgress?: (processed: number, queued: number) => void;
 }): Promise<LiveSessionController> {
   const w = getWorker();
-  const instruments = opts.pianoOnly ? ['acoustic_piano'] : [];
+  const instruments = opts.trackMode === 'piano_only' ? ['acoustic_piano'] : [];
+  const pianoOnly = opts.trackMode !== 'multi_instrument';
   const source: CaptureSource = opts.source ?? 'mic';
 
   let resolveComplete!: (res: TranscriptionDoneResult) => void;
@@ -279,7 +283,7 @@ export async function startLiveRecordingTranscription(opts: {
       bpm: opts.bpm,
       timeSigNum: opts.timeSigNum,
       timeSigDen: opts.timeSigDen,
-      pianoOnly: opts.pianoOnly,
+      pianoOnly,
     });
   });
 

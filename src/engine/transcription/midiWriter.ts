@@ -123,6 +123,13 @@ function buildTrackChunk(events: Array<{ tick: number; bytes: number[] }>): numb
   return chunk;
 }
 
+function foldToPianoRange(pitch: number): number {
+  let p = Math.round(pitch);
+  while (p < 21) p += 12;
+  while (p > 108) p -= 12;
+  return p;
+}
+
 /** Build a clean Standard MIDI File (Type 1) Uint8Array directly in the browser. */
 export function buildMidiBytes(
   rawNotes: TranscribedNote[],
@@ -138,21 +145,19 @@ export function buildMidiBytes(
 
   const filtered = rawNotes
     .filter((n) => {
-      if (opts.pianoOnly && (n.instrument === 'drums' || n.pitch < 21 || n.pitch > 108)) {
-        return false;
-      }
+      if (opts.pianoOnly && n.instrument === 'drums') return false;
       return n.pitch >= 0 && n.pitch <= 127;
     })
     .map((n) => ({
       instrument: opts.pianoOnly ? 'acoustic_piano' : n.instrument,
       isDrum: !opts.pianoOnly && n.instrument === 'drums',
       program: opts.pianoOnly ? 0 : n.instrument === 'drums' ? DRUM_PROGRAM : programForInstrument(n.instrument),
-      pitch: Math.round(n.pitch),
+      pitch: opts.pianoOnly ? foldToPianoRange(n.pitch) : Math.round(n.pitch),
       start: Math.max(0, n.start),
       end: Math.max(Math.max(0, n.start) + MINIMUM_NOTE_DURATION_SEC, n.end),
     }));
 
-  // Trim overlapping same-instrument same-pitch notes
+  // Trim/merge overlapping same-instrument same-pitch notes (handles multi-instrument piano reduction cleanly)
   const byKey = new Map<string, typeof filtered>();
   for (const n of filtered) {
     const k = `${n.instrument}:${n.pitch}`;
@@ -163,17 +168,50 @@ export function buildMidiBytes(
     }
     arr.push(n);
   }
-  const clean: typeof filtered = [];
+  let clean: typeof filtered = [];
   for (const arr of byKey.values()) {
     arr.sort((a, b) => a.start - b.start);
-    for (let i = 1; i < arr.length; i++) {
-      if (arr[i - 1].end > arr[i].start) arr[i - 1].end = arr[i].start;
+    const merged: typeof filtered = [];
+    for (const cur of arr) {
+      const prev = merged[merged.length - 1];
+      if (prev && opts.pianoOnly && cur.start - prev.start <= 0.035) {
+        // Two instruments struck the exact same pitch nearly simultaneously -> merge into one piano key strike
+        if (cur.end > prev.end) prev.end = cur.end;
+        continue;
+      }
+      if (prev && prev.end > cur.start) prev.end = cur.start;
+      merged.push(cur);
     }
-    for (const n of arr) {
+    for (const n of merged) {
       if (n.end > n.start + 0.002) clean.push(n);
     }
   }
   clean.sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+
+  // For piano reduction, cap extreme simultaneous onset clusters (>10 notes within 30ms)
+  // keeping top melody, lowest bass, and longest inner voices so sheet music stays readable.
+  if (opts.pianoOnly && clean.length > 10) {
+    const capped: typeof filtered = [];
+    let i = 0;
+    while (i < clean.length) {
+      let j = i + 1;
+      while (j < clean.length && clean[j].start - clean[i].start <= 0.03) j++;
+      if (j - i <= 10) {
+        for (let k = i; k < j; k++) capped.push(clean[k]);
+      } else {
+        const cluster = clean.slice(i, j).sort((a, b) => a.pitch - b.pitch);
+        const bass = cluster[0];
+        const melody = cluster[cluster.length - 1];
+        const middle = cluster
+          .slice(1, -1)
+          .sort((a, b) => (b.end - b.start) - (a.end - a.start))
+          .slice(0, 8);
+        capped.push(bass, ...middle, melody);
+      }
+      i = j;
+    }
+    clean = capped.sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+  }
 
   const usPerBeat = Math.round(60_000_000 / bpm);
   const secToTick = (sec: number) => Math.max(0, Math.round((sec * bpm * TICKS_PER_BEAT) / 60));

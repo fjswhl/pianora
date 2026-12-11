@@ -58,7 +58,7 @@ jobs:
         run: |
           node -e '
             const src = require("./src/engine/assetSources.json");
-            for (const key of ["model", "transcriber", "transcriberMedium"]) {
+            for (const key of ["model", "transcriber", "transcriberMedium", "gm"]) {
               const item = src[key];
               if (item && item.release) console.log(item.path, item.revision, item.release);
             }
@@ -66,8 +66,9 @@ jobs:
             if [[ -z "$release" ]] || curl -fsSI "$PIANORA_PACK_ORIGIN$path?rev=$revision" >/dev/null; then
               continue
             fi
-            mkdir -p public/models
-            gh release download "$release" --pattern "${path##*/}" --dir public/models
+            dir="public${path%/*}"
+            mkdir -p "$dir"
+            gh release download "$release" --pattern "${path##*/}" --dir "$dir"
             printf '%s  %s\n' "$revision" "public$path" | md5sum --check --strict
             npx wrangler r2 object put "pianora-assets$path" --file "public$path" --content-type application/octet-stream --remote
           done

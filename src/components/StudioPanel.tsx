@@ -34,8 +34,12 @@ export function StudioPanel({publishableKey}: {publishableKey:string | null}) {
   const hasFlowTake = useStudioStore(s => s.takes.find(take => take.id === s.activeTakeId)?.model === 'pianoflow');
   const title = useStudioStore((s) => s.performanceTitle);
   const savedMidi = useStudioStore(s => s.takes[0]?.model === 'midi');
-  const missingOriginal = useStudioStore(s => s.takes[0]?.model === 'midi' && !s.savedNotation);
+  const missingOriginal = useStudioStore(
+    s => s.takes[0]?.model === 'midi' && !s.savedNotation && !s.suppressMissingOriginal,
+  );
   const midiNotation = useStudioStore(s => s.midiNotation);
+  const autoShowSheet = useStudioStore(s => s.autoShowSheet);
+  const isMultiInstrument = useStudioStore(s => s.isMultiInstrument);
   const score = useStudioStore(s => s.scoreMidi);
   const [requestedScore, setRequestedScore] = useState<typeof score>(null);
   const busy = useStudioStore((s) => s.busy);
@@ -61,7 +65,7 @@ export function StudioPanel({publishableKey}: {publishableKey:string | null}) {
     <section className="studio-session">
       <header className="session-head">
         <div>
-          <div className="eyebrow">{t("演奏室")} · {t("钢琴独奏")}</div>
+          <div className="eyebrow">{t("演奏室")} · {isMultiInstrument ? t("多乐器合奏") : t("钢琴独奏")}</div>
           <h1>{display(title)}</h1>
           <div className="chips">
             <Badge variant="surface"><b className="tn">{bars}</b> {t("小节")}</Badge>
@@ -84,12 +88,12 @@ export function StudioPanel({publishableKey}: {publishableKey:string | null}) {
           {view === 'listen' && (
             <Card asChild className="roll-card listening-desk"><section>
               <div className="stage-head">
-                <h2>{t("跟着谱子听")}{track !== 'score' && <small className="pencil-legend"><i />{t("红笔：AI 相对原谱的快慢处理")}</small>}</h2>
+                <h2>{t("跟着谱子听")}{track !== 'score' && !savedMidi && <small className="pencil-legend"><i />{t("红笔：AI 相对原谱的快慢处理")}</small>}</h2>
                 <TrackSwitch />
                 {harmonyTools}
               </div>
               {hasFlowTake && <LiveConductorControls playback />}
-              {midiNotation && requestedScore !== score
+              {midiNotation && !autoShowSheet && requestedScore !== score
                 ? <Button size="sm" variant="secondary" className="mb-3" onClick={() => setRequestedScore(score)}>{t("显示 MIDI 随奏谱")}</Button>
                 : <FollowScorePanel harmony={harmony} degrees={degrees} />}
               <PianoRollCanvas />

@@ -151,7 +151,10 @@ export function App() {
           )}
           {page === 'transcribe' && (
             <Suspense fallback={<p role="status">{t("正在打开在线扒谱…")}</p>}>
-              <TranscribePanel onImported={() => { location.hash = 'editor'; }} />
+              <TranscribePanel
+                onOpenStudio={() => { location.hash = 'studio'; }}
+                onImported={() => { location.hash = 'editor'; }}
+              />
             </Suspense>
           )}
           {page === 'profile' && (!online ? <p role="status">{t("联网后即可打开个人曲库。")}</p> : publishableKey ? <Suspense fallback={<p role="status">{t("正在打开曲库…")}</p>}>

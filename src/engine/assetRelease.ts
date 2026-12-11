@@ -18,7 +18,7 @@ export const transcriberReleases = {
     meta: () => import('../../public/models/muscriptor_medium_q4_meta.json'),
   },
 } as const;
-export const soundfonts = { abbey: assets.abbey, nice: assets.nice, fazioli: assets.fazioli };
+export const soundfonts = { abbey: assets.abbey, nice: assets.nice, fazioli: assets.fazioli, gm: assets.gm };
 
 export function releaseUrl(asset: { path: string; revision: string }): string {
   const origin = import.meta.env.VITE_R2_PUBLIC_ORIGIN || location.origin;

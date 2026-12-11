@@ -11,3 +11,9 @@ On-device audio transcription models:
   Source: https://huggingface.co/MuScriptor/muscriptor-medium
   Code: https://github.com/muscriptor/muscriptor (MIT License)
   Model Weights License: CC BY-NC 4.0 (Non-Commercial use only)
+
+Multi-instrument playback SoundFont:
+
+- MuseScore_General.sf3 (38 MB General MIDI 128 instruments + percussion, Vorbis-compressed SF3)
+  Source: https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/ (re-hosted at https://huggingface.co/MuScriptor/assets)
+  License: MIT License

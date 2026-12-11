@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AudioLines,
   Download,
   FileAudio,
+  FileMusic,
   Loader2,
   Mic,
   MonitorSpeaker,
   Music2,
+  Play,
   Sparkles,
   Square,
   Upload,
@@ -14,6 +16,9 @@ import {
 } from 'lucide-react';
 import { t } from '../i18n';
 import { useScoreStore } from '../store/useScoreStore';
+import { useStudioStore } from '../store/useStudioStore';
+import { buildMidiBytes } from '../engine/transcription/midiWriter';
+import { renderMusicXmlToSvgPages } from '../engine/musicXmlSheet';
 import {
   abortTranscription,
   preloadTranscriberModel,
@@ -28,6 +33,7 @@ import {
   type TranscriberModelStatus,
   type TranscriberVariant,
   type TranscriptionDoneResult,
+  type TranscriptionTrackMode,
 } from '../engine/transcription/client';
 import { Alert, AlertDescription } from './ui/alert';
 import { Badge } from './ui/badge';
@@ -40,6 +46,7 @@ import { Progress } from './ui/progress';
 import { Select, SelectOption } from './ui/select';
 
 type Mode = 'upload' | 'mic';
+type PreviewTab = 'sheet' | 'roll';
 type RunPhase = 'idle' | 'running' | 'finishing' | 'done';
 
 interface PreviewNote {
@@ -50,6 +57,16 @@ interface PreviewNote {
   instrument: string;
 }
 
+const LiveSvgPage = memo(function LiveSvgPage({ svg }: { svg: string }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    const object = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    setUrl(object);
+    return () => URL.revokeObjectURL(object);
+  }, [svg]);
+  return url ? <img src={url} alt="" className="block h-auto w-full" /> : null;
+});
+
 function fmtSec(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
   const m = Math.floor(s / 60);
@@ -58,13 +75,17 @@ function fmtSec(sec: number): string {
 }
 
 export default function TranscribePanel({
+  onOpenStudio,
   onImported,
 }: {
+  onOpenStudio: () => void;
   onImported: () => void;
 }) {
   const importFile = useScoreStore((s) => s.importFile);
+  const openPerformanceMidi = useStudioStore((s) => s.openPerformanceMidi);
 
   const [mode, setMode] = useState<Mode>('upload');
+  const [previewTab, setPreviewTab] = useState<PreviewTab>('sheet');
   const [phase, setPhase] = useState<RunPhase>('idle');
   const [variant, setVariant] = useState<TranscriberVariant>('small');
   const [modelStatus, setModelStatus] = useState<TranscriberModelStatus>({
@@ -75,7 +96,8 @@ export default function TranscribePanel({
   });
 
   // Shared transcription settings
-  const [pianoOnly, setPianoOnly] = useState(true);
+  const [trackMode, setTrackMode] = useState<TranscriptionTrackMode>('piano_only');
+  const [autoOpenStudio, setAutoOpenStudio] = useState(true);
   const [bpmInput, setBpmInput] = useState('');
   const [timeSig, setTimeSig] = useState('4/4');
   const [metronome, setMetronome] = useState(false);
@@ -101,15 +123,34 @@ export default function TranscribePanel({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [noteCountLive, setNoteCountLive] = useState(0);
 
-  // Live piano roll canvas state (mutated imperatively for 60fps without React churn)
+  // Live piano roll canvas & incremental five-line staff state
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sheetScrollRef = useRef<HTMLDivElement | null>(null);
   const notesRef = useRef<PreviewNote[]>([]);
   const openMapRef = useRef<Map<number, PreviewNote>>(new Map());
   const frontierRef = useRef(0);
+  const [liveSheetPages, setLiveSheetPages] = useState<string[]>([]);
+  const [sheetRendering, setSheetRendering] = useState(false);
+  const sheetBusyRef = useRef(false);
+  const sheetDirtyRef = useRef(false);
+  const sheetTimerRef = useRef<number | null>(null);
+  const sheetGenRef = useRef(0);
+  const lastRenderedCountRef = useRef(0);
+  const mountedRef = useRef(true);
+  const settingsRef = useRef({ trackMode, bpmInput, timeSig, previewTab, phase });
+  settingsRef.current = { trackMode, bpmInput, timeSig, previewTab, phase };
 
   useEffect(() => {
+    mountedRef.current = true;
     const unsub = subscribeTranscriberStatus(setModelStatus);
-    return unsub;
+    return () => {
+      mountedRef.current = false;
+      if (sheetTimerRef.current !== null) {
+        window.clearTimeout(sheetTimerRef.current);
+        sheetTimerRef.current = null;
+      }
+      unsub();
+    };
   }, []);
 
   // Abort any in-flight job on unmount
@@ -206,10 +247,121 @@ export default function TranscribePanel({
     return () => window.removeEventListener('resize', onResize);
   }, [drawPreview]);
 
+  const parseSettingsFrom = (bpmStr: string, tsStr: string) => {
+    const parsedBpm = bpmStr.trim() ? Number(bpmStr.trim()) : null;
+    const bpm =
+      parsedBpm !== null && Number.isFinite(parsedBpm) && parsedBpm >= 30 && parsedBpm <= 260
+        ? Math.round(parsedBpm)
+        : null;
+    const [numStr, denStr] = tsStr.split('/');
+    return {
+      bpm,
+      timeSigNum: Number(numStr) || 4,
+      timeSigDen: Number(denStr) || 4,
+    };
+  };
+
+  const runLiveSheetRender = useCallback(async () => {
+    if (sheetBusyRef.current) {
+      sheetDirtyRef.current = true;
+      return;
+    }
+    const snapshot = notesRef.current.map((n) => ({
+      instrument: n.instrument,
+      pitch: n.pitch,
+      start: n.start,
+      end: n.end,
+    }));
+    if (snapshot.length < 2) return;
+    if (snapshot.length === lastRenderedCountRef.current && liveSheetPages.length > 0) return;
+
+    const gen = sheetGenRef.current;
+    sheetBusyRef.current = true;
+    sheetDirtyRef.current = false;
+    setSheetRendering(true);
+    try {
+      const { trackMode: tm, bpmInput: bi, timeSig: ts } = settingsRef.current;
+      const { bpm, timeSigNum, timeSigDen } = parseSettingsFrom(bi, ts);
+      const { bytes } = buildMidiBytes(snapshot, {
+        bpm,
+        timeSigNum,
+        timeSigDen,
+        pianoOnly: tm !== 'multi_instrument',
+      });
+      const { default: MidiToMusicXML } = await import('../vendor/planetscore/MidiToMusicXML.js');
+      if (!mountedRef.current || gen !== sheetGenRef.current) return;
+      const xml = new MidiToMusicXML().convert(bytes.buffer, {
+        title: '',
+        creator: '',
+        normalize: false,
+        muteChannels: [9],
+        autoSplit: true,
+        divisions: 12,
+      });
+      const pages = await renderMusicXmlToSvgPages(xml);
+      if (!mountedRef.current || gen !== sheetGenRef.current) return;
+      lastRenderedCountRef.current = snapshot.length;
+      setLiveSheetPages(pages);
+      requestAnimationFrame(() => {
+        const el = sheetScrollRef.current;
+        if (el && settingsRef.current.phase === 'running') {
+          el.scrollTop = el.scrollHeight;
+        }
+      });
+    } catch {
+      // Ignore transient engraving errors on incomplete live fragments
+    } finally {
+      sheetBusyRef.current = false;
+      if (mountedRef.current) setSheetRendering(false);
+      if (mountedRef.current && sheetDirtyRef.current && gen === sheetGenRef.current) {
+        sheetDirtyRef.current = false;
+        void runLiveSheetRender();
+      }
+    }
+  }, [liveSheetPages.length]);
+
+  const scheduleLiveSheetRender = useCallback(
+    (immediate = false) => {
+      if (settingsRef.current.previewTab !== 'sheet') return;
+      if (notesRef.current.length < 2) return;
+      if (immediate) {
+        if (sheetTimerRef.current !== null) {
+          window.clearTimeout(sheetTimerRef.current);
+          sheetTimerRef.current = null;
+        }
+        void runLiveSheetRender();
+        return;
+      }
+      if (sheetTimerRef.current !== null) return;
+      sheetTimerRef.current = window.setTimeout(() => {
+        sheetTimerRef.current = null;
+        void runLiveSheetRender();
+      }, 1200);
+    },
+    [runLiveSheetRender],
+  );
+
+  useEffect(() => {
+    if (previewTab === 'roll') {
+      drawPreview();
+    } else if (notesRef.current.length >= 2) {
+      scheduleLiveSheetRender(true);
+    }
+  }, [previewTab, drawPreview, scheduleLiveSheetRender]);
+
   const resetPreview = () => {
+    sheetGenRef.current++;
+    sheetDirtyRef.current = false;
+    lastRenderedCountRef.current = 0;
+    if (sheetTimerRef.current !== null) {
+      window.clearTimeout(sheetTimerRef.current);
+      sheetTimerRef.current = null;
+    }
     notesRef.current = [];
     openMapRef.current.clear();
     frontierRef.current = 0;
+    setLiveSheetPages([]);
+    setSheetRendering(false);
     setNoteCountLive(0);
     setResult(null);
     setErrorMsg(null);
@@ -241,25 +393,47 @@ export default function TranscribePanel({
           if (ev.end > frontierRef.current) frontierRef.current = ev.end;
         }
       }
-      if (added > 0) setNoteCountLive(notesRef.current.length);
+      if (added > 0) {
+        setNoteCountLive(notesRef.current.length);
+        scheduleLiveSheetRender(false);
+      }
       drawPreview();
     },
-    [drawPreview],
+    [drawPreview, scheduleLiveSheetRender],
   );
 
-  const parseSettings = () => {
-    const parsedBpm = bpmInput.trim() ? Number(bpmInput.trim()) : null;
-    const bpm =
-      parsedBpm !== null && Number.isFinite(parsedBpm) && parsedBpm >= 30 && parsedBpm <= 260
-        ? Math.round(parsedBpm)
-        : null;
-    const [numStr, denStr] = timeSig.split('/');
-    return {
-      bpm,
-      timeSigNum: Number(numStr) || 4,
-      timeSigDen: Number(denStr) || 4,
-    };
-  };
+  const parseSettings = () => parseSettingsFrom(bpmInput, timeSig);
+
+  const openResultInStudio = useCallback(
+    (res: TranscriptionDoneResult) => {
+      if (res.noteCount <= 0) {
+        setErrorMsg(t('未识别到有效音符，请尝试切换「任意曲子转纯钢琴谱」模式或检查音频音量。'));
+        return;
+      }
+      const cleanTitle =
+        res.midiFile.name.replace(/\.mid$/i, '').replace(/[_-]+/g, ' ').trim() || t('在线扒谱');
+      const takeLabel = t('{0} 扒谱', TRANSCRIBER_MODELS[res.variant].shortLabel);
+      openPerformanceMidi(res.midiBytes, cleanTitle, takeLabel, undefined, {
+        autoShowSheet: true,
+        isTranscribed: true,
+      });
+      onOpenStudio();
+    },
+    [openPerformanceMidi, onOpenStudio],
+  );
+
+  const finishTranscription = useCallback(
+    (res: TranscriptionDoneResult) => {
+      setResult(res);
+      setPhase('done');
+      if (autoOpenStudio && res.noteCount > 0) {
+        openResultInStudio(res);
+      } else {
+        scheduleLiveSheetRender(true);
+      }
+    },
+    [autoOpenStudio, openResultInStudio, scheduleLiveSheetRender],
+  );
 
   const handleStartUploadTranscribe = async () => {
     if (!selectedFile) return;
@@ -271,15 +445,17 @@ export default function TranscribePanel({
     try {
       const res = await transcribeAudioFile(selectedFile, {
         variant,
-        pianoOnly,
+        trackMode,
         bpm,
         timeSigNum,
         timeSigDen,
         onNotes: handleNoteBatch,
-        onProgress: (completed, total) => setChunkProgress({ completed, total }),
+        onProgress: (completed, total) => {
+          setChunkProgress({ completed, total });
+          if (completed > 0) scheduleLiveSheetRender(true);
+        },
       });
-      setResult(res);
-      setPhase('done');
+      finishTranscription(res);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : t('音频扒谱失败，请检查文件格式或浏览器 WebGPU 支持。'));
       setPhase('idle');
@@ -299,7 +475,7 @@ export default function TranscribePanel({
       const ctrl = await startLiveRecordingTranscription({
         variant,
         source,
-        pianoOnly,
+        trackMode,
         bpm,
         timeSigNum,
         timeSigDen,
@@ -310,7 +486,10 @@ export default function TranscribePanel({
           void handleStopMic();
         },
         onNotes: handleNoteBatch,
-        onLiveProgress: (processed, queued) => setLiveStats({ processed, queued }),
+        onLiveProgress: (processed, queued) => {
+          setLiveStats({ processed, queued });
+          if (processed > 0) scheduleLiveSheetRender(true);
+        },
       });
       liveCtrlRef.current = ctrl;
     } catch (err) {
@@ -333,8 +512,7 @@ export default function TranscribePanel({
     setMicLevel(0);
     try {
       const res = await ctrl.stopAndFinish();
-      setResult(res);
-      setPhase('done');
+      finishTranscription(res);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : t('实时录音扒谱失败。'));
       setPhase('idle');
@@ -351,6 +529,11 @@ export default function TranscribePanel({
     setPhase('idle');
     setMicLevel(0);
     setChunkProgress(null);
+  };
+
+  const handleOpenInStudio = () => {
+    if (!result) return;
+    openResultInStudio(result);
   };
 
   const handleImportToPianora = async () => {
@@ -643,22 +826,77 @@ export default function TranscribePanel({
             </div>
           )}
 
-          {/* Live Piano Roll Preview */}
+          {/* Live Five-Line Staff & Piano Roll Preview */}
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>{t('实时钢琴卷帘预览')}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <div className="seg seg-sm" role="tablist" aria-label={t('实时预览视图')}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={previewTab === 'sheet'}
+                  aria-pressed={previewTab === 'sheet'}
+                  onClick={() => setPreviewTab('sheet')}
+                >
+                  <FileMusic size={13} className="mr-1 inline" />
+                  {t('实时五线谱')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={previewTab === 'roll'}
+                  aria-pressed={previewTab === 'roll'}
+                  onClick={() => setPreviewTab('roll')}
+                >
+                  <AudioLines size={13} className="mr-1 inline" />
+                  {t('钢琴卷帘')}
+                </button>
+              </div>
               <span className="font-mono">
+                {sheetRendering && previewTab === 'sheet' ? `${t('排谱中…')} · ` : ''}
                 {t('{0} 个音符', noteCountLive)}
                 {result ? ` · ${result.elapsedSec.toFixed(1)}s · ${result.bpm} BPM` : ''}
               </span>
             </div>
-            <div className="overflow-hidden rounded-lg border border-border">
-              <canvas
-                ref={canvasRef}
-                aria-label={t('实时扒谱钢琴卷帘预览')}
-                className="block h-[220px] w-full"
-              />
-            </div>
+
+            {previewTab === 'sheet' ? (
+              <div
+                ref={sheetScrollRef}
+                aria-label={t('实时扒谱五线谱预览')}
+                className="max-h-[420px] min-h-[220px] overflow-y-auto rounded-lg border border-border bg-white p-3"
+              >
+                {liveSheetPages.length > 0 ? (
+                  <div className="flex flex-col gap-3">
+                    {liveSheetPages.map((svg, idx) => (
+                      <div key={idx} className="overflow-hidden rounded border border-border/50 bg-white">
+                        <LiveSvgPage svg={svg} />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex h-[196px] flex-col items-center justify-center gap-2 text-center text-xs text-muted-foreground">
+                    {sheetRendering || busy ? (
+                      <>
+                        <Loader2 size={18} className="animate-spin text-ink-3" />
+                        <span>{t('正在识别音符，每段完成后实时排印分左右手五线谱…')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <FileMusic size={22} className="text-ink-3" />
+                        <span>{t('开始扒谱或录音后，这里将实时展示分左右手五线谱')}</span>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-lg border border-border">
+                <canvas
+                  ref={canvasRef}
+                  aria-label={t('实时扒谱钢琴卷帘预览')}
+                  className="block h-[220px] w-full"
+                />
+              </div>
+            )}
           </div>
 
           {/* Result Action Bar */}
@@ -670,7 +908,7 @@ export default function TranscribePanel({
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {t(
-                    '耗时 {0} 秒（{1} · {2}）· 导入乐谱台后可自动排印五线谱并用 PianoFlow 补全力度与踏板',
+                    '耗时 {0} 秒（{1} · {2}）· 可直接进入演奏室实时随奏五线谱，或前往乐谱编辑用 AI 润色力度与踏板',
                     result.elapsedSec.toFixed(1),
                     TRANSCRIBER_MODELS[result.variant].shortLabel,
                     result.adapter,
@@ -678,9 +916,13 @@ export default function TranscribePanel({
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" onClick={handleImportToPianora}>
+                <Button type="button" onClick={handleOpenInStudio}>
+                  <Play size={15} />
+                  {t('直接进入演奏室（五线谱 & 试听）')}
+                </Button>
+                <Button type="button" variant="outline" onClick={handleImportToPianora}>
                   <Music2 size={15} />
-                  {t('导入乐谱台（五线谱 & AI 演奏）')}
+                  {t('去乐谱编辑（AI 润色）')}
                 </Button>
                 <Button type="button" variant="outline" onClick={handleDownloadMidi}>
                   <Download size={15} />
@@ -716,14 +958,36 @@ export default function TranscribePanel({
             </span>
           </div>
 
+          <div className="field">
+            <Label htmlFor="transcribeTrackMode">{t('扒谱声部')}</Label>
+            <Select
+              id="transcribeTrackMode"
+              wrapperClassName="w-full"
+              disabled={busy}
+              value={trackMode}
+              onValueChange={(next) => setTrackMode(next as TranscriptionTrackMode)}
+            >
+              <SelectOption value="piano_only">{t('仅识别钢琴（钢琴录音推荐）')}</SelectOption>
+              <SelectOption value="all_to_piano">{t('任意曲子转纯钢琴谱（全乐器缩谱）')}</SelectOption>
+              <SelectOption value="multi_instrument">{t('保留多乐器分轨 MIDI')}</SelectOption>
+            </Select>
+            <span className="text-xs text-muted-foreground">
+              {trackMode === 'all_to_piano'
+                ? t('将人声、弦乐、吉他、贝斯等全部有音高乐器自动缩谱合并为纯钢琴大谱表（搭配 Medium Q4 更佳）')
+                : trackMode === 'multi_instrument'
+                  ? t('保留各乐器分轨并在演奏室用全乐器 GM 合奏回放（含人声/弦乐/吉他/鼓组）')
+                  : t('专注钢琴独奏/伴奏，排除其他乐器与鼓点误判，速度更快')}
+            </span>
+          </div>
+
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-0.5">
-              <Label>{t('仅识别钢琴声部（推荐）')}</Label>
+              <Label>{t('扒谱后自动进入演奏室')}</Label>
               <span className="text-xs text-muted-foreground">
-                {t('开启后排除吉他/贝斯/鼓误判，速度更快')}
+                {t('跳过 AI 演奏模型，直接展开随奏五线谱并试听')}
               </span>
             </div>
-            <Checkbox checked={pianoOnly} onChange={(next) => !busy && setPianoOnly(next)} />
+            <Checkbox checked={autoOpenStudio} onChange={(next) => !busy && setAutoOpenStudio(next)} />
           </div>
 
           <div className="field">
@@ -769,9 +1033,9 @@ export default function TranscribePanel({
           )}
 
           <div className="mt-auto rounded-lg bg-secondary/70 p-3.5 text-xs leading-relaxed text-ink-2">
-            <p className="m-0 mb-1.5 font-semibold text-foreground">{t('无缝联动 Pianora')}</p>
+            <p className="m-0 mb-1.5 font-semibold text-foreground">{t('直达演奏室 · 无缝联动')}</p>
             <p className="m-0">
-              {t('MuScriptor 专注精准听音（音高与节奏），不预测按键力度与踏板。扒谱后点击「导入乐谱台」，即可自动生成分左右手五线谱，并用 PianoFlow AI 补全真实演奏强弱与踏板！')}
+              {t('扒谱完成后可直接进入演奏室，免去等待 AI 演奏模型，立即观看分左右手随奏五线谱并切换真钢音色试听；如需进一步用 PianoFlow AI 补全强弱与踏板，也可随时前往「乐谱编辑」。')}
             </p>
           </div>
         </Card>

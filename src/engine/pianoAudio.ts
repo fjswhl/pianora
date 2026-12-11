@@ -1,5 +1,6 @@
 import { LocalizedError, t, message, type DisplayText } from '../i18n';
 import type { WorkletSynthesizer } from 'spessasynth_lib';
+import { Midi } from '@tonejs/midi';
 import { releaseUrl, soundfonts } from './assetRelease';
 import { assetLoadMessage, downloadBytes } from './download';
 import type { AssetProgress } from './assetPacks';
@@ -14,6 +15,7 @@ export interface PianoPresetSpec {
   engine: 'salamander_multi' | 'sf2';
   sf2Url?: string;
   sizeLabel?: string;
+  multiChannel?: boolean;
 }
 
 export interface HallIrSpec {
@@ -85,7 +87,20 @@ export const PIANO_PRESETS: PianoPresetSpec[] = [
     sf2Url: releaseUrl(soundfonts.fazioli),
     sizeLabel: '299 MB',
   },
+  {
+    id: 'musescore_general_gm',
+    get name() { return t("🎻 MuseScore General 全乐器合奏（38 MB · GM 128 乐器 + 鼓组）"); },
+    get shortName() { return t("全乐器 GM 合奏"); },
+    get desc() { return t("MuseScore General 38 MB 全套 GM 128 乐器 + 打击乐 SF3 + 真实音乐厅卷积，支持多乐器原声回放"); },
+    engine: 'sf2',
+    sf2Url: releaseUrl(soundfonts.gm),
+    sizeLabel: '38 MB',
+    multiChannel: true,
+  },
 ];
+
+/** Multi-instrument General MIDI preset (128 instruments + drums). */
+export const GM_TIMBRE_ID = 'musescore_general_gm';
 
 /** Timbre preselected on first load: studio Steinway, small enough to start quickly. */
 export const DEFAULT_TIMBRE_ID = 'abbey_steinway_d';
@@ -173,11 +188,13 @@ export class StudioGrandPianoPlayer {
   private salLoadPromise: Promise<void> | null = null;
   private activeVoices: ActiveMultiVoice[] = [];
 
-  // Engine B: SpessaSynth AudioWorklet SoundFont2 Engine (routed DRY into Master Acoustic Chain)
+  // Engine B: SpessaSynth AudioWorklet SoundFont2/3 Engine (routed DRY into Master Acoustic Chain)
   private sfSynth: WorkletSynthesizer | null = null;
   private sf2Cache = new Map<string, ArrayBuffer>();
   private sf2CacheOrder: string[] = [];
   private activeSf2Id: string | null = null;
+  private activeMultiChannel = false;
+  private channelPrograms = new Int16Array(16).fill(-1);
 
   public activePresetId = DEFAULT_TIMBRE_ID;
   public activeEngine: 'salamander_multi' | 'sf2' = 'salamander_multi';
@@ -522,16 +539,22 @@ export class StudioGrandPianoPlayer {
     buf: ArrayBuffer,
     label: DisplayText,
     onStatus?: (loading: boolean, text: DisplayText) => void,
+    multiChannel = false,
   ): Promise<void> {
     onStatus?.(true, message("初始化 AudioWorklet 并装载 {0}...", label));
     const synth = await this.ensureSf2Worklet();
     await synth.soundBankManager.addSoundBank(buf.slice(0), 'main', 0);
+    this.channelPrograms.fill(-1);
     synth.programChange(0, 0);
-    // Disable SpessaSynth's built-in Schroeder reverb & chorus so our real Concert Hall IR handles all space!
-    synth.controllerChange(0, 91, 0);
-    synth.controllerChange(0, 93, 0);
+    this.channelPrograms[0] = 0;
+    // Disable SpessaSynth's built-in Schroeder reverb & chorus across all 16 channels so our real Concert Hall IR handles all space!
+    for (let ch = 0; ch < 16; ch++) {
+      synth.controllerChange(ch, 91, 0);
+      synth.controllerChange(ch, 93, 0);
+    }
     this.cacheSf2Buffer(id, buf);
     this.activeSf2Id = id;
+    this.activeMultiChannel = multiChannel;
     this.activeEngine = 'sf2';
     this.activePresetId = id;
     this.ready = true;
@@ -548,6 +571,7 @@ export class StudioGrandPianoPlayer {
 
     if (spec.engine === 'salamander_multi') {
       this.activeEngine = 'salamander_multi';
+      this.activeMultiChannel = false;
       if (this.salReady) {
         this.ready = true;
         onStatus?.(false, message("{0} 就绪", () => spec.shortName));
@@ -563,11 +587,12 @@ export class StudioGrandPianoPlayer {
       return spec;
     }
 
-    // SF2 preset via SpessaSynth AudioWorklet
+    // SF2/SF3 preset via SpessaSynth AudioWorklet
     this.ready = false;
+    const isMulti = Boolean(spec.multiChannel);
     const cached = this.sf2Cache.get(spec.id);
     if (cached) {
-      await this.activateSf2Buffer(spec.id, cached, () => spec.shortName, onStatus);
+      await this.activateSf2Buffer(spec.id, cached, () => spec.shortName, onStatus, isMulti);
       return spec;
     }
 
@@ -581,7 +606,7 @@ export class StudioGrandPianoPlayer {
     });
 
     if (this.activePresetId === spec.id) {
-      await this.activateSf2Buffer(spec.id, ab, () => spec.shortName, onStatus);
+      await this.activateSf2Buffer(spec.id, ab, () => spec.shortName, onStatus, isMulti);
     } else {
       this.cacheSf2Buffer(spec.id, ab);
     }
@@ -598,7 +623,7 @@ export class StudioGrandPianoPlayer {
     onStatus?.(true, message("读取本地音色 {0}...", shortName));
     const ab = await file.arrayBuffer();
     const customId = `custom_${file.name}`;
-    await this.activateSf2Buffer(customId, ab, shortName, onStatus);
+    await this.activateSf2Buffer(customId, ab, shortName, onStatus, true);
     return shortName;
   }
 
@@ -722,12 +747,18 @@ export class StudioGrandPianoPlayer {
       while (this.nextIdx < this.notes.length && this.notes[this.nextIdx].s <= songSec + LOOKAHEAD) {
         const n = this.notes[this.nextIdx++];
         if (n.s > this.lastScheduledSec) this.lastScheduledSec = n.s;
+        const isDrum = n.ch === 9;
+        // Skip percussion when playing through a solo-piano soundbank
+        if (isDrum && !this.activeMultiChannel) continue;
+
         const delta = Math.max(0, n.s - songSec);
         const dur = Math.max(0.06, n.d);
         const onMs = Math.round(delta * 1000);
         const offMs = Math.round((delta + dur) * 1000);
         const pitch = n.p;
         const vel = Math.max(1, Math.min(127, n.v));
+        const ch = this.activeMultiChannel ? (n.ch ?? 0) : 0;
+        const prog = this.activeMultiChannel && ch !== 9 ? (n.prog ?? 0) : 0;
 
         if (this.activeEngine === 'salamander_multi') {
           this.triggerMultiNote(
@@ -742,22 +773,28 @@ export class StudioGrandPianoPlayer {
           );
         } else if (this.activeEngine === 'sf2' && this.sfSynth) {
           const synth = this.sfSynth;
+          const fireNoteOn = () => {
+            if (!this.isPlaying) return;
+            if (this.activeMultiChannel && ch !== 9 && this.channelPrograms[ch] !== prog) {
+              synth.programChange(ch, prog);
+              this.channelPrograms[ch] = prog;
+            }
+            synth.noteOn(ch, pitch, vel);
+          };
           if (onMs <= 4) {
-            synth.noteOn(0, pitch, vel);
+            fireNoteOn();
           } else {
-            const tOn = window.setTimeout(() => {
-              if (this.isPlaying) synth.noteOn(0, pitch, vel);
-            }, onMs);
+            const tOn = window.setTimeout(fireNoteOn, onMs);
             this.pendingTimers.push(tOn);
           }
           const tOff = window.setTimeout(() => {
-            synth.noteOff(0, pitch);
+            synth.noteOff(ch, pitch);
           }, offMs);
           this.pendingTimers.push(tOff);
         }
 
-        // Notify Sympathetic Resonance AudioWorklet in sync with key-down / damper-drop
-        if (this.sympNode) {
+        // Notify Sympathetic Resonance AudioWorklet only for piano voices (not drums / strings / horns)
+        if (this.sympNode && !isDrum && (!this.activeMultiChannel || prog < 8)) {
           const port = this.sympNode.port;
           if (onMs <= 4) {
             port.postMessage({ type: 'noteOn', midi: pitch, vel });
@@ -864,21 +901,54 @@ export class StudioGrandPianoPlayer {
       wet.connect(offLimiter);
     }
 
-    // 3. Feed active piano source into offDry
+    // 3. Feed active piano or multi-instrument GM source into offDry
     if (sfBuf) {
       await offCtx.audioWorklet.addModule('/spessa/spessasynth_processor.min.js');
       const offSynth = new WorkletSynthesizer(offCtx);
       offSynth.connect(offDry);
       await offSynth.isReady;
-      // Disable built-in reverb so our real Concert Hall IR handles all reverb
-      offSynth.controllerChange(0, 91, 0);
-      offSynth.controllerChange(0, 93, 0);
-      offSynth.midiChannels[0]?.lockController(91 as never, true);
+      // Disable built-in reverb across all 16 channels so our real Concert Hall IR handles all reverb
+      for (let ch = 0; ch < 16; ch++) {
+        offSynth.controllerChange(ch, 91, 0);
+        offSynth.controllerChange(ch, 93, 0);
+        offSynth.midiChannels[ch]?.lockController(91 as never, true);
+      }
 
-      const shiftedNotes = notes.map((n) => ({ ...n, s: n.s + leadIn }));
-      const midiBytes = notesToMidiBytes(shiftedNotes, 'PianoFlow');
+      const isMultiRender = this.activeMultiChannel && notes.some((n) => (n.ch ?? 0) !== 0 || (n.prog ?? 0) !== 0);
+      let midiBytes: Uint8Array;
+      if (isMultiRender) {
+        const midi = new Midi();
+        midi.header.setTempo(120);
+        const byChan = new Map<string, SimpleNote[]>();
+        for (const n of notes) {
+          const key = `${n.ch ?? 0}:${n.prog ?? 0}`;
+          let arr = byChan.get(key);
+          if (!arr) { arr = []; byChan.set(key, arr); }
+          arr.push(n);
+        }
+        for (const [key, list] of byChan.entries()) {
+          const [chStr, progStr] = key.split(':');
+          const tr = midi.addTrack();
+          tr.channel = Number(chStr);
+          if (tr.channel !== 9) tr.instrument.number = Number(progStr);
+          for (const n of list) {
+            tr.addNote({
+              midi: Math.max(0, Math.min(127, Math.round(n.p))),
+              time: Math.max(0, n.s + leadIn),
+              duration: Math.max(0.03, n.d),
+              velocity: Math.max(1, Math.min(127, n.v)) / 127,
+            });
+          }
+        }
+        midiBytes = midi.toArray();
+      } else {
+        const shiftedNotes = notes
+          .filter((n) => n.ch !== 9)
+          .map((n) => ({ ...n, s: n.s + leadIn }));
+        midiBytes = notesToMidiBytes(shiftedNotes, 'PianoFlow');
+      }
       const { BasicMIDI } = await import('spessasynth_core');
-      const basicMidi = BasicMIDI.fromArrayBuffer(midiBytes.buffer as ArrayBuffer);
+      const basicMidi = BasicMIDI.fromArrayBuffer(midiBytes.slice().buffer);
       await offSynth.startOfflineRender({
         midiSequence: basicMidi,
         loopCount: 0,

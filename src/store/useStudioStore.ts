@@ -26,6 +26,7 @@ import {
 import {
   DEFAULT_TIMBRE,
   DEFAULT_TIMBRE_ID,
+  GM_TIMBRE_ID,
   HALL_IR_PRESETS,
   PIANO_PRESETS,
 } from '../engine/pianoAudio';
@@ -124,7 +125,13 @@ export function getLiveSession(): LiveConductorSession | null {
 
 export interface StudioState {
   historyWarning: DisplayText;
-  openPerformanceMidi: (bytes: Uint8Array<ArrayBuffer>, title: string, label: string | null, notation?: SavedNotation) => void;
+  openPerformanceMidi: (
+    bytes: Uint8Array<ArrayBuffer>,
+    title: string,
+    label: string | null,
+    notation?: SavedNotation,
+    options?: { autoShowSheet?: boolean; isTranscribed?: boolean },
+  ) => void;
   openGeneration: (id: number) => Promise<boolean>;
   // Engine status pills
   wasmReady: boolean;
@@ -176,6 +183,9 @@ export interface StudioState {
   scoreDuration: number;
   rawAnnotations: RawArpeggioAnnotation[];
   midiNotation: boolean;
+  autoShowSheet: boolean;
+  suppressMissingOriginal: boolean;
+  isMultiInstrument: boolean;
   loadSheetPages: (() => Promise<string[]>) | null;
   totalBars: number;
   takes: TakeRecord[];
@@ -290,38 +300,92 @@ export const useStudioStore = create<StudioState>((set, get) => {
 
   return {
     historyWarning: '',
-    openPerformanceMidi: (bytes, title, label, notation) => {
+    openPerformanceMidi: (bytes, title, label, notation, options) => {
       const st = get();
       if (st.busy || st.liveActive) throw new LocalizedError("请在当前演奏生成结束后试听。");
       const midi = new Midi(bytes);
-      const notes = midi.tracks.filter(track => track.channel !== 9).flatMap(track => {
-        const strikes = track.notes.map(n => ({p:n.midi, s:n.time, d:n.duration, v:Math.round(n.velocity*127)}));
-        const pedal = (track.controlChanges[64] ?? []).map(cc => ({
-          number:64 as const, time:cc.time, value:Math.round(cc.value*127),
-        }));
-        return withSustain(strikes, pedal);
-      }).sort((a,b) => a.s-b.s);
+      const isMultiInstrument = midi.tracks.some(
+        (track) => track.notes.length > 0 && (track.channel === 9 || (track.instrument?.number ?? 0) !== 0),
+      );
+      const notes = midi.tracks
+        .filter((track) => track.notes.length > 0 && (isMultiInstrument || track.channel !== 9))
+        .flatMap((track) => {
+          const ch = track.channel;
+          const prog = ch === 9 ? 0 : (track.instrument?.number ?? 0);
+          const strikes = track.notes.map((n) => ({
+            p: n.midi,
+            s: n.time,
+            d: n.duration,
+            v: Math.round(n.velocity * 127),
+            ...(isMultiInstrument ? { ch, prog } : {}),
+          }));
+          const pedal =
+            ch === 9
+              ? []
+              : (track.controlChanges[64] ?? []).map((cc) => ({
+                  number: 64 as const,
+                  time: cc.time,
+                  value: Math.round(cc.value * 127),
+                }));
+          return withSustain(strikes, pedal);
+        })
+        .sort((a, b) => a.s - b.s);
       if (!notes.length) throw new LocalizedError("无法打开这份演奏 MIDI。");
-      const duration = notes.reduce((end,n) => Math.max(end, n.s+n.d),0);
+      const duration = notes.reduce((end, n) => Math.max(end, n.s + n.d), 0);
       const scoreMidi = notation ? new Midi() : midi;
       if (notation) scoreMidi.fromJSON(notation.score);
-      const source = new File([bytes], title+'.mid', {type:'audio/midi'});
+      const source = new File([bytes], title + '.mid', { type: 'audio/midi' });
       const take: TakeRecord = {
-        id:crypto.randomUUID(), model:'midi', label:label || message("最终演奏"), subtitle:fmtTime(duration),
-        seed:0, scoreClock:notation?.clock, finalMidi:bytes, rawNotes:notes, rawDuration:duration, restoredNotes:notes,
-        restoredDuration:duration, arpeggios:[],
+        id: crypto.randomUUID(),
+        model: 'midi',
+        label: label || message("最终演奏"),
+        subtitle: fmtTime(duration),
+        seed: 0,
+        scoreClock: notation?.clock,
+        finalMidi: bytes,
+        rawNotes: notes,
+        rawDuration: duration,
+        restoredNotes: notes,
+        restoredDuration: duration,
+        arpeggios: [],
       };
       pianoPlayer.stop(true);
       pianoPlayer.setTrack(notes, duration);
       pianoPlayer.seek(0);
-      const lastTick = midi.tracks.reduce((last, track) => Math.max(last, track.notes.at(-1)?.ticks ?? 0),0);
-      set({ performanceTitle:title, performanceSource:null, ornaments:[], savedNotation:notation ?? null, scoreMidi, scoreNotes:notes,
-        scoreDuration:duration, totalBars:notation?.bars ?? (1 + Math.floor(midi.header.ticksToMeasures(lastTick))),
-        takes:[take], activeTakeId:take.id, activeTrack:'final_restored', rawAnnotations:[], writtenChords:notation?.writtenChords ?? [],
-        loadSheetPages:notation ? async () => notation.pages : importedSheetLoader({midiFile:source, title, composer:''}),
-        midiNotation:notation?.midiNotation ?? true,
-        isPlaying:false, progressMsg:'', progressPct:100, errorMsg:'' });
-      if (!st.pianoReady && !st.pianoLoading) void st.switchTimbre(st.activeTimbreId);
+      const lastTick = midi.tracks.reduce((last, track) => Math.max(last, track.notes.at(-1)?.ticks ?? 0), 0);
+      set({
+        performanceTitle: title,
+        performanceSource: null,
+        ornaments: [],
+        savedNotation: notation ?? null,
+        scoreMidi,
+        scoreNotes: notes,
+        scoreDuration: duration,
+        totalBars: notation?.bars ?? (1 + Math.floor(midi.header.ticksToMeasures(lastTick))),
+        takes: [take],
+        activeTakeId: take.id,
+        activeTrack: 'final_restored',
+        rawAnnotations: [],
+        writtenChords: notation?.writtenChords ?? [],
+        loadSheetPages: notation ? async () => notation.pages : importedSheetLoader({ midiFile: source, title, composer: '' }),
+        midiNotation: notation?.midiNotation ?? true,
+        autoShowSheet: Boolean(options?.autoShowSheet),
+        suppressMissingOriginal: Boolean(options?.isTranscribed),
+        isMultiInstrument,
+        isPlaying: false,
+        progressMsg: '',
+        progressPct: 100,
+        errorMsg: '',
+      });
+      if (isMultiInstrument) {
+        if (st.activeTimbreId !== GM_TIMBRE_ID || (!st.pianoReady && !st.pianoLoading)) {
+          void st.switchTimbre(GM_TIMBRE_ID);
+        }
+      } else if (st.activeTimbreId === GM_TIMBRE_ID) {
+        void st.switchTimbre(DEFAULT_TIMBRE_ID);
+      } else if (!st.pianoReady && !st.pianoLoading) {
+        void st.switchTimbre(st.activeTimbreId);
+      }
     },
     openGeneration: async id => {
       const previous = get();
@@ -352,6 +416,7 @@ export const useStudioStore = create<StudioState>((set, get) => {
         pianoPlayer.seek(0);
         set({
           ...session, ornaments:session.ornaments ?? [], savedNotation:null, scoreMidi, isPlaying: false, activeTrack: 'final_restored',
+          autoShowSheet: false, suppressMissingOriginal: false, isMultiInstrument: false,
           loadSheetPages: () => pending ??= loadPages().catch(e => { pending = undefined; throw e; }),
           stages: { ...session.stages, st5: get().stages.st5 }, progressMsg: '', progressPct: 100,
         });
@@ -422,6 +487,9 @@ export const useStudioStore = create<StudioState>((set, get) => {
     scoreDuration: 0,
     rawAnnotations: [],
     midiNotation: false,
+    autoShowSheet: false,
+    suppressMissingOriginal: false,
+    isMultiInstrument: false,
     loadSheetPages: null,
     totalBars: 0,
     takes: [],
@@ -753,6 +821,9 @@ export const useStudioStore = create<StudioState>((set, get) => {
           ortStatus: modelId === 'pianoflow' ? get().ortStatus : modelNames[modelId] + ' · ' + [...backends].join(' / '),
           rawAnnotations: compiled.rawAnnotations,
           midiNotation: imported?.kind === 'midi',
+          autoShowSheet: false,
+          suppressMissingOriginal: false,
+          isMultiInstrument: false,
           loadSheetPages: compiled.loadPages,
           totalBars,
           cues: defaultCuesForBars(totalBars),

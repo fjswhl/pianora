@@ -101,7 +101,7 @@ export default {
     }
     const url = new URL(request.url);
     const revision = url.searchParams.get('rev');
-    if (revision !== null && !/^[a-f0-9]{32}(?:-\d+)?$/.test(revision)) {
+    if (revision !== null && !/^[a-f0-9]{32,40}(?:-\d+)?$/.test(revision)) {
       return new Response('Invalid asset revision', { status: 400 });
     }
 

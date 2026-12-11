@@ -1,7 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
-import { LiquidMaterial } from "./liquid-material"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
@@ -47,7 +46,6 @@ function Button({
   variant = "default",
   size = "default",
   asChild = false,
-  children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -55,22 +53,14 @@ function Button({
   }) {
   const Comp = asChild ? Slot.Root : "button"
 
-  // Dense text actions use the shared DOM refraction filter. Solid buttons
-  // also get the upstream press spring, including buttons rendered as links.
-  const solid = variant === "default" || variant === "destructive" || variant === "secondary" || variant === "surface"
-
   return (
     <Comp
-      data-glass-host={solid ? "" : undefined}
       data-slot="button"
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    >
-      {solid && <LiquidMaterial material={variant === "surface" ? "clear" : "tinted"} />}
-      {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
-    </Comp>
+    />
   )
 }
 

@@ -36,11 +36,9 @@ with sync_playwright() as pw:
         else:
             composer.press("Enter")
             options = menu.get_by_role("option")
-            # Catalog pages arrive asynchronously and can reorder the composer list.
-            expect(menu_option(composer, "Bach")).to_be_attached()
             expect(options.first).to_be_focused()
             page.keyboard.press("ArrowDown")
-            expect(menu.locator('[role="option"]:focus:not([data-value=""])')).to_have_count(1)
+            expect(options.nth(1)).to_be_focused()
             page.keyboard.press("Enter")
             expect(composer).not_to_have_attribute("data-value", "")
             choose_option(composer, "Bach")

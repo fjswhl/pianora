@@ -3,7 +3,6 @@ import { BookOpen, Disc3, LibraryBig, SlidersHorizontal, X } from 'lucide-react'
 import { facets, type Dimension, type Selections } from '../../../catalog/discovery';
 import { t } from '../../i18n';
 import type { MessageKey } from '../../i18n/catalog';
-import { LiquidMaterial } from '../ui/liquid-material';
 import { Button } from '../ui/button';
 import { Select, SelectOption } from '../ui/select';
 
@@ -19,8 +18,7 @@ export function LibraryViews({ mode, change }: { mode: Mode; change: (mode: Mode
       {(Object.keys(views) as Mode[]).map((view) => {
         const { icon: Icon, label } = views[view];
         return (
-          <Button key={view} data-glass-host={mode === view ? '' : undefined} variant="ghost" aria-pressed={mode === view} onClick={() => change(view)}>
-            {mode === view && <LiquidMaterial material="clear" />}
+          <Button key={view} variant="ghost" aria-pressed={mode === view} onClick={() => change(view)}>
             <Icon aria-hidden="true" />
             {t(label)}
           </Button>

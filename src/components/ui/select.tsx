@@ -1,7 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Select as Menu } from 'radix-ui';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
-import { LiquidMaterial } from './liquid-material';
 import { cn } from '@/lib/utils';
 
 // Radix reserves the empty string for placeholders. Catalogue filters use it for "all".
@@ -19,9 +18,8 @@ export function Select({ value, onValueChange, disabled, className, wrapperClass
   return (
     <div className={cn('min-w-0 w-fit', wrapperClassName)}>
       <Menu.Root value={keyFor(value)} onValueChange={key => onValueChange(key.slice(1))} disabled={disabled}>
-        <Menu.Trigger data-glass-host="" {...props} className={cn('choice-trigger', className)} data-size={size} data-value={value}>
-          <LiquidMaterial material="clear" />
-          <Menu.Value data-choice-value="" />
+        <Menu.Trigger {...props} className={cn('choice-trigger', className)} data-size={size} data-value={value}>
+          <Menu.Value />
           <Menu.Icon asChild><ChevronDown size={16} aria-hidden="true" /></Menu.Icon>
         </Menu.Trigger>
         <Menu.Portal>

@@ -91,8 +91,8 @@ function Login() {
   }, []);
   if (!ready) return null;
   return <SignIn routing="hash" withSignUp oauthFlow="popup" appearance={{
-    variables:{colorPrimary:'#743653', colorForeground:'#2b202c', colorBackground:'transparent', borderRadius:'14px'},
-    elements:{rootBox:{maxWidth:'100%'}, cardBox:{maxWidth:'100%',boxShadow:'none',border:'1px solid #ffffffa8'}},
+    variables:{colorPrimary:'#28513d', borderRadius:'8px'},
+    elements:{rootBox:{maxWidth:'100%'}, cardBox:{maxWidth:'100%',boxShadow:'none',border:'1px solid #d8dcd1'}},
   }}/>;
 }
 

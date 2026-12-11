@@ -18,7 +18,6 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    rollupOptions: { input: { app: 'index.html', shared: 'shared.html' } },
   },
   server: {
     proxy: Object.fromEntries(['/api/catalog/', '/presets/'].map(path => [path, {

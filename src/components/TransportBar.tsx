@@ -1,4 +1,3 @@
-import { LiquidMaterial } from './ui/liquid-material';
 import { Slider } from './ui/slider';
 import { t, display } from '../i18n';
 import { useEffect, useRef } from 'react';
@@ -68,8 +67,7 @@ export function PlayerBar({ title }: { title: string }) {
         <div className="player-caption"><b title={title}>{title}</b><span>{trackName}</span></div>
       </div>
       <div className="player-controls">
-        <button id="playBtn" data-glass-host="" disabled={!hasScore || !pianoReady || liveActive} onClick={togglePlay} aria-keyshortcuts="Space" title={`${isPlaying ? t("暂停") : t("播放")} (Space)`}>
-          <LiquidMaterial />
+        <button id="playBtn" disabled={!hasScore || !pianoReady || liveActive} onClick={togglePlay} aria-keyshortcuts="Space" title={`${isPlaying ? t("暂停") : t("播放")} (Space)`}>
           {isPlaying ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" style={{ marginLeft: 2 }} />}
           <span className="sr-only">{isPlaying ? t("暂停") : t("播放")}</span>
         </button>

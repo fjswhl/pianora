@@ -15,7 +15,7 @@ const manifest = {};
 
 async function source(asset) {
   try {
-    return { bytes: await readFile('public' + asset.path), etag: null };
+    return await readFile('public' + asset.path);
   } catch (err) {
     if (err.code !== 'ENOENT') throw err;
   }
@@ -24,24 +24,13 @@ async function source(asset) {
   const url = new URL(asset.path, process.env.PIANORA_PACK_ORIGIN);
   url.searchParams.set('rev', asset.revision);
   const headers = { 'Accept-Encoding': 'identity' };
-  let fetchUrl = url;
   let size = 0;
-  let etag = null;
   for (let attempt = 1; ; attempt++) {
     try {
-      let head = await fetch(fetchUrl, { method: 'HEAD', redirect: 'error', headers, signal: AbortSignal.timeout(30000) });
-      // Existing deployed Worker rejects non-32-char R2 ETags on ?rev= with 400; fall back and verify ETag directly.
-      if (head.status === 400 && fetchUrl.searchParams.has('rev')) {
-        const plainUrl = new URL(asset.path, process.env.PIANORA_PACK_ORIGIN);
-        head = await fetch(plainUrl, { method: 'HEAD', redirect: 'error', headers, signal: AbortSignal.timeout(30000) });
-        fetchUrl = plainUrl;
-      }
+      const head = await fetch(url, { method: 'HEAD', redirect: 'error', headers, signal: AbortSignal.timeout(30000) });
       size = Number(head.headers.get('content-length'));
-      etag = (head.headers.get('etag') ?? '').replace(/^W\/|"/g, '') || null;
       if (!head.ok || !Number.isSafeInteger(size) || size <= 0)
         throw new Error('Cannot determine release size: ' + asset.path + ' (status=' + head.status + ')');
-      if (etag && etag !== asset.revision)
-        throw new Error('Unexpected ETag for ' + asset.path + ': ' + etag + ' !== ' + asset.revision);
       break;
     } catch (error) {
       if (attempt === 3) throw error;
@@ -54,7 +43,7 @@ async function source(asset) {
     const end = Math.min(size, begin + rangeSize) - 1;
     for (let attempt = 1; ; attempt++) {
       try {
-        const response = await fetch(fetchUrl, {
+        const response = await fetch(url, {
           headers: { ...headers, Range: `bytes=${begin}-${end}` },
           redirect: 'error', signal: AbortSignal.timeout(45000),
         });
@@ -72,21 +61,16 @@ async function source(asset) {
       }
     }
   }
-  return { bytes, etag };
+  return bytes;
 }
 
 try {
   await mkdir(staging, { recursive: true });
   for (const asset of assets) {
-    const loaded = await source(asset);
-    if (!loaded) continue;
-    const { bytes, etag } = loaded;
-    const md5 = hash('md5', bytes);
-    const isMd5Revision = Boolean(asset.revision && /^[a-f0-9]{32}$/.test(asset.revision));
-    if (isMd5Revision && asset.revision !== md5) throw new Error('Unexpected release ' + asset.path);
-    if (asset.revision && !isMd5Revision && etag && etag !== asset.revision)
-      throw new Error('Unexpected ETag release ' + asset.path);
-    const revision = asset.revision ?? md5;
+    const bytes = await source(asset);
+    if (!bytes) continue;
+    const revision = hash('md5', bytes);
+    if (asset.revision && asset.revision !== revision) throw new Error('Unexpected release ' + asset.path);
     const stride = asset.path.endsWith('.onnx') ? 4 : asset.path.endsWith('.sf2') ? 2 : 1;
     const parts = [];
     let wire = 0;

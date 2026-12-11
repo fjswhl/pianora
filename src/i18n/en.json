@@ -760,5 +760,17 @@
   "MuScriptor 专注精准听音（音高与节奏），不预测按键力度与踏板。扒谱后点击「导入乐谱台」，即可自动生成分左右手五线谱，并用 PianoFlow AI 补全真实演奏强弱与踏板！": "MuScriptor focuses on pitch and timing without velocity or pedaling. Click “Import to Score Editor” to engrave a two-hand grand staff and let PianoFlow restore expressive dynamics and sustain pedaling!",
   "音频扒谱失败，请检查文件格式或浏览器 WebGPU 支持。": "Audio transcription failed. Check the file format or browser WebGPU support.",
   "无法启动麦克风录音，请确认已授予麦克风权限。": "Could not start microphone recording. Please allow microphone access.",
-  "实时录音扒谱失败。": "Live recording transcription failed."
+  "实时录音扒谱失败。": "Live recording transcription failed.",
+  "上传音频 / 录屏": "Upload Audio / Video",
+  "拖入钢琴录音或手机录屏视频，点击选择文件": "Drop a piano recording or phone screen-recording video here",
+  "支持 MP3 / WAV / OGG / M4A / FLAC 以及 MP4 / MOV 录屏视频（自动提取音轨，绝不上传服务器）": "Supports MP3 / WAV / OGG / M4A / FLAC plus MP4 / MOV screen recordings (extracts audio locally, never uploaded)",
+  "更换文件": "Change file",
+  "选择音频 / 录屏": "Choose audio / video",
+  "正在无损内录标签页 / 系统声音（每 5 秒自动识别一段）· 已完成 {0} 段 / 队列 {1} 段": "Capturing tab / system audio (transcribing every 5s) · {0} done / {1} queued",
+  "麦克风录音中（已关闭人声降噪，每 5 秒自动识别一段）· 已完成 {0} 段 / 队列 {1} 段": "Mic recording (voice DSP off, transcribing every 5s) · {0} done / {1} queued",
+  "支持麦克风直录真钢/电钢，或在电脑浏览器中直接内录网页标签页/系统播放的钢琴声": "Record live piano via microphone, or capture tab/system audio directly on desktop browsers.",
+  "点击开始麦克风录音。如需无损内录手机播放的音乐，请先用系统录屏录下，再切回「上传音频 / 录屏」直接从相册选择视频。": "Tap to record via microphone. To capture music playing on your phone losslessly, use screen recording and pick the video in “Upload Audio / Video”.",
+  "开始麦克风录音": "Start mic recording",
+  "内录标签页 / 系统声音": "Capture tab / system audio",
+  "无法内录标签页/系统声音，请确认已勾选「共享音频」。": "Could not capture tab/system audio. Make sure “Share audio” is checked in the browser prompt."
 }

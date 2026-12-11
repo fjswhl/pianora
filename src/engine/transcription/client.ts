@@ -3,7 +3,13 @@
  */
 
 import TranscribeWorker from './transcribe.worker?worker';
-import { LiveMicCapture } from './micCapture';
+import {
+  LiveMicCapture,
+  supportsSystemAudioCapture,
+  type CaptureSource,
+} from './micCapture';
+
+export { supportsSystemAudioCapture, type CaptureSource };
 
 export interface TranscriberModelStatus {
   phase: 'idle' | 'loading' | 'ready' | 'error';
@@ -139,7 +145,7 @@ export function abortTranscription(): void {
   worker?.postMessage({ type: 'abort' });
 }
 
-/** Decode any browser-supported audio file (MP3/WAV/OGG/M4A/FLAC) to 16 kHz mono PCM. */
+/** Decode any browser-supported audio or video file (MP3/WAV/OGG/M4A/FLAC/MP4/MOV) to 16 kHz mono PCM. */
 export async function decodeAudioFileTo16k(file: File): Promise<{ pcm16k: Float32Array; durationSec: number }> {
   const ab = await file.arrayBuffer();
   const AudioCtx =
@@ -147,7 +153,12 @@ export async function decodeAudioFileTo16k(file: File): Promise<{ pcm16k: Float3
     (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new AudioCtx();
   try {
-    const decoded = await ctx.decodeAudioData(ab.slice(0));
+    let decoded: AudioBuffer;
+    try {
+      decoded = await ctx.decodeAudioData(ab.slice(0));
+    } catch {
+      throw new Error('无法解析该文件的音轨，请确认音频或录屏视频包含声音且格式受浏览器支持。');
+    }
     const targetLen = Math.max(1, Math.ceil(decoded.duration * 16000));
     const offline = new OfflineAudioContext(1, targetLen, 16000);
     const src = offline.createBufferSource();
@@ -202,8 +213,9 @@ export interface LiveSessionController {
   cancel: () => Promise<void>;
 }
 
-/** Start a real-time microphone recording + 5-second streaming transcription session. */
+/** Start a real-time microphone or desktop system/tab audio streaming transcription session. */
 export async function startLiveRecordingTranscription(opts: {
+  source?: CaptureSource;
   pianoOnly: boolean;
   bpm: number | null;
   timeSigNum: number;
@@ -211,11 +223,13 @@ export async function startLiveRecordingTranscription(opts: {
   metronomeEnabled: boolean;
   onLevel?: (rms: number) => void;
   onElapsed?: (seconds: number) => void;
+  onExternalStop?: () => void;
   onNotes?: (events: LiveNoteEvent[]) => void;
   onLiveProgress?: (processed: number, queued: number) => void;
 }): Promise<LiveSessionController> {
   const w = getWorker();
   const instruments = opts.pianoOnly ? ['acoustic_piano'] : [];
+  const source: CaptureSource = opts.source ?? 'mic';
 
   let resolveComplete!: (res: TranscriptionDoneResult) => void;
   let rejectComplete!: (err: Error) => void;
@@ -225,9 +239,10 @@ export async function startLiveRecordingTranscription(opts: {
   });
 
   // 1. Initialize worker live session (loads model first if not cached yet)
+  const prefix = source === 'system' ? 'system-audio' : 'live-recording';
   await new Promise<void>((resolve, reject) => {
     activeCb = {
-      filename: `live-recording-${new Date().toISOString().slice(11, 19).replace(/:/g, '')}.mid`,
+      filename: `${prefix}-${new Date().toISOString().slice(11, 19).replace(/:/g, '')}.mid`,
       onNotes: opts.onNotes,
       onLiveProgress: opts.onLiveProgress,
       onLiveReady: resolve,
@@ -248,13 +263,15 @@ export async function startLiveRecordingTranscription(opts: {
     });
   });
 
-  // 2. Start microphone AudioWorklet capture
+  // 2. Start microphone or desktop tab/system audio AudioWorklet capture
   const mic = new LiveMicCapture({
+    source,
     metronomeEnabled: opts.metronomeEnabled,
     bpm: opts.bpm ?? 100,
     beatsPerBar: opts.timeSigNum,
     onLevel: opts.onLevel,
     onElapsed: opts.onElapsed,
+    onExternalStop: opts.onExternalStop,
     onChunk: (pcm16k, chunkIndex, rms) => {
       w.postMessage({ type: 'live_chunk', pcm16k, chunkIndex, rms }, [pcm16k.buffer]);
     },

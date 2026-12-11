@@ -5,6 +5,7 @@ import {
   FileAudio,
   Loader2,
   Mic,
+  MonitorSpeaker,
   Music2,
   Sparkles,
   Square,
@@ -18,7 +19,9 @@ import {
   preloadTranscriberModel,
   startLiveRecordingTranscription,
   subscribeTranscriberStatus,
+  supportsSystemAudioCapture,
   transcribeAudioFile,
+  type CaptureSource,
   type LiveNoteEvent,
   type LiveSessionController,
   type TranscriberModelStatus,
@@ -78,14 +81,16 @@ export default function TranscribePanel({
   const [dragging, setDragging] = useState(false);
   const [chunkProgress, setChunkProgress] = useState<{ completed: number; total: number } | null>(null);
 
-  // Live mic state
+  // Live mic / system audio state
   const [micLevel, setMicLevel] = useState(0);
   const [micElapsed, setMicElapsed] = useState(0);
+  const [activeSource, setActiveSource] = useState<CaptureSource>('mic');
   const [liveStats, setLiveStats] = useState<{ processed: number; queued: number }>({
     processed: 0,
     queued: 0,
   });
   const liveCtrlRef = useRef<LiveSessionController | null>(null);
+  const canSystemAudio = supportsSystemAudioCapture();
 
   // Results & errors
   const [result, setResult] = useState<TranscriptionDoneResult | null>(null);
@@ -276,8 +281,9 @@ export default function TranscribePanel({
     }
   };
 
-  const handleStartMic = async () => {
+  const handleStartCapture = async (source: CaptureSource) => {
     resetPreview();
+    setActiveSource(source);
     setMicLevel(0);
     setMicElapsed(0);
     setLiveStats({ processed: 0, queued: 0 });
@@ -286,19 +292,29 @@ export default function TranscribePanel({
 
     try {
       const ctrl = await startLiveRecordingTranscription({
+        source,
         pianoOnly,
         bpm,
         timeSigNum,
         timeSigDen,
-        metronomeEnabled: metronome,
+        metronomeEnabled: source === 'mic' && metronome,
         onLevel: setMicLevel,
         onElapsed: setMicElapsed,
+        onExternalStop: () => {
+          void handleStopMic();
+        },
         onNotes: handleNoteBatch,
         onLiveProgress: (processed, queued) => setLiveStats({ processed, queued }),
       });
       liveCtrlRef.current = ctrl;
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : t('无法启动麦克风录音，请确认已授予麦克风权限。'));
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : source === 'system'
+            ? t('无法内录标签页/系统声音，请确认已勾选「共享音频」。')
+            : t('无法启动麦克风录音，请确认已授予麦克风权限。'),
+      );
       setPhase('idle');
     }
   };
@@ -373,7 +389,7 @@ export default function TranscribePanel({
             onClick={() => setMode('upload')}
           >
             <Upload size={14} className="mr-1.5 inline" />
-            {t('上传音频')}
+            {t('上传音频 / 录屏')}
           </button>
           <button
             type="button"
@@ -470,10 +486,10 @@ export default function TranscribePanel({
               ) : (
                 <div className="flex flex-col items-center gap-1">
                   <p className="m-0 text-sm font-medium text-foreground">
-                    {t('拖入钢琴录音或点击选择音频文件')}
+                    {t('拖入钢琴录音或手机录屏视频，点击选择文件')}
                   </p>
                   <p className="m-0 text-xs text-muted-foreground">
-                    {t('支持 MP3 / WAV / OGG / M4A / FLAC，音频仅在本机浏览器内处理，绝不上传服务器')}
+                    {t('支持 MP3 / WAV / OGG / M4A / FLAC 以及 MP4 / MOV 录屏视频（自动提取音轨，绝不上传服务器）')}
                   </p>
                 </div>
               )}
@@ -481,10 +497,10 @@ export default function TranscribePanel({
               <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
                 <label className={buttonVariants({ variant: selectedFile ? 'outline' : 'default' })}>
                   <Upload size={15} />
-                  {selectedFile ? t('更换音频') : t('选择音频文件')}
+                  {selectedFile ? t('更换文件') : t('选择音频 / 录屏')}
                   <input
                     type="file"
-                    accept="audio/*,.mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus"
+                    accept="audio/*,video/*,.mp3,.wav,.ogg,.oga,.m4a,.aac,.flac,.opus,.mp4,.mov,.webm,.mkv"
                     className="sr-only"
                     disabled={busy}
                     onChange={(e) => {
@@ -541,18 +557,30 @@ export default function TranscribePanel({
 
               <p className="m-0 text-xs text-muted-foreground">
                 {phase === 'running'
-                  ? t('录音中（已关闭人声降噪，每 5 秒自动识别一段）· 已完成 {0} 段 / 队列 {1} 段', liveStats.processed, liveStats.queued)
+                  ? activeSource === 'system'
+                    ? t('正在无损内录标签页 / 系统声音（每 5 秒自动识别一段）· 已完成 {0} 段 / 队列 {1} 段', liveStats.processed, liveStats.queued)
+                    : t('麦克风录音中（已关闭人声降噪，每 5 秒自动识别一段）· 已完成 {0} 段 / 队列 {1} 段', liveStats.processed, liveStats.queued)
                   : phase === 'finishing'
                     ? t('正在完成最后一段尾音识别并生成 MIDI…')
-                    : t('点击开始录音，直接弹奏真钢/电钢或播放外放，系统每 5 秒实时流式转成音符')}
+                    : canSystemAudio
+                      ? t('支持麦克风直录真钢/电钢，或在电脑浏览器中直接内录网页标签页/系统播放的钢琴声')
+                      : t('点击开始麦克风录音。如需无损内录手机播放的音乐，请先用系统录屏录下，再切回「上传音频 / 录屏」直接从相册选择视频。')}
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 {phase !== 'running' && phase !== 'finishing' ? (
-                  <Button type="button" onClick={handleStartMic}>
-                    <Mic size={15} />
-                    {t('开始实时录音扒谱')}
-                  </Button>
+                  <>
+                    <Button type="button" onClick={() => handleStartCapture('mic')}>
+                      <Mic size={15} />
+                      {t('开始麦克风录音')}
+                    </Button>
+                    {canSystemAudio && (
+                      <Button type="button" variant="outline" onClick={() => handleStartCapture('system')}>
+                        <MonitorSpeaker size={15} />
+                        {t('内录标签页 / 系统声音')}
+                      </Button>
+                    )}
+                  </>
                 ) : (
                   <>
                     <Button

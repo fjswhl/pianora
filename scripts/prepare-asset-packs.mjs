@@ -24,10 +24,19 @@ async function source(asset) {
   const url = new URL(asset.path, process.env.PIANORA_PACK_ORIGIN);
   url.searchParams.set('rev', asset.revision);
   const headers = { 'Accept-Encoding': 'identity' };
-  const head = await fetch(url, { method: 'HEAD', redirect: 'error', headers, signal: AbortSignal.timeout(30000) });
-  const size = Number(head.headers.get('content-length'));
-  if (!head.ok || !Number.isSafeInteger(size) || size <= 0)
-    throw new Error('Cannot determine release size: ' + asset.path);
+  let size = 0;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const head = await fetch(url, { method: 'HEAD', redirect: 'error', headers, signal: AbortSignal.timeout(30000) });
+      size = Number(head.headers.get('content-length'));
+      if (!head.ok || !Number.isSafeInteger(size) || size <= 0)
+        throw new Error('Cannot determine release size: ' + asset.path + ' (status=' + head.status + ')');
+      break;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+    }
+  }
   const bytes = Buffer.allocUnsafe(size);
   const rangeSize = 8 * 1024 * 1024;
   for (let begin = 0; begin < size; begin += rangeSize) {

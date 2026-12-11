@@ -13,12 +13,23 @@
 const TARGET_SR = 16000;
 const CHUNK_SAMPLES = TARGET_SR * 5; // 80,000 samples (5.0 s)
 
+export type CaptureSource = 'mic' | 'system';
+
+/** Desktop Chrome/Edge support tab/system audio capture via getDisplayMedia; mobile browsers do not. */
+export function supportsSystemAudioCapture(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) return false;
+  return typeof navigator.mediaDevices?.getDisplayMedia === 'function';
+}
+
 export interface MicCaptureOptions {
+  source?: CaptureSource;
   metronomeEnabled?: boolean;
   bpm?: number;
   beatsPerBar?: number;
   onLevel?: (rms: number) => void;
   onElapsed?: (seconds: number) => void;
+  onExternalStop?: () => void;
   onChunk: (pcm16k: Float32Array, chunkIndex: number, rms: number) => void;
 }
 
@@ -45,18 +56,44 @@ export class LiveMicCapture {
   }
 
   async start(): Promise<void> {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error('当前浏览器不支持麦克风录音（需要 HTTPS 或 localhost 环境）。');
-    }
+    const source: CaptureSource = this.opts.source ?? 'mic';
 
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        channelCount: 1,
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false,
-      },
-    });
+    if (source === 'system') {
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        throw new Error('当前浏览器不支持录制标签页或系统声音。');
+      }
+      const displayStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        } as MediaTrackConstraints,
+      });
+      if (displayStream.getAudioTracks().length === 0) {
+        for (const tr of displayStream.getTracks()) tr.stop();
+        throw new Error('未获取到系统/标签页声音，请在浏览器弹窗中勾选「共享音频」后重试。');
+      }
+      this.stream = displayStream;
+      const handleEnded = () => {
+        if (this.active) this.opts.onExternalStop?.();
+      };
+      for (const tr of displayStream.getTracks()) {
+        tr.addEventListener('ended', handleEnded, { once: true });
+      }
+    } else {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('当前浏览器不支持麦克风录音（需要 HTTPS 或 localhost 环境）。');
+      }
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      });
+    }
 
     const AudioCtx =
       window.AudioContext ||
@@ -67,7 +104,9 @@ export class LiveMicCapture {
     }
 
     await this.ctx.audioWorklet.addModule('/audio/pcm_recorder_worklet.js');
-    this.sourceNode = this.ctx.createMediaStreamSource(this.stream);
+    // Feed only audio tracks into MediaStreamAudioSourceNode
+    const audioOnlyStream = new MediaStream(this.stream.getAudioTracks());
+    this.sourceNode = this.ctx.createMediaStreamSource(audioOnlyStream);
     this.workletNode = new AudioWorkletNode(this.ctx, 'pianora-pcm-recorder');
 
     const srcRate = this.ctx.sampleRate;
@@ -98,7 +137,7 @@ export class LiveMicCapture {
       /* ignore wake lock denial */
     }
 
-    if (this.opts.metronomeEnabled && this.opts.bpm) {
+    if (source === 'mic' && this.opts.metronomeEnabled && this.opts.bpm) {
       this.startMetronome(this.opts.bpm, this.opts.beatsPerBar ?? 4);
     }
   }

@@ -3,15 +3,25 @@
  */
 
 import TranscribeWorker from './transcribe.worker?worker';
+import type { TranscriberVariant } from '../assetRelease';
 import {
   LiveMicCapture,
   supportsSystemAudioCapture,
   type CaptureSource,
 } from './micCapture';
 
-export { supportsSystemAudioCapture, type CaptureSource };
+export { supportsSystemAudioCapture, type CaptureSource, type TranscriberVariant };
+
+export const TRANSCRIBER_MODELS: Record<
+  TranscriberVariant,
+  { label: string; shortLabel: string; sizeMb: number }
+> = {
+  small: { label: 'MuScriptor-small Q4', shortLabel: 'Small Q4', sizeMb: 58 },
+  medium: { label: 'MuScriptor-medium Q4', shortLabel: 'Medium Q4', sizeMb: 168 },
+};
 
 export interface TranscriberModelStatus {
+  variant: TranscriberVariant;
   phase: 'idle' | 'loading' | 'ready' | 'error';
   progress: number;
   adapter?: string;
@@ -29,6 +39,7 @@ export interface LiveNoteEvent {
 }
 
 export interface TranscriptionDoneResult {
+  variant: TranscriberVariant;
   midiFile: File;
   midiBytes: Uint8Array<ArrayBuffer>;
   bpm: number;
@@ -39,6 +50,7 @@ export interface TranscriptionDoneResult {
 }
 
 export interface TranscribeOptions {
+  variant?: TranscriberVariant;
   pianoOnly: boolean;
   bpm: number | null;
   timeSigNum: number;
@@ -49,9 +61,10 @@ export interface TranscribeOptions {
 
 let worker: Worker | null = null;
 let status: TranscriberModelStatus = {
+  variant: 'small',
   phase: 'idle',
   progress: 0,
-  message: '点击开始时将按需加载 58 MB 离线扒谱模型',
+  message: '点击开始时将按需加载离线扒谱模型',
 };
 const statusListeners = new Set<(s: TranscriberModelStatus) => void>();
 
@@ -79,6 +92,7 @@ function getWorker(): Worker {
     const msg = e.data;
     if (msg.type === 'model_status') {
       setStatus({
+        variant: msg.variant === 'medium' ? 'medium' : 'small',
         phase: msg.phase,
         progress: msg.progress ?? 0,
         adapter: msg.adapter,
@@ -100,6 +114,7 @@ function getWorker(): Worker {
       const bytes = msg.midiBytes as Uint8Array<ArrayBuffer>;
       const midiFile = new File([bytes], cb.filename, { type: 'audio/midi' });
       cb.onComplete({
+        variant: msg.variant === 'medium' ? 'medium' : 'small',
         midiFile,
         midiBytes: bytes,
         bpm: msg.bpm,
@@ -116,7 +131,7 @@ function getWorker(): Worker {
   };
   worker.onerror = (err) => {
     const msg = err.message || '扒谱 Worker 异常退出';
-    setStatus({ phase: 'error', progress: 0, message: msg });
+    setStatus({ variant: status.variant, phase: 'error', progress: 0, message: msg });
     const cb = activeCb;
     activeCb = null;
     cb?.onError(msg);
@@ -132,12 +147,14 @@ export function subscribeTranscriberStatus(cb: (s: TranscriberModelStatus) => vo
   };
 }
 
-export function preloadTranscriberModel(): void {
+export function preloadTranscriberModel(variant: TranscriberVariant = 'small'): void {
   const w = getWorker();
-  if (status.phase === 'idle') {
-    setStatus({ phase: 'loading', progress: 0, message: '正在准备离线扒谱模型…' });
-    w.postMessage({ type: 'preload' });
+  if ((status.phase === 'ready' || status.phase === 'loading') && status.variant === variant) {
+    return;
   }
+  const info = TRANSCRIBER_MODELS[variant];
+  setStatus({ variant, phase: 'loading', progress: 0, message: `正在准备 ${info.label}…` });
+  w.postMessage({ type: 'preload', variant });
 }
 
 export function abortTranscription(): void {
@@ -196,6 +213,7 @@ export async function transcribeAudioFile(
     w.postMessage(
       {
         type: 'transcribe_file',
+        variant: opts.variant ?? 'small',
         pcm16k,
         instruments,
         bpm: opts.bpm,
@@ -215,6 +233,7 @@ export interface LiveSessionController {
 
 /** Start a real-time microphone or desktop system/tab audio streaming transcription session. */
 export async function startLiveRecordingTranscription(opts: {
+  variant?: TranscriberVariant;
   source?: CaptureSource;
   pianoOnly: boolean;
   bpm: number | null;
@@ -255,6 +274,7 @@ export async function startLiveRecordingTranscription(opts: {
     };
     w.postMessage({
       type: 'live_start',
+      variant: opts.variant ?? 'small',
       instruments,
       bpm: opts.bpm,
       timeSigNum: opts.timeSigNum,

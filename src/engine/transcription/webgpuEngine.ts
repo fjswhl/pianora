@@ -158,11 +158,14 @@ fn gelu_exact(x: f32) -> f32 {
 }
 `;
 
-const WGSL_EMBED_POS = /* wgsl */ `
+function buildEmbedPosWgsl(dim: number): string {
+  const half = dim / 2;
+  const halfM1 = (half - 1).toFixed(1);
+  return /* wgsl */ `
 ${WGSL_COMMON}
 
 @group(0) @binding(0) var<uniform> sp: StepParams;
-@group(1) @binding(0) var<storage, read> tok_emb: array<u32>; // [1394, 384] f16x2
+@group(1) @binding(0) var<storage, read> tok_emb: array<u32>; // [1394, HALF_DIM] f16x2
 @group(1) @binding(1) var<storage, read> tokens: array<u32>;
 @group(1) @binding(2) var<storage, read_write> out_x: array<f32>;
 
@@ -171,20 +174,20 @@ fn embed_next_token_batch(
   @builtin(global_invocation_id) gid: vec3<u32>,
   @builtin(workgroup_id) wid: vec3<u32>,
 ) {
-  let half_d = gid.x; // 0..383
-  let b = wid.y;      // 0..batch-1
-  if (half_d >= 384u || b >= sp.batch) { return; }
+  let half_d = gid.x;
+  let b = wid.y;
+  if (half_d >= ${half}u || b >= sp.batch) { return; }
 
   let tok = tokens[sp.tok_read * sp.batch + b];
   let p = f32(sp.pos);
-  let v = unpack2x16float(tok_emb[tok * 384u + half_d]);
+  let v = unpack2x16float(tok_emb[tok * ${half}u + half_d]);
 
   let d0 = half_d * 2u;
   let d1 = d0 + 1u;
-  let pe0 = select(sin(p / pow(10000.0, f32(d0 - 384u) / 383.0)), cos(p / pow(10000.0, f32(d0) / 383.0)), d0 < 384u);
-  let pe1 = select(sin(p / pow(10000.0, f32(d1 - 384u) / 383.0)), cos(p / pow(10000.0, f32(d1) / 383.0)), d1 < 384u);
+  let pe0 = select(sin(p / pow(10000.0, f32(d0 - ${half}u) / ${halfM1})), cos(p / pow(10000.0, f32(d0) / ${halfM1})), d0 < ${half}u);
+  let pe1 = select(sin(p / pow(10000.0, f32(d1 - ${half}u) / ${halfM1})), cos(p / pow(10000.0, f32(d1) / ${halfM1})), d1 < ${half}u);
 
-  let base_out = b * 768u;
+  let base_out = b * ${dim}u;
   out_x[base_out + d0] = v.x + pe0;
   out_x[base_out + d1] = v.y + pe1;
 }
@@ -196,14 +199,16 @@ fn add_pos_prefill(
 ) {
   let row = wid.y;
   let d = gid.x;
-  if (d >= 768u || row >= sp.t_q) { return; }
+  if (d >= ${dim}u || row >= sp.t_q) { return; }
   let p = f32(sp.pos + row);
-  let pe = select(sin(p / pow(10000.0, f32(d - 384u) / 383.0)), cos(p / pow(10000.0, f32(d) / 383.0)), d < 384u);
-  out_x[row * 768u + d] += pe;
+  let pe = select(sin(p / pow(10000.0, f32(d - ${half}u) / ${halfM1})), cos(p / pow(10000.0, f32(d) / ${halfM1})), d < ${half}u);
+  out_x[row * ${dim}u + d] += pe;
 }
 `;
+}
 
-const WGSL_LAYERNORM = /* wgsl */ `
+function buildLayerNormWgsl(dim: number): string {
+  return /* wgsl */ `
 ${WGSL_COMMON}
 
 @group(0) @binding(0) var<uniform> sp: StepParams;
@@ -223,38 +228,42 @@ fn layer_norm(
   let tid = lid.x;
   let in_row = wid.x + sp.row_offset;
   let out_row = wid.x;
-  let in_base = in_row * 768u;
-  let out_base = out_row * 768u;
+  let in_base = in_row * ${dim}u;
+  let out_base = out_row * ${dim}u;
 
-  let v0 = x_in[in_base + tid];
-  let v1 = x_in[in_base + tid + 256u];
-  let v2 = x_in[in_base + tid + 512u];
-  sh_sum[tid] = v0 + v1 + v2;
+  var s_val = 0.0;
+  for (var i = tid; i < ${dim}u; i += 256u) {
+    s_val += x_in[in_base + i];
+  }
+  sh_sum[tid] = s_val;
   workgroupBarrier();
 
   for (var s = 128u; s > 0u; s >>= 1u) {
     if (tid < s) { sh_sum[tid] += sh_sum[tid + s]; }
     workgroupBarrier();
   }
-  let mean = sh_sum[0] / 768.0;
+  let mean = sh_sum[0] / ${dim}.0;
 
-  let d0 = v0 - mean;
-  let d1 = v1 - mean;
-  let d2 = v2 - mean;
-  sh_sq[tid] = d0 * d0 + d1 * d1 + d2 * d2;
+  var sq_val = 0.0;
+  for (var i = tid; i < ${dim}u; i += 256u) {
+    let d = x_in[in_base + i] - mean;
+    sq_val += d * d;
+  }
+  sh_sq[tid] = sq_val;
   workgroupBarrier();
 
   for (var s = 128u; s > 0u; s >>= 1u) {
     if (tid < s) { sh_sq[tid] += sh_sq[tid + s]; }
     workgroupBarrier();
   }
-  let inv_std = inverseSqrt(sh_sq[0] / 768.0 + 1e-5);
+  let inv_std = inverseSqrt(sh_sq[0] / ${dim}.0 + 1e-5);
 
-  y_out[out_base + tid]        = d0 * inv_std * w[tid]        + b[tid];
-  y_out[out_base + tid + 256u] = d1 * inv_std * w[tid + 256u] + b[tid + 256u];
-  y_out[out_base + tid + 512u] = d2 * inv_std * w[tid + 512u] + b[tid + 512u];
+  for (var i = tid; i < ${dim}u; i += 256u) {
+    y_out[out_base + i] = (x_in[in_base + i] - mean) * inv_std * w[i] + b[i];
+  }
 }
 `;
+}
 
 // ZERO-SPILL Batched Q4_32 Decode GEMV (B <= 4):
 // Uses 4 explicit scalar accumulators + vec4<f32> shared reduction — NEVER indexes a
@@ -571,18 +580,21 @@ fn add_bias_and_zero(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(wor
 }
 `;
 
-// Barrier-free-loop Causal KV Attention (fused WriteKV + Decode Attention!)
-const WGSL_KV_ATTN = /* wgsl */ `
+// Barrier-free-loop Causal KV Attention (parameterized for small/medium!)
+function buildKvAttnWgsl(dim: number, numHeads: number): string {
+  const qkvDim = dim * 3;
+  const vOff = dim * 2;
+  return /* wgsl */ `
 ${WGSL_COMMON}
 
-const NUM_HEADS: u32 = 12u;
+const NUM_HEADS: u32 = ${numHeads}u;
 const HEAD_DIM: u32 = 64u;
 const HEAD_DIM_HALF: u32 = 32u;
 const MAX_SEQ_LEN: u32 = 1024u;
 
 @group(0) @binding(0) var<uniform> sp: StepParams;
 @group(1) @binding(0) var<storage, read> qkv: array<f32>;
-@group(1) @binding(1) var<storage, read_write> kv_cache: array<u32>; // [MAX_BATCH, 2, 12, 1024, 32]
+@group(1) @binding(1) var<storage, read_write> kv_cache: array<u32>;
 @group(1) @binding(2) var<storage, read_write> attn_out: array<f32>;
 
 fn kv_base_for(slot: u32, is_v: u32, h: u32) -> u32 {
@@ -593,11 +605,11 @@ fn kv_base_for(slot: u32, is_v: u32, h: u32) -> u32 {
 fn write_kv_prefill(@builtin(local_invocation_id) lid: vec3<u32>, @builtin(workgroup_id) wid: vec3<u32>) {
   let p = lid.x; let h = wid.x; let t = wid.y;
   if (t >= sp.t_q || h >= NUM_HEADS) { return; }
-  let slot = sp.batch; // prefill stores kv_slot index in sp.batch!
+  let slot = sp.batch;
   let d0 = p << 1u;
-  let qkv_base = t * 2304u;
-  let k_off = qkv_base + 768u + h * HEAD_DIM + d0;
-  let v_off = qkv_base + 1536u + h * HEAD_DIM + d0;
+  let qkv_base = t * ${qkvDim}u;
+  let k_off = qkv_base + ${dim}u + h * HEAD_DIM + d0;
+  let v_off = qkv_base + ${vOff}u + h * HEAD_DIM + d0;
   let dst_pos = sp.pos + t;
   kv_cache[kv_base_for(slot, 0u, h) + dst_pos * HEAD_DIM_HALF + p] = pack2x16float(vec2<f32>(qkv[k_off], qkv[k_off + 1u]));
   kv_cache[kv_base_for(slot, 1u, h) + dst_pos * HEAD_DIM_HALF + p] = pack2x16float(vec2<f32>(qkv[v_off], qkv[v_off + 1u]));
@@ -612,7 +624,6 @@ fn run_attn(tid: u32, slot: u32, h: u32, q_row: u32, k_len: u32) {
   let k_head_base = kv_base_for(slot, 0u, h);
   let v_head_base = kv_base_for(slot, 1u, h);
 
-  // ZERO barriers inside the Q·K loop! Each thread processes keys tid, tid+128, ...
   var local_max = -1e30;
   for (var t = tid; t < k_len; t += 128u) {
     let kb = k_head_base + t * HEAD_DIM_HALF;
@@ -668,36 +679,33 @@ fn run_attn(tid: u32, slot: u32, h: u32, q_row: u32, k_len: u32) {
   workgroupBarrier();
 
   if (tid < 64u) {
-    attn_out[q_row * 768u + h * HEAD_DIM + tid] =
+    attn_out[q_row * ${dim}u + h * HEAD_DIM + tid] =
       v_acc_sh[tid] + v_acc_sh[64u + tid] + v_acc_sh[128u + tid] + v_acc_sh[192u + tid];
   }
 }
 
-// Prefill attention: wid.x = head (0..11), wid.y = q_row (0..seqLen-1), slot = sp.batch
 @compute @workgroup_size(128)
 fn attn_prefill(@builtin(local_invocation_id) lid: vec3<u32>, @builtin(workgroup_id) wid: vec3<u32>) {
   let tid = lid.x; let h = wid.x; let q_row = wid.y;
   if (h >= NUM_HEADS || q_row >= sp.t_q) { return; }
-  if (tid < 64u) { q_sh[tid] = qkv[q_row * 2304u + h * HEAD_DIM + tid]; }
+  if (tid < 64u) { q_sh[tid] = qkv[q_row * ${qkvDim}u + h * HEAD_DIM + tid]; }
   workgroupBarrier();
   run_attn(tid, sp.batch, h, q_row, sp.pos + q_row + 1u);
 }
 
-// FUSED WriteKV + Decode Attention for B chunks in parallel!
-// wid.x = head (0..11), wid.y = b (0..batch-1)
 @compute @workgroup_size(128)
 fn kv_attn_decode_batch(@builtin(local_invocation_id) lid: vec3<u32>, @builtin(workgroup_id) wid: vec3<u32>) {
   let tid = lid.x; let h = wid.x; let b = wid.y;
   if (h >= NUM_HEADS || b >= sp.batch) { return; }
 
-  let qkv_base = b * 2304u;
+  let qkv_base = b * ${qkvDim}u;
   if (tid < 64u) {
     q_sh[tid] = qkv[qkv_base + h * HEAD_DIM + tid];
   }
   if (tid < 32u) {
     let d0 = tid << 1u;
-    let k_off = qkv_base + 768u + h * HEAD_DIM + d0;
-    let v_off = qkv_base + 1536u + h * HEAD_DIM + d0;
+    let k_off = qkv_base + ${dim}u + h * HEAD_DIM + d0;
+    let v_off = qkv_base + ${vOff}u + h * HEAD_DIM + d0;
     kv_cache[kv_base_for(b, 0u, h) + sp.pos * HEAD_DIM_HALF + tid] = pack2x16float(vec2<f32>(qkv[k_off], qkv[k_off + 1u]));
     kv_cache[kv_base_for(b, 1u, h) + sp.pos * HEAD_DIM_HALF + tid] = pack2x16float(vec2<f32>(qkv[v_off], qkv[v_off + 1u]));
   }
@@ -705,6 +713,7 @@ fn kv_attn_decode_batch(@builtin(local_invocation_id) lid: vec3<u32>, @builtin(w
   run_attn(tid, b, h, b, sp.pos + 1u);
 }
 `;
+}
 
 const WGSL_ARGMAX = /* wgsl */ `
 ${WGSL_COMMON}
@@ -869,8 +878,9 @@ export class MuScriptorWebGPU {
       [info?.vendor, info?.device, info?.description, info?.architecture].filter(Boolean).join(" / ") ||
       "WebGPU";
 
-    // Fixed B=4 (zero-spill vec4 registers + 176 MB KV cache, safe on every phone & desktop!)
-    const maxBatch = 4;
+    // B=4 on desktop/small; cap medium to B=2 on mobile to keep KV cache ~200 MB
+    const isMobile = typeof navigator !== "undefined" && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+    const maxBatch = meta.num_layers >= 20 && isMobile ? 2 : 4;
     return new MuScriptorWebGPU(device, meta, weightsBuf, adapterName, maxBatch);
   }
 
@@ -931,12 +941,14 @@ export class MuScriptorWebGPU {
     const mkStorage = (bytes: number, extra = 0) =>
       device.createBuffer({ size: bytes, usage: GPUBufferUsage.STORAGE | extra });
 
+    const dim = meta.dim;
+    const ffnDim = meta.ffn_dim;
     this.bufMel = mkStorage(500 * N_MELS * 4, GPUBufferUsage.COPY_DST);
-    this.bufX = mkStorage(MAX_PREFILL * 768 * 4, GPUBufferUsage.COPY_DST);
-    this.bufNorm = mkStorage(MAX_PREFILL * 768 * 4);
-    this.bufQKV = mkStorage(MAX_PREFILL * 2304 * 4);
-    this.bufAttn = mkStorage(MAX_PREFILL * 768 * 4);
-    this.bufFFN = mkStorage(MAX_PREFILL * 3072 * 4);
+    this.bufX = mkStorage(MAX_PREFILL * dim * 4, GPUBufferUsage.COPY_DST);
+    this.bufNorm = mkStorage(MAX_PREFILL * dim * 4);
+    this.bufQKV = mkStorage(MAX_PREFILL * (3 * dim) * 4);
+    this.bufAttn = mkStorage(MAX_PREFILL * dim * 4);
+    this.bufFFN = mkStorage(MAX_PREFILL * ffnDim * 4);
     this.bufLogits = mkStorage(maxBatch * 1393 * 4);
     this.bufForbidden = mkStorage(1393 * 4, GPUBufferUsage.COPY_DST);
     this.bufTokens = mkStorage((DECODE_CHAIN + 1) * maxBatch * 4, GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC);
@@ -1011,11 +1023,11 @@ export class MuScriptorWebGPU {
         compute: { module: mod, entryPoint },
       });
 
-    const modEmbed = device.createShaderModule({ code: WGSL_EMBED_POS });
+    const modEmbed = device.createShaderModule({ code: buildEmbedPosWgsl(dim) });
     this.plEmbedNextBatch = mkPl(modEmbed, "embed_next_token_batch", [bglStepDyn, bglEmbed]);
     this.plAddPosPrefill = mkPl(modEmbed, "add_pos_prefill", [bglStepDyn, bglEmbed]);
 
-    this.plLayerNorm = mkPl(device.createShaderModule({ code: WGSL_LAYERNORM }), "layer_norm", [bglStepDyn, bglNorm]);
+    this.plLayerNorm = mkPl(device.createShaderModule({ code: buildLayerNormWgsl(dim) }), "layer_norm", [bglStepDyn, bglNorm]);
 
     const modGemvQ4 = device.createShaderModule({ code: WGSL_GEMV_Q4_BATCH });
     this.plGemvQ4Write = mkPl(modGemvQ4, "gemv_q4_write", [bglUStatic, bglMat]);
@@ -1032,7 +1044,7 @@ export class MuScriptorWebGPU {
     this.plGemmQ8Write = mkPl(device.createShaderModule({ code: WGSL_GEMM_Q8 }), "gemm_q8_write", [bglUStatic, bglMat]);
     this.plAddBiasZero = mkPl(device.createShaderModule({ code: WGSL_ADD_BIAS_MASK }), "add_bias_and_zero", [bglUStatic, bglBias]);
 
-    const modKv = device.createShaderModule({ code: WGSL_KV_ATTN });
+    const modKv = device.createShaderModule({ code: buildKvAttnWgsl(dim, meta.num_heads) });
     this.plWriteKvPrefill = mkPl(modKv, "write_kv_prefill", [bglStepDyn, bglKv]);
     this.plAttnPrefill = mkPl(modKv, "attn_prefill", [bglStepDyn, bglKv]);
     this.plKvAttnDecodeBatch = mkPl(modKv, "kv_attn_decode_batch", [bglStepDyn, bglKv]);
@@ -1194,6 +1206,10 @@ export class MuScriptorWebGPU {
     this.device.queue.writeBuffer(this.bufForbidden, 0, mask);
   }
 
+  destroy(): void {
+    this.device.destroy();
+  }
+
   private computeLogMel500(chunk80k: Float32Array): Float32Array {
     const T = chunk80k.length;
     const padded = this.padded;
@@ -1254,18 +1270,19 @@ export class MuScriptorWebGPU {
     }
     device.queue.writeBuffer(this.bufX, promptStartRow * dim * 4, promptBuf);
 
-    device.queue.writeBuffer(this.mpMelProj, 0, new Uint32Array([500, 768, 512, melStartRow]));
-    device.queue.writeBuffer(this.bpMelBias, 0, new Uint32Array([500, 768, melStartRow, 500]));
-    // Store kvSlot in sp.batch for prefill kernels!
+    const qkvDim = dim * 3;
+    const ffnDim = this.meta.ffn_dim;
+    const numHeads = this.meta.num_heads;
+    device.queue.writeBuffer(this.mpMelProj, 0, new Uint32Array([500, dim, 512, melStartRow]));
+    device.queue.writeBuffer(this.bpMelBias, 0, new Uint32Array([500, dim, melStartRow, 500]));
     device.queue.writeBuffer(this.bufStepPrefill, 0, new Uint32Array([0, seqLen, kvSlot, 0, 0, 0, 0, 0]));
-    // Final norm + argmax: t_q=seqLen (>1 signals prefill argmax -> writes tokens[0])
     device.queue.writeBuffer(this.bufStepFinalNorm, 0, new Uint32Array([0, seqLen, 1, seqLen - 1, 0, 0, 0, 0]));
 
-    device.queue.writeBuffer(this.mpPrefillQkv, 0, new Uint32Array([seqLen, 2304, 768, 0]));
-    device.queue.writeBuffer(this.mpPrefillOut, 0, new Uint32Array([seqLen, 768, 768, 0]));
-    device.queue.writeBuffer(this.mpPrefillFfn1, 0, new Uint32Array([seqLen, 3072, 768, 0]));
-    device.queue.writeBuffer(this.mpPrefillFfn2, 0, new Uint32Array([seqLen, 768, 3072, 0]));
-    device.queue.writeBuffer(this.mpDecodeLmHead, 0, new Uint32Array([1, 1393, 768, 0]));
+    device.queue.writeBuffer(this.mpPrefillQkv, 0, new Uint32Array([seqLen, qkvDim, dim, 0]));
+    device.queue.writeBuffer(this.mpPrefillOut, 0, new Uint32Array([seqLen, dim, dim, 0]));
+    device.queue.writeBuffer(this.mpPrefillFfn1, 0, new Uint32Array([seqLen, ffnDim, dim, 0]));
+    device.queue.writeBuffer(this.mpPrefillFfn2, 0, new Uint32Array([seqLen, dim, ffnDim, 0]));
+    device.queue.writeBuffer(this.mpDecodeLmHead, 0, new Uint32Array([1, 1393, dim, 0]));
 
     const enc = device.createCommandEncoder();
     const pass = enc.beginComputePass();
@@ -1273,29 +1290,29 @@ export class MuScriptorWebGPU {
     pass.setPipeline(this.plGemmQ8Write);
     pass.setBindGroup(0, this.bgMelProjMat);
     pass.setBindGroup(1, this.bgMelProjData);
-    pass.dispatchWorkgroups(Math.ceil(768 / 16), Math.ceil(500 / 16));
+    pass.dispatchWorkgroups(Math.ceil(dim / 16), Math.ceil(500 / 16));
 
     pass.setPipeline(this.plAddBiasZero);
     pass.setBindGroup(0, this.bgMelBiasParams);
     pass.setBindGroup(1, this.bgMelBiasData);
-    pass.dispatchWorkgroups(Math.ceil(768 / 256), 501);
+    pass.dispatchWorkgroups(Math.ceil(dim / 256), 501);
 
     pass.setPipeline(this.plAddPosPrefill);
     pass.setBindGroup(0, this.bgStepPrefill, [0]);
     pass.setBindGroup(1, this.bgEmbed);
-    pass.dispatchWorkgroups(Math.ceil(768 / 256), seqLen);
+    pass.dispatchWorkgroups(Math.ceil(dim / 256), seqLen);
 
     const wgM = Math.ceil(seqLen / 32);
     for (let i = 0; i < this.meta.num_layers; i++) {
       const lb = this.layerBindings[i];
       pass.setPipeline(this.plLayerNorm); pass.setBindGroup(0, this.bgStepPrefill, [0]); pass.setBindGroup(1, lb.norm1BG); pass.dispatchWorkgroups(seqLen);
-      pass.setPipeline(this.plGemmQ4Write); pass.setBindGroup(0, this.bgMpPrefillQkv); pass.setBindGroup(1, lb.qkvBG); pass.dispatchWorkgroups(Math.ceil(2304 / 32), wgM);
-      pass.setPipeline(this.plWriteKvPrefill); pass.setBindGroup(0, this.bgStepPrefill, [0]); pass.setBindGroup(1, lb.kvAttnBG); pass.dispatchWorkgroups(12, seqLen);
-      pass.setPipeline(this.plAttnPrefill); pass.setBindGroup(0, this.bgStepPrefill, [0]); pass.setBindGroup(1, lb.kvAttnBG); pass.dispatchWorkgroups(12, seqLen);
-      pass.setPipeline(this.plGemmQ4Add); pass.setBindGroup(0, this.bgMpPrefillOut); pass.setBindGroup(1, lb.outProjBG); pass.dispatchWorkgroups(Math.ceil(768 / 32), wgM);
+      pass.setPipeline(this.plGemmQ4Write); pass.setBindGroup(0, this.bgMpPrefillQkv); pass.setBindGroup(1, lb.qkvBG); pass.dispatchWorkgroups(Math.ceil(qkvDim / 32), wgM);
+      pass.setPipeline(this.plWriteKvPrefill); pass.setBindGroup(0, this.bgStepPrefill, [0]); pass.setBindGroup(1, lb.kvAttnBG); pass.dispatchWorkgroups(numHeads, seqLen);
+      pass.setPipeline(this.plAttnPrefill); pass.setBindGroup(0, this.bgStepPrefill, [0]); pass.setBindGroup(1, lb.kvAttnBG); pass.dispatchWorkgroups(numHeads, seqLen);
+      pass.setPipeline(this.plGemmQ4Add); pass.setBindGroup(0, this.bgMpPrefillOut); pass.setBindGroup(1, lb.outProjBG); pass.dispatchWorkgroups(Math.ceil(dim / 32), wgM);
       pass.setPipeline(this.plLayerNorm); pass.setBindGroup(0, this.bgStepPrefill, [0]); pass.setBindGroup(1, lb.norm2BG); pass.dispatchWorkgroups(seqLen);
-      pass.setPipeline(this.plGemmQ4Gelu); pass.setBindGroup(0, this.bgMpPrefillFfn1); pass.setBindGroup(1, lb.ffn1BG); pass.dispatchWorkgroups(Math.ceil(3072 / 32), wgM);
-      pass.setPipeline(this.plGemmQ4Add); pass.setBindGroup(0, this.bgMpPrefillFfn2); pass.setBindGroup(1, lb.ffn2BG); pass.dispatchWorkgroups(Math.ceil(768 / 32), wgM);
+      pass.setPipeline(this.plGemmQ4Gelu); pass.setBindGroup(0, this.bgMpPrefillFfn1); pass.setBindGroup(1, lb.ffn1BG); pass.dispatchWorkgroups(Math.ceil(ffnDim / 32), wgM);
+      pass.setPipeline(this.plGemmQ4Add); pass.setBindGroup(0, this.bgMpPrefillFfn2); pass.setBindGroup(1, lb.ffn2BG); pass.dispatchWorkgroups(Math.ceil(dim / 32), wgM);
     }
 
     pass.setPipeline(this.plLayerNorm); pass.setBindGroup(0, this.bgStepFinalNorm, [0]); pass.setBindGroup(1, this.bgOutNorm); pass.dispatchWorkgroups(1);
@@ -1326,12 +1343,18 @@ export class MuScriptorWebGPU {
     const B = batchSize;
     const device = this.device;
 
+    const dim = this.meta.dim;
+    const qkvDim = dim * 3;
+    const ffnDim = this.meta.ffn_dim;
+    const numHeads = this.meta.num_heads;
+    const halfWg = Math.ceil(dim / 2 / 256);
+
     device.queue.writeBuffer(this.bufTokens, 0, seedTokens.buffer, seedTokens.byteOffset, B * 4);
-    device.queue.writeBuffer(this.mpDecodeQkv, 0, new Uint32Array([B, 2304, 768, 0]));
-    device.queue.writeBuffer(this.mpDecodeOut, 0, new Uint32Array([B, 768, 768, 0]));
-    device.queue.writeBuffer(this.mpDecodeFfn1, 0, new Uint32Array([B, 3072, 768, 0]));
-    device.queue.writeBuffer(this.mpDecodeFfn2, 0, new Uint32Array([B, 768, 3072, 0]));
-    device.queue.writeBuffer(this.mpDecodeLmHead, 0, new Uint32Array([B, 1393, 768, 0]));
+    device.queue.writeBuffer(this.mpDecodeQkv, 0, new Uint32Array([B, qkvDim, dim, 0]));
+    device.queue.writeBuffer(this.mpDecodeOut, 0, new Uint32Array([B, dim, dim, 0]));
+    device.queue.writeBuffer(this.mpDecodeFfn1, 0, new Uint32Array([B, ffnDim, dim, 0]));
+    device.queue.writeBuffer(this.mpDecodeFfn2, 0, new Uint32Array([B, dim, ffnDim, 0]));
+    device.queue.writeBuffer(this.mpDecodeLmHead, 0, new Uint32Array([B, 1393, dim, 0]));
 
     const u32 = this.stepParamsCpu;
     for (let s = 0; s < n; s++) {
@@ -1354,18 +1377,18 @@ export class MuScriptorWebGPU {
       pass.setPipeline(this.plEmbedNextBatch);
       pass.setBindGroup(0, this.bgStepDynamic, [dynOff]);
       pass.setBindGroup(1, this.bgEmbed);
-      pass.dispatchWorkgroups(2, B);
+      pass.dispatchWorkgroups(halfWg, B);
 
       for (let i = 0; i < this.meta.num_layers; i++) {
         const lb = this.layerBindings[i];
 
         pass.setPipeline(this.plLayerNorm); pass.setBindGroup(0, this.bgStepDynamic, [dynOff]); pass.setBindGroup(1, lb.norm1BG); pass.dispatchWorkgroups(B);
-        pass.setPipeline(this.plGemvQ4Write); pass.setBindGroup(0, this.bgMpDecodeQkv); pass.setBindGroup(1, lb.qkvBG); pass.dispatchWorkgroups(2304);
-        pass.setPipeline(this.plKvAttnDecodeBatch); pass.setBindGroup(0, this.bgStepDynamic, [dynOff]); pass.setBindGroup(1, lb.kvAttnBG); pass.dispatchWorkgroups(12, B);
-        pass.setPipeline(this.plGemvQ4Add); pass.setBindGroup(0, this.bgMpDecodeOut); pass.setBindGroup(1, lb.outProjBG); pass.dispatchWorkgroups(768);
+        pass.setPipeline(this.plGemvQ4Write); pass.setBindGroup(0, this.bgMpDecodeQkv); pass.setBindGroup(1, lb.qkvBG); pass.dispatchWorkgroups(qkvDim);
+        pass.setPipeline(this.plKvAttnDecodeBatch); pass.setBindGroup(0, this.bgStepDynamic, [dynOff]); pass.setBindGroup(1, lb.kvAttnBG); pass.dispatchWorkgroups(numHeads, B);
+        pass.setPipeline(this.plGemvQ4Add); pass.setBindGroup(0, this.bgMpDecodeOut); pass.setBindGroup(1, lb.outProjBG); pass.dispatchWorkgroups(dim);
         pass.setPipeline(this.plLayerNorm); pass.setBindGroup(0, this.bgStepDynamic, [dynOff]); pass.setBindGroup(1, lb.norm2BG); pass.dispatchWorkgroups(B);
-        pass.setPipeline(this.plGemvQ4Gelu); pass.setBindGroup(0, this.bgMpDecodeFfn1); pass.setBindGroup(1, lb.ffn1BG); pass.dispatchWorkgroups(3072);
-        pass.setPipeline(this.plGemvQ4Add); pass.setBindGroup(0, this.bgMpDecodeFfn2); pass.setBindGroup(1, lb.ffn2BG); pass.dispatchWorkgroups(768);
+        pass.setPipeline(this.plGemvQ4Gelu); pass.setBindGroup(0, this.bgMpDecodeFfn1); pass.setBindGroup(1, lb.ffn1BG); pass.dispatchWorkgroups(ffnDim);
+        pass.setPipeline(this.plGemvQ4Add); pass.setBindGroup(0, this.bgMpDecodeFfn2); pass.setBindGroup(1, lb.ffn2BG); pass.dispatchWorkgroups(dim);
       }
 
       pass.setPipeline(this.plLayerNorm); pass.setBindGroup(0, this.bgStepDynamic, [dynOff]); pass.setBindGroup(1, this.bgOutNorm); pass.dispatchWorkgroups(B);

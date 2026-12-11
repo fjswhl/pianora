@@ -5,10 +5,19 @@ export const pianoFlowRelease = {
   model: assets.model,
   tokenizer: () => import('../../public/models/pianoflow_tokenizer_meta.json'),
 };
+export type TranscriberVariant = 'small' | 'medium';
+
 export const transcriberRelease = {
   model: assets.transcriber,
   meta: () => import('../../public/models/muscriptor_small_q4_meta.json'),
 };
+export const transcriberReleases = {
+  small: transcriberRelease,
+  medium: {
+    model: assets.transcriberMedium,
+    meta: () => import('../../public/models/muscriptor_medium_q4_meta.json'),
+  },
+} as const;
 export const soundfonts = { abbey: assets.abbey, nice: assets.nice, fazioli: assets.fazioli };
 
 export function releaseUrl(asset: { path: string; revision: string }): string {

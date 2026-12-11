@@ -21,10 +21,12 @@ import {
   subscribeTranscriberStatus,
   supportsSystemAudioCapture,
   transcribeAudioFile,
+  TRANSCRIBER_MODELS,
   type CaptureSource,
   type LiveNoteEvent,
   type LiveSessionController,
   type TranscriberModelStatus,
+  type TranscriberVariant,
   type TranscriptionDoneResult,
 } from '../engine/transcription/client';
 import { Alert, AlertDescription } from './ui/alert';
@@ -64,7 +66,9 @@ export default function TranscribePanel({
 
   const [mode, setMode] = useState<Mode>('upload');
   const [phase, setPhase] = useState<RunPhase>('idle');
+  const [variant, setVariant] = useState<TranscriberVariant>('small');
   const [modelStatus, setModelStatus] = useState<TranscriberModelStatus>({
+    variant: 'small',
     phase: 'idle',
     progress: 0,
     message: '',
@@ -266,6 +270,7 @@ export default function TranscribePanel({
 
     try {
       const res = await transcribeAudioFile(selectedFile, {
+        variant,
         pianoOnly,
         bpm,
         timeSigNum,
@@ -292,6 +297,7 @@ export default function TranscribePanel({
 
     try {
       const ctrl = await startLiveRecordingTranscription({
+        variant,
         source,
         pianoOnly,
         bpm,
@@ -365,6 +371,10 @@ export default function TranscribePanel({
   };
 
   const busy = phase === 'running' || phase === 'finishing';
+  const selectedModel = TRANSCRIBER_MODELS[variant];
+  const selectedModelReady = modelStatus.phase === 'ready' && modelStatus.variant === variant;
+  const selectedModelLoading = modelStatus.phase === 'loading' && modelStatus.variant === variant;
+  const selectedModelError = modelStatus.phase === 'error' && modelStatus.variant === variant;
   const progressPct =
     modelStatus.phase === 'loading'
       ? Math.round(modelStatus.progress * 100)
@@ -406,41 +416,55 @@ export default function TranscribePanel({
       </div>
 
       {/* Model readiness & preload strip */}
-      <Card className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <Card className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
           <span
             className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
             style={{
-              backgroundColor:
-                modelStatus.phase === 'ready'
-                  ? '#111111'
-                  : modelStatus.phase === 'error'
-                    ? '#c8361f'
-                    : '#75726b',
+              backgroundColor: selectedModelReady
+                ? '#111111'
+                : selectedModelError
+                  ? '#c8361f'
+                  : '#75726b',
             }}
           />
-          <span className="truncate text-ink-2">
-            {modelStatus.phase === 'ready'
-              ? t('离线扒谱模型已就绪（{0} · 58 MB Q4）', modelStatus.adapter ?? 'WebGPU')
+          <span className="min-w-0 break-words leading-snug text-ink-2">
+            {selectedModelReady
+              ? t(
+                  '离线扒谱模型已就绪（{0} · {1} · {2} MB）',
+                  modelStatus.adapter ?? 'WebGPU',
+                  selectedModel.shortLabel,
+                  selectedModel.sizeMb,
+                )
               : modelStatus.phase === 'loading'
                 ? modelStatus.message
-                : modelStatus.phase === 'error'
+                : selectedModelError
                   ? modelStatus.message
-                  : t('MuScriptor-small Q4（58 MB）· 首次使用自动下载并缓存到本地')}
+                  : t(
+                      '{0}（{1} MB）· 首次使用自动下载并缓存到本地',
+                      selectedModel.label,
+                      selectedModel.sizeMb,
+                    )}
           </span>
         </div>
-        {modelStatus.phase === 'idle' && (
-          <Button type="button" size="sm" variant="outline" onClick={preloadTranscriberModel}>
+        {!selectedModelReady && modelStatus.phase !== 'loading' && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => preloadTranscriberModel(variant)}
+          >
             <Sparkles size={14} />
             {t('提前预载模型')}
           </Button>
         )}
-        {modelStatus.phase === 'loading' && (
+        {(selectedModelLoading || modelStatus.phase === 'loading') && (
           <div className="w-40">
             <Progress value={Math.round(modelStatus.progress * 100)} />
           </div>
         )}
-        {modelStatus.phase === 'ready' && (
+        {selectedModelReady && (
           <Badge variant="secondary">{t('100% 本地离线')}</Badge>
         )}
       </Card>
@@ -645,7 +669,12 @@ export default function TranscribePanel({
                   {t('扒谱完成：{0} 个音符 · 估算速度 {1} BPM', result.noteCount, result.bpm)}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {t('耗时 {0} 秒（{1}）· 导入乐谱台后可自动排印五线谱并用 PianoFlow 补全力度与踏板', result.elapsedSec.toFixed(1), result.adapter)}
+                  {t(
+                    '耗时 {0} 秒（{1} · {2}）· 导入乐谱台后可自动排印五线谱并用 PianoFlow 补全力度与踏板',
+                    result.elapsedSec.toFixed(1),
+                    TRANSCRIBER_MODELS[result.variant].shortLabel,
+                    result.adapter,
+                  )}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -667,6 +696,25 @@ export default function TranscribePanel({
           <h2 className="panel-title" style={{ marginBottom: 0 }}>
             {t('扒谱设置')}
           </h2>
+
+          <div className="field">
+            <Label htmlFor="transcribeModel">{t('扒谱模型')}</Label>
+            <Select
+              id="transcribeModel"
+              wrapperClassName="w-full"
+              disabled={busy || modelStatus.phase === 'loading'}
+              value={variant}
+              onValueChange={(next) => setVariant(next as TranscriberVariant)}
+            >
+              <SelectOption value="small">{t('Small Q4（58 MB · 默认/手机推荐）')}</SelectOption>
+              <SelectOption value="medium">{t('Medium Q4（168 MB · 增强版/建议电脑端）')}</SelectOption>
+            </Select>
+            <span className="text-xs text-muted-foreground">
+              {variant === 'medium'
+                ? t('3 倍参数量（307M），复杂和声与多乐器更稳，推理约慢 2–3 倍')
+                : t('独奏钢琴高精度且速度快，手机与集显均可流畅运行')}
+            </span>
+          </div>
 
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-0.5">

@@ -58,7 +58,7 @@ jobs:
         run: |
           node -e '
             const src = require("./src/engine/assetSources.json");
-            for (const key of ["model", "transcriber"]) {
+            for (const key of ["model", "transcriber", "transcriberMedium"]) {
               const item = src[key];
               if (item && item.release) console.log(item.path, item.revision, item.release);
             }

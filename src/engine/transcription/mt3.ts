@@ -188,6 +188,7 @@ function keyStr(program: number, pitch: number): string {
 export class OpenNoteTracker {
   private vocab: VocabEvent[];
   private frameRate: number;
+  private defaultProgram: number | null;
   private open = new Map<string, { program: number; pitch: number; onset: number }>();
   private seekTime = 0;
   private nextSeekTime: number | null = null;
@@ -200,9 +201,10 @@ export class OpenNoteTracker {
   private tieSet = new Set<string>();
   private chunkStarted = false;
 
-  constructor(vocab: MT3Vocab, frameRate = FRAME_RATE) {
+  constructor(vocab: MT3Vocab, frameRate = FRAME_RATE, defaultProgram: number | null = null) {
     this.vocab = vocab.events;
     this.frameRate = frameRate;
+    this.defaultProgram = defaultProgram;
   }
 
   feedBoundary(b: ChunkBoundary): NoteAction[] {
@@ -214,7 +216,7 @@ export class OpenNoteTracker {
     this.nextSeekTime = b.nextSeekTime;
     this.startTick = Math.round(b.seekTime * this.frameRate);
     this.tickState = this.startTick;
-    this.program = null;
+    this.program = this.defaultProgram;
     this.velocity = null;
     this.inPrologue = true;
     this.skipRest = false;

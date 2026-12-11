@@ -1,25 +1,32 @@
 /**
- * Dedicated Web Worker for Pianora on-device audio transcription (MuScriptor-small Q4_32).
+ * Dedicated Web Worker for Pianora on-device audio transcription
+ * (MuScriptor-small Q4_32 & MuScriptor-medium Q4_32).
  *
  * Supports two workflows:
- *  1. `transcribe_file`: High-throughput B=4 batched decoding for uploaded audio files.
+ *  1. `transcribe_file`: High-throughput batched decoding for uploaded audio/video files.
  *  2. `live_start` / `live_chunk` / `live_finish`: Real-time 5-second streaming B=1 decoding
- *     with `prelude_forcing` (tie prologue teacher forcing) across live mic recording chunks.
+ *     with `prelude_forcing` (tie prologue teacher forcing) across live mic/system chunks.
  *
- * Loads `muscriptor_small_q4.bin` (58 MB) through Pianora's `downloadBytes(releaseUrl(...))`
+ * Loads quantized weights through Pianora's `downloadBytes(releaseUrl(...))`
  * pipeline (automatically using 2 MiB SHA-256 verified gzipped packs + Cache API in production
  * and direct local/R2 fetch in development).
  */
 
-import { transcriberRelease, releaseUrl } from '../assetRelease';
+import {
+  transcriberReleases,
+  releaseUrl,
+  type TranscriberVariant,
+} from '../assetRelease';
 import { downloadBytes } from '../download';
 import { buildMidiBytes, type TranscribedNote } from './midiWriter';
 import {
   buildMT3Vocab,
   forbiddenTokenIds,
+  FRAME_RATE,
   instrumentForProgram,
   MT3_FULL_PLUS_GROUP_NAMES,
   OpenNoteTracker,
+  programForInstrument,
   tieSectionTokenIds,
   type MT3Vocab,
   type NoteAction,
@@ -36,63 +43,100 @@ const MAX_GEN_LEN = 512;
 const SILENCE_RMS_THRESHOLD = 0.0025;
 
 let engine: MuScriptorWebGPU | null = null;
+let loadedVariant: TranscriberVariant | null = null;
 let loadPromise: Promise<MuScriptorWebGPU> | null = null;
+let loadingVariant: TranscriberVariant | null = null;
 const vocab: MT3Vocab = buildMT3Vocab();
 let activeJobId = 0;
+
+function variantLabel(variant: TranscriberVariant): string {
+  return variant === 'medium' ? 'MuScriptor-medium Q4' : 'MuScriptor-small Q4';
+}
+
+function singleInstrumentProgram(instruments: string[]): number | null {
+  if (instruments.length === 1 && instruments[0] !== 'drums') {
+    return programForInstrument(instruments[0]);
+  }
+  return null;
+}
+
+function normalizeVariant(v: unknown): TranscriberVariant {
+  return v === 'medium' ? 'medium' : 'small';
+}
 
 function post(msg: unknown, transfer?: Transferable[]) {
   (self as unknown as Worker).postMessage(msg, transfer ?? []);
 }
 
-async function ensureLoaded(): Promise<MuScriptorWebGPU> {
-  if (engine) return engine;
-  if (loadPromise) return loadPromise;
+async function ensureLoaded(variant: TranscriberVariant): Promise<MuScriptorWebGPU> {
+  if (engine && loadedVariant === variant) return engine;
+  if (loadPromise && loadingVariant === variant) return loadPromise;
 
+  if (loadPromise && loadingVariant !== variant) {
+    await loadPromise.catch(() => {});
+  }
+
+  if (engine && loadedVariant !== variant) {
+    engine.destroy();
+    engine = null;
+    loadedVariant = null;
+  }
+
+  loadingVariant = variant;
+  const label = variantLabel(variant);
   loadPromise = (async () => {
     try {
       post({
         type: 'model_status',
+        variant,
         phase: 'loading',
         progress: 0.02,
-        message: '正在加载扒谱模型配置…',
+        message: `正在加载 ${label} 模型配置…`,
       });
-      const metaMod = await transcriberRelease.meta();
+      const release = transcriberReleases[variant];
+      const metaMod = await release.meta();
       const meta = (metaMod.default ?? metaMod) as WgpuQ4Meta;
 
-      const url = releaseUrl(transcriberRelease.model);
+      const url = releaseUrl(release.model);
       const weightsBytes = await downloadBytes(url, (loaded, total) => {
         const frac = total > 0 ? loaded / total : 0;
         post({
           type: 'model_status',
+          variant,
           phase: 'loading',
           progress: 0.05 + frac * 0.85,
           loadedMb: Number((loaded / 1048576).toFixed(1)),
           totalMb: Number((total / 1048576).toFixed(1)),
-          message: `正在加载扒谱模型 (${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB)…`,
+          message: `正在加载 ${label} (${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB)…`,
         });
       });
 
       post({
         type: 'model_status',
+        variant,
         phase: 'loading',
         progress: 0.93,
-        message: '正在初始化 WebGPU 引擎…',
+        message: `正在初始化 ${label} WebGPU 引擎…`,
       });
 
-      engine = await MuScriptorWebGPU.create(meta, weightsBytes.buffer);
+      const created = await MuScriptorWebGPU.create(meta, weightsBytes.buffer);
+      engine = created;
+      loadedVariant = variant;
       post({
         type: 'model_status',
+        variant,
         phase: 'ready',
         progress: 1,
-        adapter: engine.adapterName,
-        maxBatch: engine.maxBatch,
-        message: `模型已就绪 (WebGPU · ${engine.adapterName})`,
+        adapter: created.adapterName,
+        maxBatch: created.maxBatch,
+        message: `${label} 已就绪 (WebGPU · ${created.adapterName})`,
       });
-      return engine;
+      return created;
     } catch (err) {
       loadPromise = null;
+      loadingVariant = null;
       const msg = err instanceof Error ? err.message : String(err);
-      post({ type: 'model_status', phase: 'error', progress: 0, message: msg });
+      post({ type: 'model_status', variant, phase: 'error', progress: 0, message: msg });
       throw err;
     }
   })();
@@ -153,6 +197,7 @@ function createCollector(jobId: number): NoteCollector {
 
 async function runFileTranscription(
   jobId: number,
+  variant: TranscriberVariant,
   pcm16k: Float32Array,
   instruments: string[],
   bpm: number | null,
@@ -160,7 +205,7 @@ async function runFileTranscription(
   timeSigDen: number,
   pianoOnly: boolean,
 ): Promise<void> {
-  const gpu = await ensureLoaded();
+  const gpu = await ensureLoaded(variant);
   if (jobId !== activeJobId) return;
 
   const numChunks = Math.max(1, Math.ceil(pcm16k.length / SEGMENT_SAMPLES));
@@ -170,7 +215,8 @@ async function runFileTranscription(
   const forbidden = forbiddenTokenIds(vocab, instruments);
   gpu.setForbiddenMask(forbidden);
 
-  const decodeTracker = new OpenNoteTracker(vocab);
+  const defaultProgram = singleInstrumentProgram(instruments);
+  const decodeTracker = new OpenNoteTracker(vocab, FRAME_RATE, defaultProgram);
   const { finishedNotes, emitActions } = createCollector(jobId);
   const eosId = gpu.meta.eos_token_id;
   const initTok = gpu.meta.initial_token_id;
@@ -293,6 +339,7 @@ async function runFileTranscription(
     {
       type: 'complete',
       jobId,
+      variant,
       midiBytes: bytes,
       bpm: resolvedBpm,
       noteCount,
@@ -310,6 +357,7 @@ async function runFileTranscription(
 
 interface LiveSessionState {
   jobId: number;
+  variant: TranscriberVariant;
   instGroupIds: number[];
   bpm: number | null;
   timeSigNum: number;
@@ -334,7 +382,7 @@ async function drainLiveQueue(): Promise<void> {
   s.processing = true;
 
   try {
-    const gpu = await ensureLoaded();
+    const gpu = await ensureLoaded(s.variant);
     const eosId = gpu.meta.eos_token_id;
     const initTok = gpu.meta.initial_token_id;
 
@@ -436,12 +484,14 @@ async function drainLiveQueue(): Promise<void> {
         pianoOnly: s.pianoOnly,
       });
       const finishedJobId = s.jobId;
+      const finishedVariant = s.variant;
       const totalTokens = s.totalTokens;
       liveSession = null;
       post(
         {
           type: 'complete',
           jobId: finishedJobId,
+          variant: finishedVariant,
           midiBytes: bytes,
           bpm: resolvedBpm,
           noteCount,
@@ -470,17 +520,19 @@ async function drainLiveQueue(): Promise<void> {
 self.onmessage = async (e: MessageEvent) => {
   const msg = e.data;
   if (msg.type === 'preload') {
-    await ensureLoaded().catch(() => {});
+    await ensureLoaded(normalizeVariant(msg.variant)).catch(() => {});
   } else if (msg.type === 'abort') {
     activeJobId++;
     liveSession = null;
   } else if (msg.type === 'transcribe_file') {
     liveSession = null;
     const jobId = ++activeJobId;
+    const variant = normalizeVariant(msg.variant);
     post({ type: 'accepted', jobId });
     try {
       await runFileTranscription(
         jobId,
+        variant,
         msg.pcm16k as Float32Array,
         (msg.instruments as string[]) ?? ['acoustic_piano'],
         (msg.bpm as number | null) ?? null,
@@ -495,22 +547,25 @@ self.onmessage = async (e: MessageEvent) => {
     }
   } else if (msg.type === 'live_start') {
     const jobId = ++activeJobId;
+    const variant = normalizeVariant(msg.variant);
     const instruments = (msg.instruments as string[]) ?? ['acoustic_piano'];
     const instGroupIds = instruments
       .map((n) => MT3_FULL_PLUS_GROUP_NAMES[n])
       .filter((id) => id !== undefined);
     try {
-      const gpu = await ensureLoaded();
+      const gpu = await ensureLoaded(variant);
       gpu.setForbiddenMask(forbiddenTokenIds(vocab, instruments));
+      const defaultProgram = singleInstrumentProgram(instruments);
       liveSession = {
         jobId,
+        variant,
         instGroupIds,
         bpm: (msg.bpm as number | null) ?? null,
         timeSigNum: (msg.timeSigNum as number) ?? 4,
         timeSigDen: (msg.timeSigDen as number) ?? 4,
         pianoOnly: Boolean(msg.pianoOnly ?? true),
-        forceTracker: new OpenNoteTracker(vocab),
-        decodeTracker: new OpenNoteTracker(vocab),
+        forceTracker: new OpenNoteTracker(vocab, FRAME_RATE, defaultProgram),
+        decodeTracker: new OpenNoteTracker(vocab, FRAME_RATE, defaultProgram),
         collector: createCollector(jobId),
         queue: [],
         finishing: false,

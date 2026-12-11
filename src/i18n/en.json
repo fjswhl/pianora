@@ -772,5 +772,13 @@
   "点击开始麦克风录音。如需无损内录手机播放的音乐，请先用系统录屏录下，再切回「上传音频 / 录屏」直接从相册选择视频。": "Tap to record via microphone. To capture music playing on your phone losslessly, use screen recording and pick the video in “Upload Audio / Video”.",
   "开始麦克风录音": "Start mic recording",
   "内录标签页 / 系统声音": "Capture tab / system audio",
-  "无法内录标签页/系统声音，请确认已勾选「共享音频」。": "Could not capture tab/system audio. Make sure “Share audio” is checked in the browser prompt."
+  "无法内录标签页/系统声音，请确认已勾选「共享音频」。": "Could not capture tab/system audio. Make sure “Share audio” is checked in the browser prompt.",
+  "离线扒谱模型已就绪（{0} · {1} · {2} MB）": "Offline transcription model ready ({0} · {1} · {2} MB)",
+  "{0}（{1} MB）· 首次使用自动下载并缓存到本地": "{0} ({1} MB) · Downloads and caches locally on first use",
+  "耗时 {0} 秒（{1} · {2}）· 导入乐谱台后可自动排印五线谱并用 PianoFlow 补全力度与踏板": "Took {0}s ({1} · {2}) · Import to Score Editor for automatic sheet music & PianoFlow dynamics/pedaling",
+  "扒谱模型": "Transcription model",
+  "Small Q4（58 MB · 默认/手机推荐）": "Small Q4 (58 MB · Default / Mobile)",
+  "Medium Q4（168 MB · 增强版/建议电脑端）": "Medium Q4 (168 MB · Enhanced / Desktop)",
+  "3 倍参数量（307M），复杂和声与多乐器更稳，推理约慢 2–3 倍": "3× parameters (307M) for dense textures and multi-instrument pieces; ~2–3× slower.",
+  "独奏钢琴高精度且速度快，手机与集显均可流畅运行": "Fast and accurate for solo piano on phones and integrated GPUs."
 }

@@ -1,13 +1,15 @@
-"""Export MuScriptor-small into ultra-compact Q4_32 (~58 MB) binary weights for
-our batched pure-WGSL WebGPU engine.
+"""Export MuScriptor (small or medium) into ultra-compact Q4_32 binary weights for
+Pianora's batched pure-WGSL WebGPU engine.
 
-Transformer layer linear weights use symmetric Q4_32 (group_size=32, 8 nibbles per u32,
-f16x2 scales pre-divided by 7.0). Small global matrices (mel_proj, lm_head) keep Q8_64
-for exact logit/mel precision.
+Usage:
+  python scripts/export_muscriptor_q4.py --variant small
+  python scripts/export_muscriptor_q4.py --variant medium
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -18,22 +20,22 @@ import torch
 from muscriptor.tokenizer.mt3 import MT3_FULL_PLUS_GROUP_NAMES
 from muscriptor.transcription_model import TranscriptionModel
 
-OUT_DIR = Path(__file__).resolve().parent.parent / "web" / "public" / "models" / "muscriptor-small-q4"
+OUT_DIR = Path(__file__).resolve().parent.parent / "public" / "models"
 
 
 def quantize_q4_32(w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Quantize [N, K] float32 (K % 64 == 0) into:
       - q_u32: [N, K // 8] uint32 (8 unsigned nibbles [1..15] = int4[-7..7] + 8, LSB first)
-      - s_u32: [N, K // 64] uint32 (pairs of float16 scales pre-divided by 7.0, unpacked via unpack2x16float)
+      - s_u32: [N, K // 64] uint32 (pairs of float16 scales pre-divided by 7.0)
     """
     assert w.ndim == 2
     N, K = w.shape
     assert K % 64 == 0, f"K={K} must be divisible by 64"
     blocks = w.reshape(N, K // 32, 32)
-    max_abs = np.max(np.abs(blocks), axis=-1)  # [N, K//32]
+    max_abs = np.max(np.abs(blocks), axis=-1)
     safe = np.where(max_abs > 1e-12, max_abs, 1.0)
     q_i8 = np.clip(np.round((blocks / safe[..., None]) * 7.0), -7, 7).astype(np.int32)
-    nibbles = (q_i8 + 8).astype(np.uint32).reshape(N, K // 8, 8)  # [N, K//8, 8] in [1..15]
+    nibbles = (q_i8 + 8).astype(np.uint32).reshape(N, K // 8, 8)
 
     q_u32 = (
         nibbles[:, :, 0]
@@ -46,8 +48,7 @@ def quantize_q4_32(w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         | (nibbles[:, :, 7] << 28)
     ).astype(np.uint32)
 
-    # Pre-divide scale by 7.0 so WGSL only does (nibble - 8.0) * scale!
-    scales_f16 = (max_abs / 7.0).astype(np.float16)  # [N, K//32]
+    scales_f16 = (max_abs / 7.0).astype(np.float16)
     s_u32 = np.ascontiguousarray(scales_f16).view(np.uint32).reshape(N, K // 64)
     return q_u32, s_u32
 
@@ -63,11 +64,11 @@ def quantize_q8_64(w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return q_u32, scales.astype(np.float32)
 
 
-def export_q4():
+def export_q4(variant: str):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
-    print("Loading MuScriptor-small (PyTorch FP32)...")
-    tm = TranscriptionModel.load_model("small", device="cpu", dtype="float32")
+    print(f"Loading MuScriptor-{variant} (PyTorch FP32)...")
+    tm = TranscriptionModel.load_model(variant, device="cpu", dtype="float32")
     lm = tm._model.eval()
     mel_cond = lm.condition_provider.conditioners["self_wav"]
     inst_cond = lm.condition_provider.conditioners["instrument_group"]
@@ -102,7 +103,6 @@ def export_q4():
         add_tensor(f"{prefix}.q", q_u32, "q8x4")
         add_tensor(f"{prefix}.s", scales, "f32")
 
-    # Global tables
     hann = mel_cond.mel_spec_transform.spectrogram.window.detach().cpu().numpy().astype(np.float32)
     mel_fb = mel_cond.mel_spec_transform.mel_scale.fb.detach().cpu().numpy().astype(np.float16)
     inst_emb = inst_cond.embed.weight[:40].detach().cpu().numpy().astype(np.float32)
@@ -115,14 +115,12 @@ def export_q4():
     add_tensor("ds_emb", ds_emb, "f32")
     add_tensor("tok_emb", np.ascontiguousarray(tok_emb).view(np.uint32).reshape(tok_emb.shape[0], tok_emb.shape[1] // 2), "f16x2")
 
-    # Keep small boundary projections in Q8_64 (only ~1.5 MB total)
     add_q8("mel_proj", mel_cond.output_proj.weight)
     add_tensor("mel_proj.b", mel_cond.output_proj.bias.detach().cpu().numpy().astype(np.float32), "f32")
     add_tensor("out_norm.w", lm.out_norm.weight.detach().cpu().numpy().astype(np.float32), "f32")
     add_tensor("out_norm.b", lm.out_norm.bias.detach().cpu().numpy().astype(np.float32), "f32")
     add_q8("lm_head", lm.linear.weight[:1393])
 
-    # All 14 Transformer layers in Q4_32!
     layer_ranges = []
     for i, layer in enumerate(lm.transformer.layers):
         while len(buf) % 256 != 0:
@@ -142,7 +140,7 @@ def export_q4():
         layer_ranges.append({"start": layer_start, "bytes": layer_end - layer_start})
 
     meta = {
-        "model": "muscriptor-small-q4",
+        "model": f"muscriptor-{variant}-q4",
         "quant": "q4_32",
         "group_size": 32,
         "dim": int(lm.dim),
@@ -160,10 +158,17 @@ def export_q4():
         "instruments": MT3_FULL_PLUS_GROUP_NAMES,
     }
 
-    (OUT_DIR / "weights_q4.bin").write_bytes(bytes(buf))
-    (OUT_DIR / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    print(f"Exported weights_q4.bin: {len(buf)/(1024*1024):.2f} MB in {time.perf_counter()-t0:.2f}s")
+    bin_path = OUT_DIR / f"muscriptor_{variant}_q4.bin"
+    meta_path = OUT_DIR / f"muscriptor_{variant}_q4_meta.json"
+    raw_bytes = bytes(buf)
+    bin_path.write_bytes(raw_bytes)
+    meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    md5 = hashlib.md5(raw_bytes).hexdigest()
+    print(f"Exported {bin_path.name}: {len(raw_bytes)/(1024*1024):.2f} MB (MD5={md5}) in {time.perf_counter()-t0:.2f}s")
 
 
 if __name__ == "__main__":
-    export_q4()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--variant", choices=["small", "medium", "large"], default="medium")
+    args = ap.parse_args()
+    export_q4(args.variant)

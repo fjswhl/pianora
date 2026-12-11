@@ -16,7 +16,7 @@
     "deploy": "npm run build && node scripts/deploy-accounts.mjs"
   },
   "dependencies": {
-    "@clerk/localizations": "^4.28.0",
+    "@clerk/localizations": "^4.29.2",
     "@clerk/react": "^6.19.7",
     "@fontsource-variable/schibsted-grotesk": "^5.3.0",
     "@sightread/lilypond-wasm": "^0.2.0",

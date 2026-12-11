@@ -1,6 +1,7 @@
 {
   "model": { "path": "/models/pianoflow_score_context_fp32.onnx", "revision": "8c3b0af664d2adfbc53ca0e655d8a5fc", "release": "pianoflow-score-context-v1" },
+  "transcriber": { "path": "/models/muscriptor_small_q4.bin", "revision": "b22e52e17547774ddd557785cda6ed0a", "release": "muscriptor-small-q4-v1" },
   "abbey": { "path": "/soundfonts/abbey_steinway_d.sf2", "revision": "bc90fc633e520e067896c3c7ffba65f9" },
   "nice": { "path": "/soundfonts/nice_steinway_v38.sf2", "revision": "c78ef20cffdc7f1e27226a6a7a7c1b43" },
-  "fazioli": { "path": "/soundfonts/fazioli_f308.sf2", "revision": "1ed0ce9e5079536f6ff556174dab0973" }
+  "fazioli": { "path": "/soundfonts/fazioli_f308.sf2", "revision": "1ed0ce9e50795366f6ff556174dab0973" }
 }

@@ -5,6 +5,10 @@ export const pianoFlowRelease = {
   model: assets.model,
   tokenizer: () => import('../../public/models/pianoflow_tokenizer_meta.json'),
 };
+export const transcriberRelease = {
+  model: assets.transcriber,
+  meta: () => import('../../public/models/muscriptor_small_q4_meta.json'),
+};
 export const soundfonts = { abbey: assets.abbey, nice: assets.nice, fazioli: assets.fazioli };
 
 export function releaseUrl(asset: { path: string; revision: string }): string {

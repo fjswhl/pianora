@@ -1,0 +1,7 @@
+On-device audio transcription model:
+
+- MuScriptor-small (≈103M parameters, Q4_32 quantized for WebGPU)
+  Authors: Simon Rouard, Michael Krause, Axel Roebel, Carl-Johann Simon-Gabriel, Alexandre Défossez (Kyutai x Mirelo x IRCAM, 2026)
+  Source: https://huggingface.co/MuScriptor/muscriptor-small
+  Code: https://github.com/muscriptor/muscriptor (MIT License)
+  Model Weights License: CC BY-NC 4.0 (Non-Commercial use only)

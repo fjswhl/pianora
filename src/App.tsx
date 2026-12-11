@@ -10,12 +10,17 @@ import { useScoreStore } from './store/useScoreStore';
 const AccountLibrary = lazy(() => import('./components/AccountLibrary'));
 
 const Workspace = lazy(() => import('./components/Workspace'));
+const TranscribePanel = lazy(() => import('./components/TranscribePanel'));
 
 const pages = {
   profile: { get title() { return t('个人中心'); }, get desc() { return ''; } },
   library: {
     get title() { return t("曲谱馆"); },
     get desc() { return t("挑选一份钢琴谱，开始你的演奏。"); },
+  },
+  transcribe: {
+    get title() { return t("在线扒谱"); },
+    get desc() { return t("上传录音或实时麦克风录音，本地 WebGPU 转成钢琴谱。"); },
   },
   editor: {
     get title() { return t("乐谱编辑"); },
@@ -91,7 +96,7 @@ export function App() {
       <header className="topbar">
         <a className="wordmark" href="#library" aria-label="Pianora">pianora<span>.</span></a>
         <nav className="seg" aria-label={t("工作空间")}>
-          {(['library','editor','studio',...(publishableKey ? ['profile'] : [])] as Page[]).map((key) => (
+          {(['library','transcribe','editor','studio',...(publishableKey ? ['profile'] : [])] as Page[]).map((key) => (
             <a href={'#' + key} key={key} aria-current={page === key ? 'page' : undefined}>
               {pages[key].title}
             </a>
@@ -143,6 +148,11 @@ export function App() {
                 location.hash = 'editor';
               }}
             />
+          )}
+          {page === 'transcribe' && (
+            <Suspense fallback={<p role="status">{t("正在打开在线扒谱…")}</p>}>
+              <TranscribePanel onImported={() => { location.hash = 'editor'; }} />
+            </Suspense>
           )}
           {page === 'profile' && (!online ? <p role="status">{t("联网后即可打开个人曲库。")}</p> : publishableKey ? <Suspense fallback={<p role="status">{t("正在打开曲库…")}</p>}>
             <AccountLibrary publishableKey={publishableKey} />

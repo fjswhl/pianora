@@ -10,7 +10,7 @@ const staging = out + '-' + process.pid;
 const chunkSize = 2 * 1024 * 1024;
 const hash = (algorithm, data) => createHash(algorithm).update(data).digest('hex');
 const runtime = '/ort/ort-wasm-simd-threaded.jsep.wasm';
-const assets = [releases.model, releases.abbey, { path: runtime }, releases.nice, releases.fazioli];
+const assets = [releases.model, releases.transcriber, releases.abbey, { path: runtime }, releases.nice, releases.fazioli];
 const manifest = {};
 
 async function source(asset) {

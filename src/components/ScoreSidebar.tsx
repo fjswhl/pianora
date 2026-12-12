@@ -192,7 +192,7 @@ export function ScoreSidebar({ onGenerated, publishableKey }: { onGenerated: () 
           {model !== 'pianoflow' && <small className="muted">{t("首次下载约 {0} MiB", { pianist: 97, dexter: 204, virtuosonet: 45 }[model])}</small>}
         </div>
         <details className="disclosure advanced">
-          <summary>{t("演奏生成参数")}</summary>
+          <summary>{t("高级生成参数")}</summary>
           <div className="param-grid">
             {model === 'dexter' && <label className="field wide">{t("扩散采样步数")}
               <Select wrapperClassName="w-full" value={dexSteps} onValueChange={value => useStudioStore.getState().setDexSteps(Number(value))}>
@@ -246,6 +246,29 @@ export function ScoreSidebar({ onGenerated, publishableKey }: { onGenerated: () 
             {busy ? <Sparkles className="spin" /> : <Play className="fill-current" />}
             {busy ? t("正在生成演奏…") : t("生成演奏")}
           </Button>
+          {importedScore && !busy && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                const rawBytes = importedScore.midi.toArray();
+                const ab = new ArrayBuffer(rawBytes.byteLength);
+                const bytes = new Uint8Array(ab);
+                bytes.set(rawBytes);
+                useStudioStore.getState().openPerformanceMidi(
+                  bytes,
+                  importedScore.title,
+                  t('直接试听'),
+                  undefined,
+                  { autoShowSheet: true, isTranscribed: true },
+                );
+                onGenerated();
+              }}
+            >
+              <Music2 size={15} />
+              {t('跳过 AI，直接进入演奏室')}
+            </Button>
+          )}
           {busy && model !== 'pianoflow' && <Button type="button" variant="outline" onClick={() => useStudioStore.getState().cancelGeneration()}>{t("取消生成")}</Button>}
           {publishableKey && <SaveControl publishableKey={publishableKey} intent="editor" source={originalFile ?? lyCode} disabled={!canGenerate}/>}
         </div>

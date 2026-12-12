@@ -34,6 +34,8 @@ export function StudioPanel({publishableKey}: {publishableKey:string | null}) {
   const hasFlowTake = useStudioStore(s => s.takes.find(take => take.id === s.activeTakeId)?.model === 'pianoflow');
   const title = useStudioStore((s) => s.performanceTitle);
   const savedMidi = useStudioStore(s => s.takes[0]?.model === 'midi');
+  const takeCount = useStudioStore(s => s.takes.length);
+  const showTakeRail = !savedMidi || takeCount > 1;
   const missingOriginal = useStudioStore(
     s => s.takes[0]?.model === 'midi' && !s.savedNotation && !s.suppressMissingOriginal,
   );
@@ -82,8 +84,8 @@ export function StudioPanel({publishableKey}: {publishableKey:string | null}) {
       {missingOriginal && <p role="status" className="muted" style={{ marginBottom: 12 }}>{t("这份旧演奏没有保存原谱。显示的谱面由演奏 MIDI 估算。")}</p>}
       {busy && <p role="status" className="muted" style={{ marginBottom: 12 }}>{display(progress)}</p>}
       {error && <Alert variant="destructive" className="mb-3"><AlertDescription>{display(error)}</AlertDescription></Alert>}
-      <div className="studio-grid console">
-        <TakeRail onMore={() => hasFlowTake ? setView('shape') : (location.hash = 'editor')} />
+      <div className={showTakeRail ? 'studio-grid console' : 'studio-grid studio-solo console'}>
+        {showTakeRail && <TakeRail onMore={() => hasFlowTake ? setView('shape') : (location.hash = 'editor')} />}
         <div style={{ minWidth: 0, display: 'grid', gap: 16 }}>
           {view === 'listen' && (
             <Card asChild className="roll-card listening-desk"><section>

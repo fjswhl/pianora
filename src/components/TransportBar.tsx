@@ -100,6 +100,7 @@ export function PlayerBar({ title }: { title: string }) {
 
 export function SoundPanel({ pianoStatus }: { pianoStatus: string }) {
   const hasScore = useStudioStore((s) => Boolean(s.scoreMidi));
+  const isMultiInstrument = useStudioStore((s) => s.isMultiInstrument);
   const activeTimbreId = useStudioStore((s) => s.activeTimbreId);
   const timbreDesc = useStudioStore((s) => s.timbreDesc);
   const customTimbres = useStudioStore((s) => s.customTimbres);
@@ -125,7 +126,7 @@ export function SoundPanel({ pianoStatus }: { pianoStatus: string }) {
     <Card asChild className="studio-mixer"><aside>
       <h2 className="panel-title" style={{ marginBottom: 0 }}>{t("声音设置")}</h2>
       <div className="mixer-field">
-        <label htmlFor="timbreSelect">{t("钢琴音色")}</label>
+        <label htmlFor="timbreSelect">{isMultiInstrument ? t("演奏音色") : t("钢琴音色")}</label>
         <Select
           id="timbreSelect"
           wrapperClassName="w-full"

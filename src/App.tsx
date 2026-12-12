@@ -1,6 +1,6 @@
 import { display, t, useLocale, setLocale, type Locale } from './i18n';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { AudioLines, Piano, Upload, User } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Select, SelectOption } from './components/ui/select';
 import { AppAvailability } from './components/AppAvailability';
@@ -16,19 +16,19 @@ const pages = {
   profile: { get title() { return t('个人中心'); }, get desc() { return ''; } },
   library: {
     get title() { return t("曲谱馆"); },
-    get desc() { return t("挑选一份钢琴谱，开始你的演奏。"); },
+    get desc() { return t("精选古典与现代钢琴曲目，或导入自有乐谱即刻演奏。"); },
   },
   transcribe: {
-    get title() { return t("在线扒谱"); },
-    get desc() { return t("上传录音或实时麦克风录音，本地 WebGPU 转成钢琴谱。"); },
+    get title() { return t("听音扒谱"); },
+    get desc() { return t("将任意录音、录屏或现场演奏在本地离线转为五线谱与多轨乐谱。"); },
   },
   editor: {
     get title() { return t("乐谱编辑"); },
-    get desc() { return t("编写乐谱，设定演奏细节，生成可供试听的版本。"); },
+    get desc() { return t("检视或编辑乐谱，直接试听或交由 AI 钢琴家演绎。"); },
   },
   studio: {
     get title() { return t("演奏室"); },
-    get desc() { return t("试听、比较与调整你的钢琴演奏。"); },
+    get desc() { return t("跟着五线谱试听、比较版本并微调音乐厅声学空间。"); },
   },
 };
 type Page = keyof typeof pages;
@@ -67,6 +67,12 @@ export function App() {
   }, [online]);
   const [page, setPage] = useState<Page>(currentPage);
   const [shareId, setShareId] = useState(sharedTake);
+  const lastPianoPageRef = useRef<'library' | 'editor' | 'studio'>('library');
+  useEffect(() => {
+    if (page === 'library' || page === 'editor' || page === 'studio') {
+      lastPianoPageRef.current = page;
+    }
+  }, [page]);
   useEffect(() => {
     if (shareId || page === 'profile') return;
     let disposed = false;
@@ -91,19 +97,58 @@ export function App() {
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
+
+  const inTranscriber = page === 'transcribe';
+  const inPianoSuite = page === 'library' || page === 'editor' || page === 'studio';
+
   return (
-    <div className={page === 'studio' ? 'shell has-player' : 'shell'}>
+    <div className={page === 'studio' ? 'shell has-player' : inTranscriber ? 'shell is-transcriber' : 'shell'}>
       <header className="topbar">
-        <a className="wordmark" href="#library" aria-label="Pianora">pianora<span>.</span></a>
-        <nav className="seg" aria-label={t("工作空间")}>
-          {(['library','transcribe','editor','studio',...(publishableKey ? ['profile'] : [])] as Page[]).map((key) => (
-            <a href={'#' + key} key={key} aria-current={page === key ? 'page' : undefined}>
-              {pages[key].title}
+        <div className="topbar-brand">
+          <a className="wordmark" href="#library" aria-label="Pianora">pianora<span>.</span></a>
+          <span className="topbar-divider" aria-hidden="true" />
+          <div className="suite-switch" role="navigation" aria-label={t("产品模块")}>
+            <a
+              href={`#${lastPianoPageRef.current}`}
+              aria-current={inPianoSuite ? 'true' : undefined}
+              className="suite-pill"
+            >
+              <Piano size={14} aria-hidden="true" />
+              <span>{t("钢琴工作站")}</span>
             </a>
-          ))}
-        </nav>
+            <a
+              href="#transcribe"
+              aria-current={inTranscriber ? 'page' : undefined}
+              className="suite-pill"
+            >
+              <AudioLines size={14} aria-hidden="true" />
+              <span>{t("听音扒谱")}</span>
+            </a>
+          </div>
+        </div>
+
+        {!inTranscriber && (
+          <nav className="subnav" aria-label={t("工作空间")}>
+            {(['library', 'editor', 'studio'] as const).map((key) => (
+              <a href={'#' + key} key={key} aria-current={page === key ? 'page' : undefined}>
+                {pages[key].title}
+              </a>
+            ))}
+          </nav>
+        )}
+
         <div className="topbar-tools">
           <AppAvailability online={online} />
+          {publishableKey && (
+            <a
+              href="#profile"
+              aria-current={page === 'profile' ? 'page' : undefined}
+              className="profile-nav-link"
+            >
+              <User size={14} aria-hidden="true" />
+              {pages.profile.title}
+            </a>
+          )}
           <Select size="sm" className="locale-select rounded-full" aria-label={t('界面语言')} value={language}
             onValueChange={value => setLocale(value as Locale)}>
             <SelectOption value="zh-CN" lang="zh-CN">中文</SelectOption>
@@ -115,16 +160,25 @@ export function App() {
           {page === 'library' && (
             <div className="page-title">
               <div>
+                <div className="eyebrow">{t("Pianora 曲库")}</div>
                 <h1>{pages[page].title}</h1>
                 <p>{pages[page].desc}</p>
               </div>
-              <Button
-                className="import"
-                disabled={pipelineBusy}
-                onClick={() => upload.current?.click()}
-              >
-                <Upload /> {t("导入乐谱 (.ly / .mid / MusicXML)")}
-              </Button>
+              <div className="page-actions">
+                <Button
+                  className="import"
+                  disabled={pipelineBusy}
+                  onClick={() => upload.current?.click()}
+                >
+                  <Upload /> {t("导入乐谱 (.ly / .mid / MusicXML)")}
+                </Button>
+                <Button asChild variant="outline">
+                  <a href="#transcribe">
+                    <AudioLines size={15} />
+                    {t("听音扒谱")}
+                  </a>
+                </Button>
+              </div>
             </div>
           )}
           <input
@@ -150,7 +204,7 @@ export function App() {
             />
           )}
           {page === 'transcribe' && (
-            <Suspense fallback={<p role="status">{t("正在打开在线扒谱…")}</p>}>
+            <Suspense fallback={<p role="status">{t("正在打开听音扒谱…")}</p>}>
               <TranscribePanel
                 onOpenStudio={() => { location.hash = 'studio'; }}
                 onImported={() => { location.hash = 'editor'; }}

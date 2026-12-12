@@ -759,6 +759,7 @@
   "无缝联动 Pianora": "Seamless Pianora pipeline",
   "MuScriptor 专注精准听音（音高与节奏），不预测按键力度与踏板。扒谱后点击「导入乐谱台」，即可自动生成分左右手五线谱，并用 PianoFlow AI 补全真实演奏强弱与踏板！": "MuScriptor focuses on pitch and timing without velocity or pedaling. Click “Import to Score Editor” to engrave a two-hand grand staff and let PianoFlow restore expressive dynamics and sustain pedaling!",
   "音频扒谱失败，请检查文件格式或浏览器 WebGPU 支持。": "Audio transcription failed. Check the file format or browser WebGPU support.",
+  "改用快速标准 (Small)": "Switch to Fast Standard (Small)",
   "无法启动麦克风录音，请确认已授予麦克风权限。": "Could not start microphone recording. Please allow microphone access.",
   "实时录音扒谱失败。": "Live recording transcription failed.",
   "上传音频 / 录屏": "Upload Audio / Video",

@@ -32,7 +32,6 @@ import {
   type NoteAction,
 } from './mt3';
 import {
-  DECODE_CHAIN,
   MAX_SEQ,
   MuScriptorWebGPU,
   type WgpuQ4Meta,
@@ -40,7 +39,231 @@ import {
 
 const SEGMENT_SAMPLES = 16000 * 5; // 80,000 samples (5.0s @ 16kHz)
 const MAX_GEN_LEN = 512;
-const SILENCE_RMS_THRESHOLD = 0.0025;
+const SILENCE_RMS_THRESHOLD = 0.0012;
+const RECOVERY_RMS_THRESHOLD = 0.0035;
+const MAX_TIE_OPEN_KEYS = 24; // Keeps promptTokens well inside MAX_PREFILL (560)
+const MAX_NO_SHIFT_STREAK = 140;
+
+function computeRms(samples: Float32Array): number {
+  if (samples.length === 0) return 0;
+  let sumSq = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const v = samples[i];
+    sumSq += v * v;
+  }
+  return Math.sqrt(sumSq / samples.length);
+}
+
+function buildSafeTieTokens(openKeys: Array<[number, number]>): number[] {
+  const capped = openKeys.length > MAX_TIE_OPEN_KEYS
+    ? openKeys.slice(openKeys.length - MAX_TIE_OPEN_KEYS)
+    : openKeys;
+  return tieSectionTokenIds(vocab, capped);
+}
+
+function isRepetitiveLoop(tokens: number[]): boolean {
+  const len = tokens.length;
+  if (len < 24) return false;
+  for (const period of [1, 2, 3, 4]) {
+    const needed = period * 6;
+    if (len < needed) continue;
+    let same = true;
+    for (let i = 0; i < needed - period; i++) {
+      if (tokens[len - 1 - i] !== tokens[len - 1 - period - i]) {
+        same = false;
+        break;
+      }
+    }
+    if (same) return true;
+  }
+  return false;
+}
+
+function countDecodedNoteStarts(
+  baseTracker: OpenNoteTracker,
+  boundary: { seekTime: number; nextSeekTime: number | null },
+  chunkTokens: number[],
+): number {
+  const probe = baseTracker.clone();
+  probe.feedBoundary(boundary);
+  let starts = 0;
+  for (const tok of chunkTokens) {
+    const acts = probe.feedToken(tok);
+    for (const a of acts) {
+      if (a.kind === 'start' || a.kind === 'drum') starts++;
+    }
+  }
+  return starts;
+}
+
+async function decodeSingleChunkTokens(
+  gpu: MuScriptorWebGPU,
+  chunk80k: Float32Array,
+  instGroupIds: number[],
+  initTok: number,
+  tieTokens: number[],
+  forbidden: Set<number>,
+  eosId: number,
+  isCancelled: () => boolean,
+  suppressEarlyEos = false,
+): Promise<{ tokens: number[]; generatedCount: number }> {
+  const promptTokens = [initTok, ...tieTokens];
+  const noEosForbidden = suppressEarlyEos ? new Set([...forbidden, eosId]) : null;
+  let eosMasked = false;
+
+  if (noEosForbidden) {
+    gpu.setForbiddenMask(noEosForbidden);
+    eosMasked = true;
+  }
+
+  try {
+    const { firstToken, nextPos } = await gpu.prefillChunk(chunk80k, instGroupIds, promptTokens, 0);
+    if (isCancelled()) return { tokens: [...tieTokens], generatedCount: 0 };
+
+    const generatedTokens: number[] = [];
+    let generatedCount = 1;
+    let hitEos = firstToken === eosId;
+    let lastTok = firstToken;
+    let pos = nextPos;
+    let noShiftStreak = 0;
+
+    if (!hitEos) {
+      generatedTokens.push(firstToken);
+      if (vocab.events[firstToken]?.type !== 'shift') noShiftStreak = 1;
+    }
+
+    const seed = new Uint32Array(1);
+    while (!isCancelled() && !hitEos && generatedCount < MAX_GEN_LEN && pos < MAX_SEQ - 1) {
+      // Release early-EOS suppression once we have forced past the opening 5 tokens
+      if (eosMasked && generatedCount >= 5) {
+        gpu.setForbiddenMask(forbidden);
+        eosMasked = false;
+      }
+      const maxSteps = eosMasked ? Math.min(4, 5 - generatedCount) : gpu.decodeChain;
+      const steps = Math.min(maxSteps, MAX_GEN_LEN - generatedCount, MAX_SEQ - 1 - pos);
+      if (steps <= 0) break;
+
+      seed[0] = lastTok;
+      const batch = await gpu.decodeBatchChained(seed, pos, steps, 1);
+      for (let i = 0; i < batch.length; i++) {
+        const tok = batch[i];
+        generatedCount++;
+        pos++;
+        lastTok = tok;
+        if (tok === eosId) {
+          hitEos = true;
+          break;
+        }
+        const evType = vocab.events[tok]?.type;
+        if (evType === 'shift') {
+          noShiftStreak = 0;
+        } else {
+          noShiftStreak++;
+          if (noShiftStreak > MAX_NO_SHIFT_STREAK || (noShiftStreak >= 24 && isRepetitiveLoop(generatedTokens))) {
+            hitEos = true;
+            break;
+          }
+        }
+        generatedTokens.push(tok);
+      }
+    }
+
+    return { tokens: [...tieTokens, ...generatedTokens], generatedCount };
+  } finally {
+    if (eosMasked) {
+      gpu.setForbiddenMask(forbidden);
+    }
+  }
+}
+
+/**
+ * Decode a single 5s chunk with `prelude_forcing` and automatic Zero-Drop recovery:
+ * if the audio clearly contains sound (`rms >= RECOVERY_RMS_THRESHOLD`) yet greedy decoding
+ * outputs 0 new notes (e.g. premature EOS or stale tie confusion), automatically retries
+ * with early-EOS suppression and clean-tie fallback so no musical passage is dropped.
+ */
+async function decodeChunkReliable(
+  gpu: MuScriptorWebGPU,
+  chunk80k: Float32Array,
+  rms: number,
+  chunkIndex: number,
+  boundary: { seekTime: number; nextSeekTime: number | null },
+  baseTracker: OpenNoteTracker,
+  instGroupIds: number[],
+  initTok: number,
+  forbidden: Set<number>,
+  eosId: number,
+  isCancelled: () => boolean,
+): Promise<{ tokens: number[]; generatedCount: number }> {
+  // Compute open keys settled at this chunk boundary (matching official MuScriptor prelude_forcing)
+  const settled = baseTracker.clone();
+  settled.feedBoundary(boundary);
+  const tieTokens = chunkIndex > 0 ? buildSafeTieTokens(settled.openKeys()) : [];
+
+  let best = await decodeSingleChunkTokens(
+    gpu,
+    chunk80k,
+    instGroupIds,
+    initTok,
+    tieTokens,
+    forbidden,
+    eosId,
+    isCancelled,
+    false,
+  );
+  if (isCancelled()) return best;
+
+  let bestNotes = countDecodedNoteStarts(baseTracker, boundary, best.tokens);
+  let totalGenerated = best.generatedCount;
+
+  // Zero-Drop Recovery #1: non-silent chunk produced 0 new notes -> retry with early-EOS masked
+  if (rms >= RECOVERY_RMS_THRESHOLD && bestNotes === 0) {
+    const forcedTie = tieTokens.length > 0 ? tieTokens : [vocab.tieId];
+    const retry1 = await decodeSingleChunkTokens(
+      gpu,
+      chunk80k,
+      instGroupIds,
+      initTok,
+      forcedTie,
+      forbidden,
+      eosId,
+      isCancelled,
+      true,
+    );
+    totalGenerated += retry1.generatedCount;
+    if (!isCancelled()) {
+      const n1 = countDecodedNoteStarts(baseTracker, boundary, retry1.tokens);
+      if (n1 > bestNotes) {
+        best = retry1;
+        bestNotes = n1;
+      }
+    }
+  }
+
+  // Zero-Drop Recovery #2: if stale sustained-note ties confused the model, retry with a clean empty tie
+  if (!isCancelled() && rms >= RECOVERY_RMS_THRESHOLD && bestNotes === 0 && tieTokens.length > 1) {
+    const retry2 = await decodeSingleChunkTokens(
+      gpu,
+      chunk80k,
+      instGroupIds,
+      initTok,
+      [vocab.tieId],
+      forbidden,
+      eosId,
+      isCancelled,
+      true,
+    );
+    totalGenerated += retry2.generatedCount;
+    if (!isCancelled()) {
+      const n2 = countDecodedNoteStarts(baseTracker, boundary, retry2.tokens);
+      if (n2 > bestNotes) {
+        best = retry2;
+      }
+    }
+  }
+
+  return { tokens: best.tokens, generatedCount: totalGenerated };
+}
 
 let engine: MuScriptorWebGPU | null = null;
 let loadedVariant: TranscriberVariant | null = null;
@@ -98,7 +321,7 @@ async function ensureLoaded(variant: TranscriberVariant): Promise<MuScriptorWebG
       const meta = (metaMod.default ?? metaMod) as WgpuQ4Meta;
 
       const url = releaseUrl(release.model);
-      const weightsBytes = await downloadBytes(url, (loaded, total) => {
+      let weightsBytes: Uint8Array<ArrayBuffer> | null = await downloadBytes(url, (loaded, total) => {
         const frac = total > 0 ? loaded / total : 0;
         post({
           type: 'model_status',
@@ -119,7 +342,30 @@ async function ensureLoaded(variant: TranscriberVariant): Promise<MuScriptorWebG
         message: `正在初始化 ${label} WebGPU 引擎…`,
       });
 
-      const created = await MuScriptorWebGPU.create(meta, weightsBytes.buffer);
+      const weightsBuf =
+        weightsBytes.byteOffset === 0 && weightsBytes.byteLength === weightsBytes.buffer.byteLength
+          ? weightsBytes.buffer
+          : weightsBytes.slice().buffer;
+      let createdRef: MuScriptorWebGPU | null = null;
+      const created = await MuScriptorWebGPU.create(meta, weightsBuf, {
+        onDeviceLost: (reason) => {
+          if (engine === createdRef) {
+            engine = null;
+            loadedVariant = null;
+          }
+          post({
+            type: 'model_status',
+            variant,
+            phase: 'error',
+            progress: 0,
+            message: `WebGPU 设备已重置（${reason}），请重试或切换回 Small 模型。`,
+          });
+        },
+      });
+      createdRef = created;
+      // Release JS heap copy of weights (168 MB for Medium) immediately after GPU upload
+      weightsBytes = null;
+
       engine = created;
       loadedVariant = variant;
       post({
@@ -133,11 +379,12 @@ async function ensureLoaded(variant: TranscriberVariant): Promise<MuScriptorWebG
       });
       return created;
     } catch (err) {
-      loadPromise = null;
-      loadingVariant = null;
       const msg = err instanceof Error ? err.message : String(err);
       post({ type: 'model_status', variant, phase: 'error', progress: 0, message: msg });
       throw err;
+    } finally {
+      loadPromise = null;
+      loadingVariant = null;
     }
   })();
 
@@ -220,7 +467,6 @@ async function runFileTranscription(
   const { finishedNotes, emitActions } = createCollector(jobId);
   const eosId = gpu.meta.eos_token_id;
   const initTok = gpu.meta.initial_token_id;
-  const maxBatch = gpu.maxBatch;
   const chunkBuf = new Float32Array(SEGMENT_SAMPLES);
 
   post({ type: 'progress', jobId, completed: 0, total: numChunks });
@@ -232,96 +478,48 @@ async function runFileTranscription(
     nextSeekTime: chunkIndex + 1 < numChunks ? (chunkIndex + 1) * 5.0 : null,
   });
 
-  for (let batchStart = 0; batchStart < numChunks; batchStart += maxBatch) {
+  // Sequential chunk decoding with teacher-forced tie prologues (`prelude_forcing`)
+  // and automatic zero-drop recovery on non-silent chunks: guarantees seamless instrument
+  // continuity and prevents sudden 5-second blank segments.
+  for (let c = 0; c < numChunks; c++) {
     if (jobId !== activeJobId) return;
-    const B = Math.min(maxBatch, numChunks - batchStart);
+    const startSample = c * SEGMENT_SAMPLES;
+    const endSample = Math.min(pcm16k.length, startSample + SEGMENT_SAMPLES);
+    chunkBuf.fill(0);
+    chunkBuf.set(pcm16k.subarray(startSample, endSample), 0);
 
-    const seedTokens = new Uint32Array(B);
-    let nextPos = 0;
-    for (let b = 0; b < B; b++) {
-      if (jobId !== activeJobId) return;
-      const c = batchStart + b;
-      const startSample = c * SEGMENT_SAMPLES;
-      const endSample = Math.min(pcm16k.length, startSample + SEGMENT_SAMPLES);
-      chunkBuf.fill(0);
-      chunkBuf.set(pcm16k.subarray(startSample, endSample), 0);
+    const rms = computeRms(chunkBuf);
+    const boundary = makeBoundary(c);
 
-      const res = await gpu.prefillChunk(chunkBuf, instGroupIds, [initTok], b);
-      seedTokens[b] = res.firstToken;
-      nextPos = res.nextPos;
+    if (rms < SILENCE_RMS_THRESHOLD) {
+      emitActions(decodeTracker.feedBoundary(boundary));
+      emitActions(decodeTracker.feedToken(vocab.tieId));
+      post({ type: 'progress', jobId, completed: c + 1, total: numChunks });
+      continue;
     }
 
-    const buffers: number[][] = Array.from({ length: B }, () => []);
-    const done: boolean[] = Array(B).fill(false);
-    const noShiftStreak: number[] = Array(B).fill(0);
-    let active = 0;
+    const { tokens, generatedCount } = await decodeChunkReliable(
+      gpu,
+      chunkBuf,
+      rms,
+      c,
+      boundary,
+      decodeTracker,
+      instGroupIds,
+      initTok,
+      forbidden,
+      eosId,
+      () => jobId !== activeJobId,
+    );
+    if (jobId !== activeJobId) return;
+    totalTokens += generatedCount;
 
-    emitActions(decodeTracker.feedBoundary(makeBoundary(batchStart)));
-
-    const processRow = (rowTokens: ArrayLike<number>) => {
-      for (let j = 0; j < B; j++) {
-        if (done[j]) continue;
-        const tok = rowTokens[j];
-        totalTokens++;
-        if (tok === eosId) {
-          done[j] = true;
-        } else {
-          const evType = vocab.events[tok]?.type;
-          if (evType === 'shift') {
-            noShiftStreak[j] = 0;
-          } else {
-            noShiftStreak[j]++;
-            if (noShiftStreak[j] > 80) {
-              done[j] = true;
-              continue;
-            }
-          }
-          if (j === active) {
-            emitActions(decodeTracker.feedToken(tok));
-          } else {
-            buffers[j].push(tok);
-          }
-        }
-      }
-      while (active < B && done[active]) {
-        active++;
-        if (active < B) {
-          emitActions(decodeTracker.feedBoundary(makeBoundary(batchStart + active)));
-          for (const tok of buffers[active]) emitActions(decodeTracker.feedToken(tok));
-          buffers[active] = [];
-        }
-      }
-    };
-
-    processRow(seedTokens);
-
-    let pos = nextPos;
-    let generatedSteps = 1;
-    const lastToks = new Uint32Array(seedTokens);
-
-    while (!done.every(Boolean) && generatedSteps < MAX_GEN_LEN && pos < MAX_SEQ - 1) {
-      if (jobId !== activeJobId) return;
-      const steps = Math.min(DECODE_CHAIN, MAX_GEN_LEN - generatedSteps, MAX_SEQ - 1 - pos);
-      if (steps <= 0) break;
-
-      const out = await gpu.decodeBatchChained(lastToks, pos, steps, B);
-      for (let s = 0; s < steps; s++) {
-        const row = out.subarray(s * B, (s + 1) * B);
-        lastToks.set(row);
-        pos++;
-        generatedSteps++;
-        processRow(row);
-        if (done.every(Boolean)) break;
-      }
+    emitActions(decodeTracker.feedBoundary(boundary));
+    for (const tok of tokens) {
+      emitActions(decodeTracker.feedToken(tok));
     }
 
-    for (let j = active + 1; j < B; j++) {
-      emitActions(decodeTracker.feedBoundary(makeBoundary(batchStart + j)));
-      for (const tok of buffers[j]) emitActions(decodeTracker.feedToken(tok));
-      buffers[j] = [];
-    }
-
-    post({ type: 'progress', jobId, completed: batchStart + B, total: numChunks });
+    post({ type: 'progress', jobId, completed: c + 1, total: numChunks });
   }
 
   if (jobId !== activeJobId) return;
@@ -359,11 +557,11 @@ interface LiveSessionState {
   jobId: number;
   variant: TranscriberVariant;
   instGroupIds: number[];
+  forbidden: Set<number>;
   bpm: number | null;
   timeSigNum: number;
   timeSigDen: number;
   pianoOnly: boolean;
-  forceTracker: OpenNoteTracker;
   decodeTracker: OpenNoteTracker;
   collector: NoteCollector;
   queue: Array<{ pcm16k: Float32Array; chunkIndex: number; rms: number }>;
@@ -393,16 +591,10 @@ async function drainLiveQueue(): Promise<void> {
         nextSeekTime: (item.chunkIndex + 1) * 5.0,
       };
 
-      s.forceTracker.feedBoundary(boundary);
-      s.collector.emitActions(s.decodeTracker.feedBoundary(boundary));
-
       // Skip near-silent chunks to save battery and prevent room-noise hallucinations
       if (item.rms < SILENCE_RMS_THRESHOLD) {
-        const tieOnly = [vocab.tieId];
-        for (const t of tieOnly) {
-          s.forceTracker.feedToken(t);
-          s.collector.emitActions(s.decodeTracker.feedToken(t));
-        }
+        s.collector.emitActions(s.decodeTracker.feedBoundary(boundary));
+        s.collector.emitActions(s.decodeTracker.feedToken(vocab.tieId));
         s.processedChunks++;
         post({
           type: 'live_progress',
@@ -413,56 +605,25 @@ async function drainLiveQueue(): Promise<void> {
         continue;
       }
 
-      const promptTokens: number[] = [initTok];
-      if (item.chunkIndex > 0) {
-        const tieTokens = tieSectionTokenIds(vocab, s.forceTracker.openKeys());
-        for (const t of tieTokens) {
-          promptTokens.push(t);
-          s.forceTracker.feedToken(t);
-          s.collector.emitActions(s.decodeTracker.feedToken(t));
-        }
-      }
-
-      const { firstToken, nextPos } = await gpu.prefillChunk(item.pcm16k, s.instGroupIds, promptTokens, 0);
+      const { tokens, generatedCount } = await decodeChunkReliable(
+        gpu,
+        item.pcm16k,
+        item.rms,
+        item.chunkIndex,
+        boundary,
+        s.decodeTracker,
+        s.instGroupIds,
+        initTok,
+        s.forbidden,
+        eosId,
+        () => liveSession !== s,
+      );
       if (liveSession !== s) return;
+      s.totalTokens += generatedCount;
 
-      s.totalTokens++;
-      let hitEos = firstToken === eosId;
-      let lastTok = firstToken;
-      let pos = nextPos;
-      let generated = 1;
-      let noShiftStreak = 0;
-
-      if (!hitEos) {
-        s.forceTracker.feedToken(firstToken);
-        s.collector.emitActions(s.decodeTracker.feedToken(firstToken));
-      }
-
-      const seed = new Uint32Array(1);
-      while (liveSession === s && !hitEos && generated < MAX_GEN_LEN && pos < MAX_SEQ - 1) {
-        const steps = Math.min(DECODE_CHAIN, MAX_GEN_LEN - generated, MAX_SEQ - 1 - pos);
-        if (steps <= 0) break;
-        seed[0] = lastTok;
-        const batch = await gpu.decodeBatchChained(seed, pos, steps, 1);
-        for (let i = 0; i < batch.length; i++) {
-          const tok = batch[i];
-          s.totalTokens++;
-          generated++;
-          pos++;
-          lastTok = tok;
-          if (tok === eosId) {
-            hitEos = true;
-            break;
-          }
-          const evType = vocab.events[tok]?.type;
-          if (evType === 'shift') noShiftStreak = 0;
-          else if (++noShiftStreak > 80) {
-            hitEos = true;
-            break;
-          }
-          s.forceTracker.feedToken(tok);
-          s.collector.emitActions(s.decodeTracker.feedToken(tok));
-        }
+      s.collector.emitActions(s.decodeTracker.feedBoundary(boundary));
+      for (const tok of tokens) {
+        s.collector.emitActions(s.decodeTracker.feedToken(tok));
       }
 
       s.processedChunks++;
@@ -554,17 +715,18 @@ self.onmessage = async (e: MessageEvent) => {
       .filter((id) => id !== undefined);
     try {
       const gpu = await ensureLoaded(variant);
-      gpu.setForbiddenMask(forbiddenTokenIds(vocab, instruments));
+      const forbidden = forbiddenTokenIds(vocab, instruments);
+      gpu.setForbiddenMask(forbidden);
       const defaultProgram = singleInstrumentProgram(instruments);
       liveSession = {
         jobId,
         variant,
         instGroupIds,
+        forbidden,
         bpm: (msg.bpm as number | null) ?? null,
         timeSigNum: (msg.timeSigNum as number) ?? 4,
         timeSigDen: (msg.timeSigDen as number) ?? 4,
         pianoOnly: Boolean(msg.pianoOnly ?? true),
-        forceTracker: new OpenNoteTracker(vocab, FRAME_RATE, defaultProgram),
         decodeTracker: new OpenNoteTracker(vocab, FRAME_RATE, defaultProgram),
         collector: createCollector(jobId),
         queue: [],

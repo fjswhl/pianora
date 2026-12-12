@@ -132,7 +132,13 @@ function getWorker(): Worker {
     }
   };
   worker.onerror = (err) => {
-    const msg = err.message || '扒谱 Worker 异常退出';
+    const msg = err.message || '扒谱引擎异常退出（可能是设备内存不足，请尝试切换回 Small 模型）';
+    try {
+      worker?.terminate();
+    } catch {
+      // Ignore termination errors
+    }
+    worker = null;
     setStatus({ variant: status.variant, phase: 'error', progress: 0, message: msg });
     const cb = activeCb;
     activeCb = null;

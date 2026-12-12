@@ -189,6 +189,7 @@ export class OpenNoteTracker {
   private vocab: VocabEvent[];
   private frameRate: number;
   private defaultProgram: number | null;
+  private lastProgram: number | null = null;
   private open = new Map<string, { program: number; pitch: number; onset: number }>();
   private seekTime = 0;
   private nextSeekTime: number | null = null;
@@ -197,7 +198,6 @@ export class OpenNoteTracker {
   private program: number | null = null;
   private velocity: number | null = null;
   private inPrologue = true;
-  private skipRest = false;
   private tieSet = new Set<string>();
   private chunkStarted = false;
 
@@ -205,6 +205,27 @@ export class OpenNoteTracker {
     this.vocab = vocab.events;
     this.frameRate = frameRate;
     this.defaultProgram = defaultProgram;
+    this.lastProgram = defaultProgram;
+  }
+
+  /** Create an isolated snapshot for dry-run probing without mutating live tracker state. */
+  clone(): OpenNoteTracker {
+    const copy = Object.create(OpenNoteTracker.prototype) as OpenNoteTracker;
+    copy.vocab = this.vocab;
+    copy.frameRate = this.frameRate;
+    copy.defaultProgram = this.defaultProgram;
+    copy.lastProgram = this.lastProgram;
+    copy.open = new Map(Array.from(this.open.entries(), ([k, v]) => [k, { ...v }]));
+    copy.seekTime = this.seekTime;
+    copy.nextSeekTime = this.nextSeekTime;
+    copy.startTick = this.startTick;
+    copy.tickState = this.tickState;
+    copy.program = this.program;
+    copy.velocity = this.velocity;
+    copy.inPrologue = this.inPrologue;
+    copy.tieSet = new Set(this.tieSet);
+    copy.chunkStarted = this.chunkStarted;
+    return copy;
   }
 
   feedBoundary(b: ChunkBoundary): NoteAction[] {
@@ -216,10 +237,9 @@ export class OpenNoteTracker {
     this.nextSeekTime = b.nextSeekTime;
     this.startTick = Math.round(b.seekTime * this.frameRate);
     this.tickState = this.startTick;
-    this.program = this.defaultProgram;
+    this.program = this.defaultProgram ?? this.lastProgram;
     this.velocity = null;
     this.inPrologue = true;
-    this.skipRest = false;
     this.tieSet.clear();
     this.chunkStarted = true;
     return actions;
@@ -249,19 +269,31 @@ export class OpenNoteTracker {
         return ended;
       }
       if (etype === 'shift') {
+        // Model skipped the tie token and jumped straight to timing events.
+        // Recover gracefully instead of dropping the entire 5-second chunk!
         this.inPrologue = false;
-        this.skipRest = true;
-        return this.endAll(this.seekTime);
+        this.velocity = null;
+        const ended = this.endAll(this.seekTime);
+        if (event.value > 0) {
+          this.tickState = this.startTick + event.value;
+        }
+        return ended;
+      }
+      if (etype === 'velocity') {
+        // Model skipped tie + shift=0 and jumped straight to velocity.
+        this.inPrologue = false;
+        const ended = this.endAll(this.seekTime);
+        this.velocity = event.value;
+        return ended;
       }
       if (etype === 'program') {
         this.program = event.value;
+        this.lastProgram = event.value;
       } else if (etype === 'pitch' && this.program !== null) {
         this.tieSet.add(keyStr(this.program, event.value));
       }
       return [];
     }
-
-    if (this.skipRest) return [];
 
     if (etype === 'shift') {
       if (event.value > 0) {
@@ -269,6 +301,7 @@ export class OpenNoteTracker {
       }
     } else if (etype === 'program') {
       this.program = event.value;
+      this.lastProgram = event.value;
     } else if (etype === 'velocity') {
       this.velocity = event.value;
     } else if (etype === 'drum') {
@@ -277,18 +310,19 @@ export class OpenNoteTracker {
         return [{ kind: 'drum', pitch: event.value, time }];
       }
     } else if (etype === 'pitch') {
-      if (this.program === null || this.velocity === null) return [];
+      const prog = this.program ?? this.defaultProgram ?? this.lastProgram;
+      if (prog === null || this.velocity === null) return [];
       const time = this.tickState / this.frameRate;
       if (this.nextSeekTime !== null && time >= this.nextSeekTime) return [];
-      const k = keyStr(this.program, event.value);
+      const k = keyStr(prog, event.value);
       const actions: NoteAction[] = [];
       if (this.open.has(k)) {
         this.open.delete(k);
-        actions.push({ kind: 'end', program: this.program, pitch: event.value, time });
+        actions.push({ kind: 'end', program: prog, pitch: event.value, time });
       }
       if (this.velocity > 0) {
-        this.open.set(k, { program: this.program, pitch: event.value, onset: time });
-        actions.push({ kind: 'start', program: this.program, pitch: event.value, time });
+        this.open.set(k, { program: prog, pitch: event.value, onset: time });
+        actions.push({ kind: 'start', program: prog, pitch: event.value, time });
       }
       return actions;
     }

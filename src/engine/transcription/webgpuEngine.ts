@@ -779,6 +779,10 @@ export class MuScriptorWebGPU {
   readonly meta: WgpuQ4Meta;
   readonly adapterName: string;
   readonly maxBatch: number;
+  readonly decodeChain: number;
+  readonly isConstrainedGpu: boolean;
+  private isDestroyed = false;
+  private onDeviceLostCb?: (reason: string) => void;
 
   private hann: Float32Array;
   private melFbSparse: Array<{ bins: Uint16Array; weights: Float32Array }>;
@@ -861,27 +865,120 @@ export class MuScriptorWebGPU {
 
   private layerBindings: LayerBindings[] = [];
 
-  static async create(meta: WgpuQ4Meta, weightsBuf: ArrayBuffer): Promise<MuScriptorWebGPU> {
+  static async create(
+    meta: WgpuQ4Meta,
+    weightsBuf: ArrayBuffer,
+    options: { onDeviceLost?: (reason: string) => void } = {},
+  ): Promise<MuScriptorWebGPU> {
     if (typeof navigator === "undefined" || !("gpu" in navigator)) {
-      throw new Error("WebGPU is not supported in this browser.");
+      throw new Error("当前浏览器不支持 WebGPU，请升级至新版 Chrome / Safari 或改用桌面端浏览器。");
     }
-    const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
-    if (!adapter) throw new Error("Could not acquire a WebGPU adapter.");
-    const device = await adapter.requestDevice({
-      requiredLimits: {
-        maxStorageBufferBindingSize: Math.min(adapter.limits.maxStorageBufferBindingSize, 128 * 1024 * 1024),
-        maxBufferSize: Math.min(adapter.limits.maxBufferSize, 256 * 1024 * 1024),
-      },
-    });
-    const info = (adapter as unknown as { info?: { vendor?: string; architecture?: string; device?: string; description?: string } }).info;
+
+    // Try high-performance first, then fall back to default adapter (needed on some mobile GPUs)
+    let adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }).catch(() => null);
+    if (!adapter) {
+      adapter = await navigator.gpu.requestAdapter().catch(() => null);
+    }
+    if (!adapter) {
+      throw new Error("无法获取 WebGPU 显卡设备，请检查浏览器硬件加速或稍后重试。");
+    }
+
+    const info = (adapter as unknown as {
+      info?: { vendor?: string; architecture?: string; device?: string; description?: string };
+    }).info;
     const adapterName =
       [info?.vendor, info?.device, info?.description, info?.architecture].filter(Boolean).join(" / ") ||
       "WebGPU";
 
-    // B=4 on desktop/small; cap medium to B=2 on mobile to keep KV cache ~200 MB
-    const isMobile = typeof navigator !== "undefined" && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-    const maxBatch = meta.num_layers >= 20 && isMobile ? 2 : 4;
-    return new MuScriptorWebGPU(device, meta, weightsBuf, adapterName, maxBatch);
+    // Detect mobile / memory-constrained devices broadly (UA, deviceMemory, or tight WebGPU limits)
+    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+    const devMem =
+      typeof navigator !== "undefined"
+        ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+        : undefined;
+    const isMobileUa = /Mobi|Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(ua);
+    const isLowMem = typeof devMem === "number" && devMem > 0 && devMem <= 6;
+    const isTightGpuLimit =
+      adapter.limits.maxBufferSize <= 256 * 1024 * 1024 ||
+      adapter.limits.maxStorageBufferBindingSize <= 128 * 1024 * 1024;
+    const isConstrainedGpu = isMobileUa || isLowMem || isTightGpuLimit;
+
+    // Always use B=1 (sequential chunks with prelude_forcing, matching official MuScriptor's
+    // highest-accuracy default):
+    // 1. Enables teacher-forced tie prologues on every 5s boundary so instruments and held notes
+    //    never randomly drop out or go blank mid-song.
+    // 2. Cuts KV cache VRAM by 4x (Small: 42 MB, Medium: 96 MB), preventing mobile WebGPU OOM!
+    const isMedium = meta.num_layers >= 20;
+    const maxBatch = 1;
+    const decodeChain = isConstrainedGpu && isMedium ? 4 : DECODE_CHAIN;
+
+    let lastErr: unknown = null;
+
+    {
+      // Largest single buffer is <= 9 MB (far below WebGPU spec default 128 MiB / 256 MiB),
+      // so calling requestDevice() without unnecessary requiredLimits avoids mobile driver rejections.
+      let device: GPUDevice;
+      try {
+        device = await adapter.requestDevice();
+      } catch (reqErr) {
+        throw reqErr instanceof Error
+          ? reqErr
+          : new Error("WebGPU 设备初始化失败，请检查浏览器硬件加速或改用 Small 模型。");
+      }
+
+      device.pushErrorScope("out-of-memory");
+      device.pushErrorScope("validation");
+
+      let instance: MuScriptorWebGPU | null = null;
+      let syncErr: unknown = null;
+      try {
+        instance = new MuScriptorWebGPU(
+          device,
+          meta,
+          weightsBuf,
+          adapterName,
+          maxBatch,
+          decodeChain,
+          isConstrainedGpu,
+          options.onDeviceLost,
+        );
+      } catch (err) {
+        syncErr = err;
+      }
+
+      const validationErr = await device.popErrorScope().catch(() => null);
+      const oomErr = await device.popErrorScope().catch(() => null);
+
+      if (!syncErr && !validationErr && !oomErr && instance) {
+        return instance;
+      }
+
+      try {
+        instance?.destroy();
+        if (!instance) device.destroy();
+      } catch {
+        // Ignore teardown errors
+      }
+
+      if (oomErr) {
+        lastErr = new Error(
+          isMedium
+            ? `显存不足，无法初始化 Medium 模型（${oomErr.message || "Out of memory"}），建议切换回「快速标准 (Small · 推荐)」。`
+            : `显存不足（${oomErr.message || "Out of memory"}），请关闭其他标签页后重试。`,
+        );
+        throw lastErr;
+      }
+      if (validationErr) {
+        lastErr = new Error(
+          `WebGPU 初始化校验失败：${validationErr.message || "validation error"}` +
+            (isMedium ? "（移动端建议改用 Small 模型）" : ""),
+        );
+        throw lastErr;
+      }
+      throw syncErr instanceof Error
+        ? syncErr
+        : new Error("WebGPU 引擎初始化失败，请切换回「快速标准 (Small · 推荐)」重试。");
+    }
   }
 
   private constructor(
@@ -890,11 +987,23 @@ export class MuScriptorWebGPU {
     weightsBuf: ArrayBuffer,
     adapterName: string,
     maxBatch: number,
+    decodeChain: number,
+    isConstrainedGpu: boolean,
+    onDeviceLost?: (reason: string) => void,
   ) {
     this.device = device;
     this.meta = meta;
     this.adapterName = adapterName;
     this.maxBatch = maxBatch;
+    this.decodeChain = decodeChain;
+    this.isConstrainedGpu = isConstrainedGpu;
+    this.onDeviceLostCb = onDeviceLost;
+
+    void device.lost.then((info) => {
+      if (this.isDestroyed) return;
+      this.isDestroyed = true;
+      this.onDeviceLostCb?.(info?.message || info?.reason || "GPU device lost");
+    });
 
     const getSlice = (name: string) => meta.tensors[name];
     const hannT = getSlice("hann");
@@ -920,17 +1029,24 @@ export class MuScriptorWebGPU {
     const tokT = getSlice("tok_emb");
     this.tokEmbF32 = float16ToFloat32(new Uint16Array(weightsBuf, tokT.offset, tokT.bytes / 2));
 
-    const globalBuf = device.createBuffer({
-      size: meta.global_bytes,
-      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
-    });
-    device.queue.writeBuffer(globalBuf, 0, weightsBuf, 0, meta.global_bytes);
-
-    const layerBufs: GPUBuffer[] = meta.layers.map((lr) => {
-      const b = device.createBuffer({ size: lr.bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
-      device.queue.writeBuffer(b, 0, weightsBuf, lr.start, lr.bytes);
+    // Upload read-only weight buffers via mappedAtCreation: true to avoid the 168 MB
+    // queue.writeBuffer staging-buffer peak memory spike on mobile GPUs.
+    const createStaticStorage = (byteOffset: number, byteLength: number): GPUBuffer => {
+      const alignedSize = (byteLength + 3) & ~3;
+      const b = device.createBuffer({
+        size: alignedSize,
+        usage: GPUBufferUsage.STORAGE,
+        mappedAtCreation: true,
+      });
+      new Uint8Array(b.getMappedRange(), 0, byteLength).set(
+        new Uint8Array(weightsBuf, byteOffset, byteLength),
+      );
+      b.unmap();
       return b;
-    });
+    };
+
+    const globalBuf = createStaticStorage(0, meta.global_bytes);
+    const layerBufs: GPUBuffer[] = meta.layers.map((lr) => createStaticStorage(lr.start, lr.bytes));
 
     // KV cache: [maxBatch, 2, 12, 1024, 32] u32 (25.16 MB/layer for B=8, 12.58 MB/layer for B=4)
     const kvBytesPerLayer = maxBatch * 2 * meta.num_heads * MAX_SEQ * (meta.head_dim / 2) * 4;
@@ -1207,6 +1323,7 @@ export class MuScriptorWebGPU {
   }
 
   destroy(): void {
+    this.isDestroyed = true;
     this.device.destroy();
   }
 
@@ -1284,8 +1401,8 @@ export class MuScriptorWebGPU {
     device.queue.writeBuffer(this.mpPrefillFfn2, 0, new Uint32Array([seqLen, dim, ffnDim, 0]));
     device.queue.writeBuffer(this.mpDecodeLmHead, 0, new Uint32Array([1, 1393, dim, 0]));
 
-    const enc = device.createCommandEncoder();
-    const pass = enc.beginComputePass();
+    let enc = device.createCommandEncoder();
+    let pass = enc.beginComputePass();
 
     pass.setPipeline(this.plGemmQ8Write);
     pass.setBindGroup(0, this.bgMelProjMat);
@@ -1303,6 +1420,9 @@ export class MuScriptorWebGPU {
     pass.dispatchWorkgroups(Math.ceil(dim / 256), seqLen);
 
     const wgM = Math.ceil(seqLen / 32);
+    // On mobile/constrained GPUs with deep models (24-layer Medium), split prefill into
+    // small command buffers every 4 layers to prevent OS GPU watchdog (TDR) context kills.
+    const layersPerSubmit = this.isConstrainedGpu && this.meta.num_layers >= 20 ? 4 : this.meta.num_layers;
     for (let i = 0; i < this.meta.num_layers; i++) {
       const lb = this.layerBindings[i];
       pass.setPipeline(this.plLayerNorm); pass.setBindGroup(0, this.bgStepPrefill, [0]); pass.setBindGroup(1, lb.norm1BG); pass.dispatchWorkgroups(seqLen);
@@ -1313,6 +1433,13 @@ export class MuScriptorWebGPU {
       pass.setPipeline(this.plLayerNorm); pass.setBindGroup(0, this.bgStepPrefill, [0]); pass.setBindGroup(1, lb.norm2BG); pass.dispatchWorkgroups(seqLen);
       pass.setPipeline(this.plGemmQ4Gelu); pass.setBindGroup(0, this.bgMpPrefillFfn1); pass.setBindGroup(1, lb.ffn1BG); pass.dispatchWorkgroups(Math.ceil(ffnDim / 32), wgM);
       pass.setPipeline(this.plGemmQ4Add); pass.setBindGroup(0, this.bgMpPrefillFfn2); pass.setBindGroup(1, lb.ffn2BG); pass.dispatchWorkgroups(Math.ceil(dim / 32), wgM);
+
+      if ((i + 1) % layersPerSubmit === 0 && i + 1 < this.meta.num_layers) {
+        pass.end();
+        device.queue.submit([enc.finish()]);
+        enc = device.createCommandEncoder();
+        pass = enc.beginComputePass();
+      }
     }
 
     pass.setPipeline(this.plLayerNorm); pass.setBindGroup(0, this.bgStepFinalNorm, [0]); pass.setBindGroup(1, this.bgOutNorm); pass.dispatchWorkgroups(1);
@@ -1339,7 +1466,7 @@ export class MuScriptorWebGPU {
     steps: number,
     batchSize: number,
   ): Promise<Uint32Array> {
-    const n = Math.min(steps, DECODE_CHAIN);
+    const n = Math.min(steps, this.decodeChain);
     const B = batchSize;
     const device = this.device;
 

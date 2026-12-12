@@ -1035,7 +1035,22 @@ export default function TranscribePanel({
 
       {errorMsg && (
         <Alert variant="destructive">
-          <AlertDescription>{errorMsg}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>{errorMsg}</span>
+            {variant === 'medium' && !busy && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setVariant('small');
+                  setErrorMsg(null);
+                }}
+              >
+                {t('改用快速标准 (Small)')}
+              </Button>
+            )}
+          </AlertDescription>
         </Alert>
       )}
 

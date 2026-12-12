@@ -28,6 +28,7 @@ import { withSustain } from '../engine/performance/playback';
 import type { SimpleNote } from '../engine/arpeggio';
 import { buildMidiBytes } from '../engine/transcription/midiWriter';
 import { renderMusicXmlToSvgPages } from '../engine/musicXmlSheet';
+import { convertMidiToMusicXml } from '../engine/midiToMusicXml';
 import {
   abortTranscription,
   decodeAudioFileTo16k,
@@ -443,14 +444,10 @@ export default function TranscribePanel({
   };
 
   const engraveMidiToPages = useCallback(async (midiBytes: Uint8Array<ArrayBuffer>, title = '') => {
-    const { default: MidiToMusicXML } = await import('../vendor/planetscore/MidiToMusicXML.js');
-    const xml: string = new MidiToMusicXML().convert(midiBytes.slice().buffer, {
+    const xml = convertMidiToMusicXml(midiBytes, {
       title,
       creator: '',
-      normalize: false,
       muteChannels: [9],
-      autoSplit: true,
-      divisions: 12,
     });
     const pages = await renderMusicXmlToSvgPages(xml);
     return { xml, pages };
